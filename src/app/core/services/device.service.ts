@@ -1,25 +1,21 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { SettingsService } from './settings.service';
-import { Device, DeviceListResponse, CommandLog } from '../models';
+import { ApiService } from './api.service';
+import { ApiResponse, DeviceListData, Device, CommandHistoryData } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class DeviceService {
-  private http = inject(HttpClient);
-  private settings = inject(SettingsService);
+  private api = inject(ApiService);
 
-  private get base() { return this.settings.baseUrl(); }
-
-  getDevices(): Observable<DeviceListResponse> {
-    return this.http.get<DeviceListResponse>(`${this.base}/api/devices`);
+  getDevices(): Observable<ApiResponse<DeviceListData>> {
+    return this.api.post<ApiResponse<DeviceListData>>('/api/web/devices/list');
   }
 
-  getDevice(deviceId: string): Observable<Device> {
-    return this.http.get<Device>(`${this.base}/api/devices/${deviceId}`);
+  getDevice(deviceId: string): Observable<ApiResponse<Device>> {
+    return this.api.post<ApiResponse<Device>>('/api/web/devices/view', { deviceId });
   }
 
-  getCommandHistory(deviceId: string): Observable<CommandLog[]> {
-    return this.http.get<CommandLog[]>(`${this.base}/api/devices/${deviceId}/commands`);
+  getCommandHistory(deviceId: string, limit = 100): Observable<ApiResponse<CommandHistoryData>> {
+    return this.api.post<ApiResponse<CommandHistoryData>>('/api/web/devices/command-history', { deviceId, limit });
   }
 }

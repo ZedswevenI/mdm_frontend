@@ -1,0 +1,13 @@
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.policy-list { display: flex; flex-direction: column; gap: 12px; }
+.policy-card { display: flex; flex-direction: column; gap: 14px; }
+.policy-main { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.policy-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-dim); border: 1px solid var(--accent-glow); display: flex; align-items: center; justify-content: center; flex-shrink: 0; mat-icon { color: var(--accent); } }
+.policy-info { flex: 1; min-width: 200px; }
+.policy-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.policy-desc { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.policy-meta { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap;
+  span { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
+}
+.mini { font-size: 14px !important; width: 14px !important; height: 14px !important; }
+.policy-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }

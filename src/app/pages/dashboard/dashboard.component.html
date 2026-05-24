@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Live device overview — auto-refreshes every 15s</p>
+  </div>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="refresh()">
+      <mat-icon>refresh</mat-icon> Refresh
+    </button>
+    <button mat-flat-button color="warn" (click)="broadcastLock()" [disabled]="broadcasting()">
+      <mat-icon>lock</mat-icon> Lock All
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card card">
+    <div class="stat-icon total"><mat-icon>devices</mat-icon></div>
+    <div class="stat-value">{{ data()?.total ?? '—' }}</div>
+    <div class="stat-label">Total Devices</div>
+  </div>
+  <div class="stat-card card">
+    <div class="stat-icon online"><mat-icon>wifi</mat-icon></div>
+    <div class="stat-value" style="color:var(--success)">{{ data()?.connected ?? '—' }}</div>
+    <div class="stat-label">Online</div>
+  </div>
+  <div class="stat-card card">
+    <div class="stat-icon offline"><mat-icon>wifi_off</mat-icon></div>
+    <div class="stat-value" style="color:var(--danger)">{{ offlineCount }}</div>
+    <div class="stat-label">Offline</div>
+  </div>
+  <div class="stat-card card">
+    <div class="stat-icon battery"><mat-icon>battery_charging_full</mat-icon></div>
+    <div class="stat-value">{{ avgBattery }}</div>
+    <div class="stat-label">Avg Battery</div>
+  </div>
+</div>
+
+<!-- Device Grid -->
+@if (loading()) {
+  <div class="loading-overlay">
+    <mat-spinner diameter="24"></mat-spinner> Loading devices…
+  </div>
+} @else if ((data()?.devices ?? []).length === 0) {
+  <div class="empty-state">
+    <mat-icon>phone_android</mat-icon>
+    <p>No devices enrolled yet.</p>
+  </div>
+} @else {
+  <div class="section-title">All Devices</div>
+  <div class="device-grid">
+    @for (device of data()?.devices ?? []; track device.deviceId) {
+      <a class="device-card card" [routerLink]="['/devices', device.deviceId]">
+        <div class="dc-top">
+          <span class="dc-name">{{ device.deviceName }}</span>
+          <span class="badge" [class]="device.connected ? 'online' : 'offline'">
+            <span class="pulse" [class.offline]="!device.connected"></span>
+            {{ device.connected ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+        <div class="dc-model">{{ device.manufacturer }} {{ device.model }}</div>
+        <div class="dc-meta">
+          <span><mat-icon class="tiny-icon">android</mat-icon> Android {{ device.androidVersion }}</span>
+          @if (device.batteryLevel !== null) {
+            <span [style.color]="batteryColor(device.batteryLevel)">
+              <mat-icon class="tiny-icon">battery_std</mat-icon> {{ device.batteryLevel }}%
+            </span>
+          }
+        </div>
+        <div class="dc-footer">
+          <span class="mono fs-11">{{ device.deviceId }}</span>
+          <span class="fs-11">{{ device.lastSeen | date:'MMM d, HH:mm' }}</span>
+        </div>
+      </a>
+    }
+  </div>
+}

@@ -1,0 +1,33 @@
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.stat-card { display: flex; flex-direction: column; gap: 6px; }
+.stat-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
+  mat-icon { font-size: 20px; }
+  &.total  { background: rgba(120,120,180,0.12); color: #9b9bff; }
+  &.online { background: var(--success-dim); color: var(--success); }
+  &.offline{ background: var(--danger-dim);  color: var(--danger); }
+  &.battery{ background: var(--warning-dim); color: var(--warning); }
+}
+.stat-value { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); font-family: 'IBM Plex Mono', monospace; }
+.stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.device-card {
+  text-decoration: none; cursor: pointer;
+  transition: all 0.15s; display: flex; flex-direction: column; gap: 8px;
+  &:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+}
+.dc-top  { display: flex; align-items: center; justify-content: space-between; }
+.dc-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.dc-model{ font-size: 12px; color: var(--text-secondary); }
+.dc-meta { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); align-items: center; flex-wrap: wrap;
+  span { display: flex; align-items: center; gap: 3px; }
+}
+.dc-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.tiny-icon { font-size: 13px !important; width: 13px !important; height: 13px !important; }
+.fs-11 { font-size: 11px; }

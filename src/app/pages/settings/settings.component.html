@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div><h1>Settings</h1><p>Configure the MDM backend connection</p></div>
+</div>
+
+<div class="settings-layout">
+
+  <!-- Connection -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom:16px">Backend Connection</div>
+    <div class="field-stack">
+      <mat-form-field appearance="outline">
+        <mat-label>Backend Base URL</mat-label>
+        <mat-icon matPrefix>dns</mat-icon>
+        <input matInput [(ngModel)]="baseUrl" placeholder="http://192.168.1.100:3000">
+        <mat-hint>No trailing slash. E.g. http://localhost:3000</mat-hint>
+      </mat-form-field>
+
+      <div class="btn-row">
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="!baseUrl">
+          <mat-icon>save</mat-icon> Save
+        </button>
+        <button mat-stroked-button (click)="testConnection()" [disabled]="!baseUrl || testing()">
+          <mat-icon>{{ testing() ? 'hourglass_empty' : 'network_check' }}</mat-icon>
+          {{ testing() ? 'Testing…' : 'Test Connection' }}
+        </button>
+      </div>
+
+      @if (testResult()) {
+        <div [class]="testResult()!.ok ? 'test-ok' : 'test-fail'">
+          <mat-icon>{{ testResult()!.ok ? 'check_circle' : 'error' }}</mat-icon>
+          {{ testResult()!.message }}
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Current config -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom:12px">Current Config</div>
+    <div class="config-row">
+      <span class="config-label">Base URL</span>
+      <span class="config-val mono">{{ settings.baseUrl() || '(not set)' }}</span>
+    </div>
+    <div class="config-row">
+      <span class="config-label">Logged In As</span>
+      <span class="config-val">{{ auth.currentUser()?.full_name }} ({{ auth.currentUser()?.role }})</span>
+    </div>
+    <div class="config-row">
+      <span class="config-label">Email</span>
+      <span class="config-val mono">{{ auth.currentUser()?.email }}</span>
+    </div>
+  </div>
+
+</div>

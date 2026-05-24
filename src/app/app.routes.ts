@@ -1,26 +1,30 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
-    path: 'dashboard',
-    loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),
   },
   {
-    path: 'devices',
-    loadComponent: () => import('./pages/devices/device-list/device-list.component').then(m => m.DeviceListComponent),
-  },
-  {
-    path: 'devices/:deviceId',
-    loadComponent: () => import('./pages/devices/device-detail/device-detail.component').then(m => m.DeviceDetailComponent),
-  },
-  {
-    path: 'enroll',
-    loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent),
-  },
-  {
-    path: 'settings',
-    loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent),
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./app-shell.component').then(m => m.AppShellComponent),
+    children: [
+      { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'devices',   loadComponent: () => import('./pages/devices/device-list/device-list.component').then(m => m.DeviceListComponent) },
+      { path: 'devices/:deviceId', loadComponent: () => import('./pages/devices/device-detail/device-detail.component').then(m => m.DeviceDetailComponent) },
+      { path: 'students',  loadComponent: () => import('./pages/students/student-list/student-list.component').then(m => m.StudentListComponent) },
+      { path: 'students/:studentId', loadComponent: () => import('./pages/students/student-detail/student-detail.component').then(m => m.StudentDetailComponent) },
+      { path: 'batches',   loadComponent: () => import('./pages/batches/batches.component').then(m => m.BatchesComponent) },
+      { path: 'policy',    loadComponent: () => import('./pages/policy/policy-list/policy-list.component').then(m => m.PolicyListComponent) },
+      { path: 'policy/new', loadComponent: () => import('./pages/policy/policy-form/policy-form.component').then(m => m.PolicyFormComponent) },
+      { path: 'policy/:policyId', loadComponent: () => import('./pages/policy/policy-form/policy-form.component').then(m => m.PolicyFormComponent) },
+      { path: 'users',     loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
+      { path: 'enroll',    loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },
+      { path: 'settings',  loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent) },
+    ],
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

@@ -1,0 +1,80 @@
+<div class="back-link">
+  <a routerLink="/students"><mat-icon>arrow_back</mat-icon> Back to Students</a>
+</div>
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
+} @else if (student()) {
+  <div class="student-header">
+    <div class="avatar"><mat-icon>school</mat-icon></div>
+    <div>
+      <h1>{{ student()!.name }}</h1>
+      <p class="enroll-no mono">{{ student()!.enrollmentNumber }}</p>
+    </div>
+    <span class="badge" [class]="student()!.isActive ? 'online' : 'offline'" style="margin-left:auto">
+      {{ student()!.isActive ? 'Active' : 'Inactive' }}
+    </span>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Student Info -->
+    <div class="card">
+      <div class="section-title" style="margin-bottom:12px">Student Information</div>
+      <div class="info-list">
+        @for (row of infoRows(); track row.label) {
+          <div class="info-row">
+            <span class="info-label">{{ row.label }}</span>
+            <span class="info-value">{{ row.value }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Device -->
+    <div class="card">
+      <div class="section-title" style="margin-bottom:12px">Assigned Device</div>
+      @if (device()) {
+        <div class="device-info">
+          <div class="device-name">{{ device()!.deviceName }}</div>
+          <div class="device-model">{{ device()!.manufacturer }} {{ device()!.model }}</div>
+          <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+            <span class="badge" [class]="device()!.connected ? 'online' : 'offline'">
+              <span class="pulse" [class.offline]="!device()!.connected"></span>
+              {{ device()!.connected ? 'Online' : 'Offline' }}
+            </span>
+            @if (device()!.batteryLevel !== null) {
+              <span style="font-size:12px;color:var(--text-secondary)">🔋 {{ device()!.batteryLevel }}%</span>
+            }
+          </div>
+          <div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:8px">{{ device()!.deviceId }}</div>
+          <a mat-stroked-button [routerLink]="['/devices', device()!.deviceId]" style="margin-top:12px">
+            <mat-icon>phone_android</mat-icon> View Device
+          </a>
+        </div>
+      } @else {
+        <div class="no-device">
+          <mat-icon>phone_disabled</mat-icon>
+          <p>No device assigned yet</p>
+        </div>
+      }
+
+      <!-- Assign Device -->
+      <div class="assign-section">
+        <div class="section-title" style="margin-bottom:8px;margin-top:16px">Assign / Reassign Device</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <mat-form-field appearance="outline" style="flex:1;min-width:200px">
+            <mat-label>Select Device</mat-label>
+            <mat-select [(ngModel)]="selectedDevice">
+              @for (d of allDevices(); track d.deviceId) {
+                <mat-option [value]="d.deviceId">{{ d.deviceName }} ({{ d.model }})</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="assignDevice()" [disabled]="!selectedDevice || assigning()">
+            <mat-icon>link</mat-icon> {{ assigning() ? 'Assigning…' : 'Assign' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

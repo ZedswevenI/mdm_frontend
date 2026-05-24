@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div><h1>Users</h1><p>Manage MDM admin users</p></div>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
+    <button mat-flat-button color="primary" (click)="showForm.set(!showForm())">
+      <mat-icon>{{ showForm() ? 'close' : 'person_add' }}</mat-icon>
+      {{ showForm() ? 'Cancel' : 'Add User' }}
+    </button>
+  </div>
+</div>
+
+<!-- Create form -->
+@if (showForm()) {
+  <div class="card create-form">
+    <div class="section-title" style="margin-bottom:16px">New User</div>
+    <div class="form-grid">
+      <mat-form-field appearance="outline"><mat-label>Full Name</mat-label><input matInput [(ngModel)]="formName"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="formEmail"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Phone (10 digits)</mat-label><input matInput [(ngModel)]="formPhone"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" [(ngModel)]="formPassword"></mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Role</mat-label>
+        <mat-select [(ngModel)]="formRole">
+          <mat-option value="admin">Admin</mat-option>
+          <mat-option value="operator">Operator</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="form-actions">
+      <button mat-stroked-button (click)="showForm.set(false); resetForm()">Cancel</button>
+      <button mat-flat-button color="primary" (click)="createUser()" [disabled]="saving()">
+        <mat-icon>save</mat-icon> {{ saving() ? 'Creating…' : 'Create User' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+} @else if (users().length === 0) {
+  <div class="empty-state"><mat-icon>manage_accounts</mat-icon><p>No users yet.</p></div>
+} @else {
+  <div class="card" style="padding:0;overflow:hidden;margin-top:16px">
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Created</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (user of users(); track user.userId) {
+            <tr>
+              <td>
+                <div class="primary">{{ user.full_name }}</div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ user.email }}</div>
+              </td>
+              <td><span class="badge sent">{{ user.role }}</span></td>
+              <td class="mono">{{ user.phone }}</td>
+              <td>{{ user.createdAt | date:'MMM d, yyyy' }}</td>
+              <td><span class="badge" [class]="user.isActive ? 'online' : 'offline'">{{ user.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td>
+                <button mat-stroked-button (click)="toggleUser(user)" [style.color]="user.isActive ? 'var(--danger)' : 'var(--success)'">
+                  {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

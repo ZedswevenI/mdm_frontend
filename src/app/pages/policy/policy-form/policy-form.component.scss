@@ -1,0 +1,15 @@
+.back-link { margin-bottom: 16px;
+  a { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 13px; text-decoration: none; mat-icon { font-size: 16px; width: 16px; height: 16px; } &:hover { color: var(--accent); } }
+}
+.form-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start;
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+.add-cmd-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 12px; }
+.empty-cmds { text-align: center; padding: 20px; color: var(--text-muted); mat-icon { font-size: 32px; opacity: 0.3; } p { font-size: 13px; margin-top: 4px; } }
+.cmd-list { display: flex; flex-direction: column; gap: 6px; }
+.cmd-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-md); flex-wrap: wrap; }
+.cmd-type { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.cmd-payload { font-size: 11px; color: var(--text-muted); }
+.batch-checks { display: flex; flex-direction: column; gap: 4px; }
+.batch-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer; transition: all 0.12s; color: var(--text-secondary); mat-icon { font-size: 20px; color: var(--text-muted); } &:hover { background: var(--bg-hover); } &.selected { color: var(--accent); background: var(--accent-dim); mat-icon { color: var(--accent); } } }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }

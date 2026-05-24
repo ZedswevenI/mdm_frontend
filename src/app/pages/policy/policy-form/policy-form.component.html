@@ -1,0 +1,104 @@
+<div class="back-link">
+  <a routerLink="/policy"><mat-icon>arrow_back</mat-icon> Back to Policies</a>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit ? 'Edit Policy' : 'New Policy Group' }}</h1>
+    <p>Define commands and assign to batches</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
+} @else {
+  <div class="form-layout">
+
+    <!-- Left: Details + Commands -->
+    <div class="form-main">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Policy Details</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <mat-form-field appearance="outline">
+            <mat-label>Policy Name *</mat-label>
+            <input matInput [(ngModel)]="name" placeholder="e.g. Student Kiosk Policy">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Description</mat-label>
+            <textarea matInput [(ngModel)]="description" rows="2" placeholder="Optional description"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="section-title" style="margin-bottom:12px">Commands ({{ commands.length }})</div>
+
+        <!-- Add command -->
+        <div class="add-cmd-form">
+          <mat-form-field appearance="outline" style="flex:1;min-width:180px">
+            <mat-label>Command Type</mat-label>
+            <mat-select [(ngModel)]="newCmdType">
+              @for (cmd of allCommands; track cmd) {
+                <mat-option [value]="cmd">{{ cmd }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" style="flex:1;min-width:180px">
+            <mat-label>Payload (JSON, optional)</mat-label>
+            <input matInput [(ngModel)]="newCmdPayload" placeholder='{"level": 50}'>
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="addCommand()" [disabled]="!newCmdType">
+            <mat-icon>add</mat-icon> Add
+          </button>
+          @if (payloadError()) { <span style="color:var(--danger);font-size:12px">Invalid JSON</span> }
+        </div>
+
+        <!-- Command list -->
+        @if (commands.length === 0) {
+          <div class="empty-cmds"><mat-icon>settings</mat-icon><p>No commands added yet</p></div>
+        } @else {
+          <div class="cmd-list">
+            @for (cmd of commands; track $index) {
+              <div class="cmd-item">
+                <div class="cmd-type mono">{{ cmd.type }}</div>
+                @if (cmd.payload && (cmd.payload | json) !== '{}') {
+                  <div class="cmd-payload mono">{{ cmd.payload | json }}</div>
+                }
+                <button mat-icon-button (click)="removeCommand($index)" style="color:var(--danger);margin-left:auto">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right: Batches + Save -->
+    <div class="form-side">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">Assign to Batches</div>
+        @if (batches().length === 0) {
+          <p style="font-size:13px;color:var(--text-muted)">No batches available. Sync from IMS first.</p>
+        } @else {
+          <div class="batch-checks">
+            @for (b of batches(); track b.batchId) {
+              <div class="batch-check" (click)="toggleBatch(b.batchId)" [class.selected]="isBatchSelected(b.batchId)">
+                <mat-icon>{{ isBatchSelected(b.batchId) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                <span>{{ b.batchName }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a mat-stroked-button routerLink="/policy">Cancel</a>
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="saving() || !name || commands.length === 0">
+          <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : (isEdit ? 'Update Policy' : 'Create Policy') }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+}

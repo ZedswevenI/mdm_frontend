@@ -1,0 +1,42 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon"><mat-icon>shield</mat-icon></div>
+      <h1>Suguna MDM</h1>
+      <p>Sign in to your admin console</p>
+    </div>
+
+    @if (error()) {
+      <div class="error-bar">
+        <mat-icon>error_outline</mat-icon>
+        {{ error() }}
+      </div>
+    }
+
+    <div class="login-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput type="email" [(ngModel)]="email" placeholder="admin@example.com" (keyup.enter)="submit()">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput [type]="showPass() ? 'text' : 'password'" [(ngModel)]="password" (keyup.enter)="submit()">
+        <button mat-icon-button matSuffix type="button" (click)="showPass.set(!showPass())">
+          <mat-icon>{{ showPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <button mat-flat-button class="login-btn" (click)="submit()" [disabled]="loading() || !email || !password">
+        @if (loading()) {
+          <mat-spinner diameter="18" color="accent"></mat-spinner>
+        } @else {
+          <mat-icon>login</mat-icon>
+        }
+        {{ loading() ? 'Signing in…' : 'Sign In' }}
+      </button>
+    </div>
+  </div>
+</div>

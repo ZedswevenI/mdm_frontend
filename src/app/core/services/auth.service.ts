@@ -1,0 +1,48 @@
+import { Injectable, signal, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { ApiService } from './api.service';
+import { ApiResponse, LoginRequest, LoginResponse, AuthUser } from '../models';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private api    = inject(ApiService);
+  private router = inject(Router);
+
+  readonly currentUser = signal<AuthUser | null>(this.loadUser());
+  readonly token       = signal<string | null>(localStorage.getItem('mdm_token'));
+
+  private loadUser(): AuthUser | null {
+    const raw = localStorage.getItem('mdm_user');
+    try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+  }
+
+  login(payload: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+    return this.api.post<ApiResponse<LoginResponse>>('/api/web/auth/login', payload).pipe(
+      tap(res => {
+        if (res.success && res.data) {
+          const { accessToken, admin } = res.data;
+          localStorage.setItem('mdm_token', accessToken);
+          localStorage.setItem('mdm_user',  JSON.stringify(admin));
+          this.token.set(accessToken);
+          this.currentUser.set(admin);
+        }
+      })
+    );
+  }
+
+  logout(): void {
+    localStorage.removeItem('mdm_token');
+    localStorage.removeItem('mdm_user');
+    this.token.set(null);
+    this.currentUser.set(null);
+    this.router.navigate(['/login']);
+  }
+
+  isLoggedIn(): boolean { return !!this.token(); }
+
+  hasRole(...roles: string[]): boolean {
+    const role = this.currentUser()?.role;
+    return !!role && roles.includes(role);
+  }
+}

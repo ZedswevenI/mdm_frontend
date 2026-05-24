@@ -1,0 +1,25 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from './api.service';
+import { ApiResponse, StudentListData, StudentViewData } from '../models';
+
+@Injectable({ providedIn: 'root' })
+export class StudentService {
+  private api = inject(ApiService);
+
+  syncStudents(batchId?: string): Observable<ApiResponse<{ batchesUpserted: number; studentsUpserted: number; syncedAt: string }>> {
+    return this.api.post('/api/web/students/sync', batchId ? { batchId } : {});
+  }
+
+  listStudents(filters: { batchId?: string; isActive?: boolean; search?: string; page?: number; limit?: number } = {}): Observable<ApiResponse<StudentListData>> {
+    return this.api.post('/api/web/students/list', filters);
+  }
+
+  viewStudent(studentId: string): Observable<ApiResponse<StudentViewData>> {
+    return this.api.post('/api/web/students/view', { studentId });
+  }
+
+  assignDevice(studentId: string, deviceId: string): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/students/assign-device', { studentId, deviceId });
+  }
+}

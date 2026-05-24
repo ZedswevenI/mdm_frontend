@@ -1,0 +1,41 @@
+<div class="page-header">
+  <div><h1>Policy Groups</h1><p>{{ policies().length }} policy group(s)</p></div>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
+    <a mat-flat-button color="primary" routerLink="/policy/new"><mat-icon>add</mat-icon> New Policy</a>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+} @else if (policies().length === 0) {
+  <div class="empty-state"><mat-icon>policy</mat-icon><p>No policy groups yet. Create one to get started.</p></div>
+} @else {
+  <div class="policy-list">
+    @for (p of policies(); track p.policyId) {
+      <div class="card policy-card">
+        <div class="policy-main">
+          <div class="policy-icon"><mat-icon>policy</mat-icon></div>
+          <div class="policy-info">
+            <div class="policy-name">{{ p.name }}</div>
+            <div class="policy-desc">{{ p.description || 'No description' }}</div>
+            <div class="policy-meta">
+              <span><mat-icon class="mini">settings</mat-icon> {{ p.commands.length }} command(s)</span>
+              <span><mat-icon class="mini">groups</mat-icon> {{ p.batches.length }} batch(es)</span>
+              @if (p.lastAppliedAt) {
+                <span><mat-icon class="mini">schedule</mat-icon> Applied {{ p.lastAppliedAt | date:'MMM d, HH:mm' }}</span>
+              }
+            </div>
+          </div>
+          <span class="badge" [class]="p.isActive ? 'online' : 'offline'">{{ p.isActive ? 'Active' : 'Inactive' }}</span>
+        </div>
+        <div class="policy-actions">
+          <a mat-stroked-button [routerLink]="['/policy', p.policyId]"><mat-icon>edit</mat-icon> Edit</a>
+          <button mat-flat-button color="primary" (click)="apply(p.policyId)" [disabled]="applying() === p.policyId || !p.isActive">
+            <mat-icon>play_arrow</mat-icon> {{ applying() === p.policyId ? 'Applying…' : 'Apply Now' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

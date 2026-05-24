@@ -1,0 +1,31 @@
+<div class="page-header">
+  <div><h1>Batches</h1><p>{{ batches().length }} batch(es)</p></div>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
+    <button mat-flat-button color="primary" (click)="sync()" [disabled]="syncing()">
+      <mat-icon>sync</mat-icon> {{ syncing() ? 'Syncing…' : 'Sync from IMS' }}
+    </button>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+} @else if (batches().length === 0) {
+  <div class="empty-state"><mat-icon>groups</mat-icon><p>No batches found. Sync from IMS to import.</p></div>
+} @else {
+  <div class="batch-grid">
+    @for (b of batches(); track b.batchId) {
+      <div class="card batch-card">
+        <div class="batch-icon"><mat-icon>groups</mat-icon></div>
+        <div class="batch-name">{{ b.batchName }}</div>
+        <div class="batch-id mono">{{ b.batchId }}</div>
+        <span class="badge" [class]="b.isActive ? 'online' : 'offline'" style="margin-top:8px">
+          {{ b.isActive ? 'Active' : 'Inactive' }}
+        </span>
+        <a mat-stroked-button [routerLink]="['/students']" [queryParams]="{batchId: b.batchId}" style="margin-top:12px;width:100%">
+          <mat-icon>school</mat-icon> View Students
+        </a>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h1>Students</h1>
+    <p>{{ total() }} student(s) total</p>
+  </div>
+  <div class="header-actions">
+    <button mat-stroked-button (click)="loadStudents()"><mat-icon>refresh</mat-icon> Refresh</button>
+    <button mat-flat-button color="primary" (click)="sync()" [disabled]="syncing()">
+      <mat-icon>sync</mat-icon> {{ syncing() ? 'Syncing…' : 'Sync from IMS' }}
+    </button>
+  </div>
+</div>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [(ngModel)]="search" (ngModelChange)="applyFilters()" placeholder="Name, enrollment, email…">
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="batch-field">
+    <mat-label>Batch</mat-label>
+    <mat-select [(ngModel)]="batchFilter" (ngModelChange)="applyFilters()">
+      <mat-option value="">All Batches</mat-option>
+      @for (b of batches(); track b.batchId) {
+        <mat-option [value]="b.batchId">{{ b.batchName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+} @else if (students().length === 0) {
+  <div class="empty-state">
+    <mat-icon>school</mat-icon>
+    <p>No students found. Try syncing from IMS.</p>
+  </div>
+} @else {
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Student</th><th>Enrollment</th><th>Batch</th><th>Phone</th><th>Device</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (s of students(); track s.studentId) {
+            <tr>
+              <td>
+                <div class="primary">{{ s.name }}</div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ s.email }}</div>
+              </td>
+              <td class="mono">{{ s.enrollmentNumber }}</td>
+              <td>{{ batchName(s.batchId) }}</td>
+              <td>{{ s.phone || '—' }}</td>
+              <td>
+                @if (s.deviceId) {
+                  <span class="badge online"><mat-icon style="font-size:12px;width:12px;height:12px">phone_android</mat-icon> Assigned</span>
+                } @else {
+                  <span class="badge offline">Unassigned</span>
+                }
+              </td>
+              <td>
+                <span class="badge" [class]="s.isActive ? 'online' : 'offline'">{{ s.isActive ? 'Active' : 'Inactive' }}</span>
+              </td>
+              <td>
+                <a mat-icon-button [routerLink]="['/students', s.studentId]" style="color:var(--accent)">
+                  <mat-icon>chevron_right</mat-icon>
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
