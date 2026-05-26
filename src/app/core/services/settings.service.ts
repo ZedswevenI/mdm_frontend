@@ -5,7 +5,7 @@ export class SettingsService {
   private readonly KEY_URL = 'mdm_base_url';
 
   readonly baseUrl = signal<string>(
-    localStorage.getItem(this.KEY_URL) ?? 'http://localhost:3000'
+    localStorage.getItem(this.KEY_URL) ?? 'https://mdmapi.z7i.in'
   );
 
   saveUrl(baseUrl: string): void {

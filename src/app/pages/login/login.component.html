@@ -2,15 +2,15 @@
   <div class="login-card">
     <div class="login-brand">
       <div class="brand-icon"><mat-icon>shield</mat-icon></div>
-      <h1>Suguna MDM</h1>
+      <h1>Z7I MDM</h1>
       <p>Sign in to your admin console</p>
     </div>
 
     @if (error()) {
-      <div class="error-bar">
-        <mat-icon>error_outline</mat-icon>
-        {{ error() }}
-      </div>
+    <div class="error-bar">
+      <mat-icon>error_outline</mat-icon>
+      {{ error() }}
+    </div>
     }
 
     <div class="login-form">
@@ -31,9 +31,9 @@
 
       <button mat-flat-button class="login-btn" (click)="submit()" [disabled]="loading() || !email || !password">
         @if (loading()) {
-          <mat-spinner diameter="18" color="accent"></mat-spinner>
+        <mat-spinner diameter="18" color="accent"></mat-spinner>
         } @else {
-          <mat-icon>login</mat-icon>
+        <mat-icon>login</mat-icon>
         }
         {{ loading() ? 'Signing in…' : 'Sign In' }}
       </button>

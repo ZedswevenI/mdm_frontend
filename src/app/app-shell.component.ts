@@ -7,7 +7,11 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from './core/services/auth.service';
 
-interface NavItem { path: string; icon: string; label: string; }
+interface NavItem {
+  path: string;
+  icon: string;
+  label: string;
+}
 
 @Component({
   selector: 'app-shell',
@@ -25,7 +29,7 @@ interface NavItem { path: string; icon: string; label: string; }
         <div class="sidebar-brand">
           <div class="brand-icon"><mat-icon>shield</mat-icon></div>
           <div class="brand-text">
-            <span class="brand-name">Suguna</span>
+            <span class="brand-name">Z7I</span>
             <span class="brand-sub">MDM Console</span>
           </div>
           <button class="close-btn" (click)="sidebarOpen.set(false)">
@@ -77,7 +81,8 @@ interface NavItem { path: string; icon: string; label: string; }
       </div>
     </div>
   `,
-  styles: [`
+  styles: [
+    `
     .app-layout { display: flex; height: 100vh; overflow: hidden; position: relative; }
 
     /* ── Sidebar ─────────────────────────────────────────── */
@@ -155,7 +160,8 @@ interface NavItem { path: string; icon: string; label: string; }
         background: rgba(0,0,0,0.4); z-index: 99;
       }
     }
-  `]
+  `
+  ]
 })
 export class AppShellComponent {
   auth = inject(AuthService);
@@ -165,16 +171,18 @@ export class AppShellComponent {
   isDark = signal(localStorage.getItem('mdm_theme') === 'dark');
 
   navItems: NavItem[] = [
-    { path: '/dashboard', icon: 'dashboard',     label: 'Dashboard' },
-    { path: '/devices',   icon: 'phone_android', label: 'Devices' },
-    { path: '/students',  icon: 'school',         label: 'Students' },
-    { path: '/batches',   icon: 'groups',         label: 'Batches' },
-    { path: '/policy',    icon: 'policy',         label: 'Policies' },
-    { path: '/users',     icon: 'manage_accounts',label: 'Users' },
-    { path: '/enroll',    icon: 'qr_code_2',      label: 'Enroll' },
+    { path: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
+    { path: '/devices', icon: 'phone_android', label: 'Devices' },
+    { path: '/students', icon: 'school', label: 'Students' },
+    { path: '/batches', icon: 'groups', label: 'Batches' },
+    { path: '/policy', icon: 'policy', label: 'Policies' },
+    { path: '/users', icon: 'manage_accounts', label: 'Users' },
+    { path: '/enroll', icon: 'qr_code_2', label: 'Enroll' }
   ];
 
-  constructor() { this.applyTheme(); }
+  constructor() {
+    this.applyTheme();
+  }
 
   toggleTheme(): void {
     this.isDark.set(!this.isDark());
@@ -186,5 +194,7 @@ export class AppShellComponent {
     document.documentElement.classList.toggle('dark-theme', this.isDark());
   }
 
-  logout(): void { this.auth.logout(); }
+  logout(): void {
+    this.auth.logout();
+  }
 }
