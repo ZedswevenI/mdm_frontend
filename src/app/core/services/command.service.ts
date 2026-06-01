@@ -12,6 +12,11 @@ export class CommandService {
     return this.api.post<ApiResponse<CommandData>>('/api/web/commands/send', body);
   }
 
+  requestScreenshot(deviceId: string): Observable<ApiResponse<CommandData>> {
+    const body: SendCommandRequest = { deviceId, type: 'REQUEST_SCREENSHOT', payload: {} };
+    return this.api.post<ApiResponse<CommandData>>('/api/web/commands/send', body);
+  }
+
   broadcastCommand(command: CommandRequest): Observable<ApiResponse<BroadcastData>> {
     return this.api.post<ApiResponse<BroadcastData>>('/api/web/commands/broadcast', command);
   }

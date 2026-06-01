@@ -35,12 +35,14 @@ export class DeviceDetailComponent implements OnInit {
   private snackBar       = inject(MatSnackBar);
   private dialog         = inject(MatDialog);
 
-  device         = signal<Device | null>(null);
-  loading        = signal(true);
-  history        = signal<CommandLog[]>([]);
-  historyLoading = signal(false);
-  configError    = signal(false);
-  students       = signal<Student[]>([]);
+  device           = signal<Device | null>(null);
+  loading          = signal(true);
+  history          = signal<CommandLog[]>([]);
+  historyLoading   = signal(false);
+  configError      = signal(false);
+  students         = signal<Student[]>([]);
+  screenshotImage  = signal<string | null>(null);
+  screenshotLoading = signal(false);
 
   // Form fields
   wifiSsid = ''; wifiPassword = '';
@@ -98,6 +100,26 @@ export class DeviceDetailComponent implements OnInit {
   setAppConfig(): void {
     try { const config = JSON.parse(this.appConfigJson); this.configError.set(false); this.send('SET_APP_CONFIG', { config }); }
     catch { this.configError.set(true); }
+  }
+
+  takeScreenshot(): void {
+    this.screenshotLoading.set(true);
+    this.screenshotImage.set(null);
+    this.commandService.requestScreenshot(this.deviceId).subscribe({
+      next: (res) => {
+        this.screenshotLoading.set(false);
+        if (res.success && res.data?.image) {
+          this.screenshotImage.set(res.data.image);
+        } else {
+          this.snackBar.open('Screenshot timed out or device did not respond', 'OK', { duration: 4000 });
+        }
+        this.loadHistory();
+      },
+      error: (e) => {
+        this.screenshotLoading.set(false);
+        this.snackBar.open(e.error?.message || 'Screenshot failed', 'OK', { duration: 4000 });
+      }
+    });
   }
 
   assignStudent(): void {

@@ -48,8 +48,8 @@ export interface CommandLog {
 }
 export interface CommandRequest  { type: string; payload?: Record<string, unknown>; }
 export interface SendCommandRequest { deviceId: string; type: string; payload?: Record<string, unknown>; }
-export interface CommandData     { commandId: string; }
-export interface BroadcastData   { commandId: string; sentTo: string[]; count: number; }
+export interface CommandData          { commandId: string; image?: string; }
+export interface BroadcastData        { commandId: string; sentTo: string[]; count: number; }
 export interface CommandHistoryData { total: number; logs: CommandLog[]; }
 
 // ── Student ───────────────────────────────────────────────────────────────────
@@ -132,5 +132,6 @@ export const VALID_COMMANDS = [
   'DISABLE_RECENT_APPS','ENABLE_RECENT_APPS',
   'DISABLE_VOLUME_BUTTONS','ENABLE_VOLUME_BUTTONS',
   'SET_VOLUME','SET_BRIGHTNESS',
+  'REQUEST_SCREENSHOT',
 ] as const;
 export type CommandType = typeof VALID_COMMANDS[number];

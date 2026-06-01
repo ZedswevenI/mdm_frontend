@@ -151,6 +151,29 @@
           </div>
         </div>
 
+        <!-- Screenshot -->
+        <div class="cmd-section">
+          <div class="section-title">📸 Screen Share</div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button class="cmd-btn" (click)="takeScreenshot()" [disabled]="screenshotLoading() || !device()?.connected">
+              <mat-icon>screenshot_monitor</mat-icon>
+              {{ screenshotLoading() ? 'Capturing...' : 'Request Screenshot' }}
+              <span class="cmd-label">REQUEST_SCREENSHOT</span>
+            </button>
+            @if (screenshotLoading()) {
+              <mat-spinner diameter="20"></mat-spinner>
+            }
+            @if (screenshotImage()) {
+              <button mat-stroked-button (click)="screenshotImage.set(null)"><mat-icon>close</mat-icon> Clear</button>
+            }
+          </div>
+          @if (screenshotImage()) {
+            <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;max-width:480px">
+              <img [src]="'data:image/jpeg;base64,' + screenshotImage()" alt="Device screenshot" style="width:100%;display:block">
+            </div>
+          }
+        </div>
+
         <!-- Security -->
         <div class="cmd-section">
           <div class="section-title">🔒 Security</div>
