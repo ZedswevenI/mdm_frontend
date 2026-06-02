@@ -18,6 +18,14 @@ export interface AuthUser {
 export interface LoginResponse { accessToken: string; admin: AuthUser; }
 
 // ── Device ────────────────────────────────────────────────────────────────────
+export interface DeviceLocation {
+  latitude:   number | null;
+  longitude:  number | null;
+  accuracy:   number | null;
+  provider:   string | null;
+  capturedAt: string | null;
+}
+
 export interface Device {
   _id:            string;
   deviceId:       string;
@@ -31,6 +39,7 @@ export interface Device {
   connected:      boolean;
   lastSeen:       string;
   registeredAt:   string;
+  location?:      DeviceLocation;
 }
 export interface DeviceListData  { total: number; connected: number; devices: Device[]; }
 

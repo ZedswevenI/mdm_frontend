@@ -41,8 +41,9 @@ export class DeviceDetailComponent implements OnInit {
   historyLoading   = signal(false);
   configError      = signal(false);
   students         = signal<Student[]>([]);
-  screenshotImage  = signal<string | null>(null);
+  screenshotImage   = signal<string | null>(null);
   screenshotLoading = signal(false);
+  locationLoading   = signal(false);
 
   // Form fields
   wifiSsid = ''; wifiPassword = '';
@@ -100,6 +101,22 @@ export class DeviceDetailComponent implements OnInit {
   setAppConfig(): void {
     try { const config = JSON.parse(this.appConfigJson); this.configError.set(false); this.send('SET_APP_CONFIG', { config }); }
     catch { this.configError.set(true); }
+  }
+
+  getLocation(): void {
+    this.locationLoading.set(true);
+    this.commandService.sendCommand(this.deviceId, { type: 'GET_LOCATION' }).subscribe({
+      next: (res) => {
+        this.locationLoading.set(false);
+        this.snackBar.open(res.success ? '📍 Location updated' : 'Device offline — logged', 'OK', { duration: 3000 });
+        this.loadDevice();
+        this.loadHistory();
+      },
+      error: (e) => {
+        this.locationLoading.set(false);
+        this.snackBar.open(e.error?.message || 'Location failed', 'OK', { duration: 4000 });
+      }
+    });
   }
 
   takeScreenshot(): void {
