@@ -1,11 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from './core/services/auth.service';
+import { ToastComponent } from './shared/toast/toast.component';
+import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 
 interface NavItem {
   path: string;
@@ -21,7 +19,14 @@ interface NavGroup {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, MatIconModule, MatTooltipModule, MatMenuModule, MatButtonModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CommonModule,
+    ToastComponent,
+    ConfirmDialogComponent
+  ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
@@ -36,23 +41,23 @@ export class AppShellComponent {
     {
       label: 'Monitoring',
       items: [
-        { path: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-        { path: '/devices', icon: 'phone_android', label: 'Devices' }
+        { path: '/dashboard', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
+        { path: '/devices', icon: 'bi-phone-fill', label: 'Devices' }
       ]
     },
     {
       label: 'Education',
       items: [
-        { path: '/students', icon: 'school', label: 'Students' },
-        { path: '/batches', icon: 'groups', label: 'Batches' }
+        { path: '/students', icon: 'bi-mortarboard-fill', label: 'Students' },
+        { path: '/batches', icon: 'bi-people-fill', label: 'Batches' }
       ]
     },
     {
       label: 'Management',
       items: [
-        { path: '/policy', icon: 'policy', label: 'Policies' },
-        { path: '/users', icon: 'manage_accounts', label: 'Users' },
-        { path: '/enroll', icon: 'qr_code_2', label: 'Enroll' }
+        { path: '/policy', icon: 'bi-shield-check', label: 'Policies' },
+        { path: '/users', icon: 'bi-person-badge-fill', label: 'Users' },
+        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll' }
       ]
     }
   ];

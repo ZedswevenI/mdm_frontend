@@ -9,10 +9,8 @@
       <div class="banner-orb"></div>
 
       <div class="banner-top">
-        <div class="banner-icon"><mat-icon>shield</mat-icon></div>
-        <div class="banner-brand">
-          <div class="b-name">Suguna MDM</div>
-          <div class="b-sub">Admin Console</div>
+        <div class="logo-badge-light">
+          <img src="assets/img/logo.png" alt="Suguna Logo" class="banner-logo-img">
         </div>
       </div>
 
@@ -25,20 +23,20 @@
 
       <div class="banner-features">
         <div class="feat">
-          <span class="feat-check"><mat-icon>check</mat-icon></span>
-          Real-time device monitoring
+          <span class="feat-check"><i class="bi bi-check-lg"></i></span>
+          <span>Real-time device monitoring</span>
         </div>
         <div class="feat">
-          <span class="feat-check"><mat-icon>check</mat-icon></span>
-          Policy group management
+          <span class="feat-check"><i class="bi bi-check-lg"></i></span>
+          <span>Policy group management</span>
         </div>
         <div class="feat">
-          <span class="feat-check"><mat-icon>check</mat-icon></span>
-          Student &amp; batch assignment
+          <span class="feat-check"><i class="bi bi-check-lg"></i></span>
+          <span>Student &amp; batch assignment</span>
         </div>
         <div class="feat">
-          <span class="feat-check"><mat-icon>check</mat-icon></span>
-          Zero-touch enrollment via QR
+          <span class="feat-check"><i class="bi bi-check-lg"></i></span>
+          <span>Zero-touch enrollment via QR</span>
         </div>
       </div>
     </div>
@@ -46,8 +44,10 @@
     <!-- ── Right form ── -->
     <div class="login-form-side">
 
-      <div class="form-brand-icon">
-        <mat-icon>shield</mat-icon>
+      <div class="form-logo-container">
+        <div class="logo-badge-dark">
+          <img src="assets/img/logo.png" alt="Suguna Logo" class="form-logo-img">
+        </div>
       </div>
 
       <div class="form-header">
@@ -58,45 +58,67 @@
       <div class="form-divider"></div>
 
       @if (error()) {
-      <div class="error-bar">
-        <mat-icon>error_outline</mat-icon>
-        {{ error() }}
+      <div class="error-bar alert alert-danger border-0 d-flex align-items-center gap-2 p-3 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-6 text-danger"></i>
+        <span>{{ error() }}</span>
       </div>
       }
 
-      <div class="form-fields">
-        <mat-form-field appearance="outline">
-          <mat-label>Email address</mat-label>
-          <mat-icon matPrefix class="field-prefix-icon">email</mat-icon>
-          <input matInput type="email" [(ngModel)]="email" placeholder="admin@example.com" (keyup.enter)="submit()">
-        </mat-form-field>
+      <div class="form-fields d-flex flex-column gap-3 mb-4">
+        <!-- Email Field -->
+        <div class="form-group-custom">
+          <label class="form-label mb-1">Email address</label>
+          <div class="input-group-custom">
+            <span class="input-icon">
+              <i class="bi bi-envelope-fill"></i>
+            </span>
+            <input 
+              type="email" 
+              class="form-input" 
+              [(ngModel)]="email" 
+              placeholder="admin@example.com" 
+              (keyup.enter)="submit()">
+          </div>
+        </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
-          <mat-icon matPrefix class="field-prefix-icon">lock</mat-icon>
-          <input matInput [type]="showPass() ? 'text' : 'password'" [(ngModel)]="password" (keyup.enter)="submit()">
-          <button mat-icon-button matSuffix type="button" (click)="showPass.set(!showPass())">
-            <mat-icon>{{ showPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-        </mat-form-field>
+        <!-- Password Field -->
+        <div class="form-group-custom">
+          <label class="form-label mb-1">Password</label>
+          <div class="input-group-custom">
+            <span class="input-icon">
+              <i class="bi bi-lock-fill"></i>
+            </span>
+            <input 
+              [type]="showPass() ? 'text' : 'password'" 
+              class="form-input" 
+              [(ngModel)]="password" 
+              placeholder="••••••••"
+              (keyup.enter)="submit()">
+            <button 
+              class="btn-toggle-pass" 
+              type="button" 
+              (click)="showPass.set(!showPass())">
+              <i class="bi" [class]="showPass() ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <button mat-flat-button class="login-btn" (click)="submit()" [disabled]="loading() || !email || !password">
+      <button 
+        class="btn btn-primary login-btn w-100 py-2 d-flex align-items-center justify-content-center gap-2" 
+        (click)="submit()" 
+        [disabled]="loading() || !email || !password">
         @if (loading()) {
-        <span class="login-btn-loading">
-          <mat-spinner diameter="18" color="accent"></mat-spinner>
-          Signing in…
-        </span>
+          <app-spinner [diameter]="18" color="light" message="Signing in…"></app-spinner>
         } @else {
-        <span class="login-btn-text">
-          <mat-icon>login</mat-icon>
-          Sign In
-        </span>
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Sign In</span>
         }
       </button>
-      <div class="form-footer">
-        <mat-icon class="footer-icon">lock</mat-icon>
-        Secured by Z7I MDM &nbsp;·&nbsp; v2.0
+
+      <div class="form-footer text-muted d-flex align-items-center justify-content-center gap-1 mt-4">
+        <i class="bi bi-lock-fill"></i>
+        <span>Secured by Z7I MDM · v2.0</span>
       </div>
 
     </div>
