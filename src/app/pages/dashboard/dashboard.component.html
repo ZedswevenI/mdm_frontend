@@ -86,9 +86,9 @@
 }
 
 <div class="dashboard-body">
-  <div class="col-devices">
+  <div class="col-devices mdm-card">
     <div class="section-row mb-3">
-      <span class="mdm-section-label mb-0" style="display:inline-flex;">All Devices</span>
+      <span class="mdm-section-label mb-0">All Devices</span>
       <a routerLink="/devices" class="view-all-link">View all →</a>
     </div>
 
@@ -147,7 +147,7 @@
           }
         </div>
         <div class="dc-footer">
-          <span class="td-mono">{{ device.deviceId | slice:0:16 }}…</span>
+          <span class="mono">{{ device.deviceId | slice:0:16 }}…</span>
           <span>{{ device.lastSeen | date:'MMM d, HH:mm' }}</span>
         </div>
       </a>

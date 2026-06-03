@@ -146,14 +146,6 @@
 .col-actions,
 .col-activity {
   min-width: 0;
-  overflow: hidden;
-}
-
-.device-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-  width: 100%;
 }
 
 @media (max-width: 1200px) {
@@ -184,9 +176,7 @@
   margin-bottom: 12px;
 }
 
-.col-devices {
-  min-width: 0;
-}
+
 
 .view-all-link {
   font-size: 0.875rem;
@@ -203,8 +193,9 @@
 // ── Device Grid ───────────────────────────────────────────────────────────────
 .device-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
+  width: 100%;
 }
 
 .device-card {
