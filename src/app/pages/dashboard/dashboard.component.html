@@ -1,4 +1,4 @@
-<div class="mdm-page-header">
+<div class="page-header">
   <div class="page-title">
     <h1>Dashboard</h1>
     <p>
@@ -24,6 +24,11 @@
 
 <div class="stats-grid mb-4">
   <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="stat-value" style="color:var(--accent)">{{ totalStudents() }}</div>
+    <div class="stat-label">Total Students</div>
+  </div>
+  <div class="mdm-stat-card">
     <div class="stat-icon total"><i class="bi bi-phone-fill"></i></div>
     <div class="stat-value">{{ totalDevices() }}</div>
     <div class="stat-label">Total Devices</div>
@@ -37,11 +42,6 @@
     <div class="stat-icon offline"><i class="bi bi-wifi-off"></i></div>
     <div class="stat-value" style="color:var(--danger)">{{ offlineCount() }}</div>
     <div class="stat-label">Offline</div>
-  </div>
-  <div class="mdm-stat-card">
-    <div class="stat-icon total"><i class="bi bi-mortarboard-fill"></i></div>
-    <div class="stat-value" style="color:var(--accent)">{{ totalStudents() }}</div>
-    <div class="stat-label">Total Students</div>
   </div>
   <div class="mdm-stat-card">
     <div class="stat-icon online"><i class="bi bi-link-45deg"></i></div>
