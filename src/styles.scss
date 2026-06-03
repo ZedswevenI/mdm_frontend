@@ -1,22 +1,25 @@
+// ── Keep Angular Material active during migration (remove once fully on Bootstrap) ──
 @use '@angular/material' as mat;
 
+// ── Font variables (used throughout this file) ────────────────────────────────
 $font-sans: 'DM Sans', sans-serif;
 $font-mono: 'IBM Plex Mono', monospace;
 
-// ── Angular Material M3 theme (light) ─────────────────────────────────────────
-$mdm-theme: mat.define-theme((color: (theme-type: light,
-        primary: mat.$azure-palette,
-        tertiary: mat.$cyan-palette,
-      ),
-      typography: (brand-family: 'DM Sans',
-        plain-family: 'DM Sans',
-      ),
+// ── Bootstrap variable overrides & shared utility classes ─────────────────────
+// sass-migrator note: @import still compiles correctly — suppress via
+//   /* sass-lint:disable no-invalid-imports */ if needed once fully migrated.
+@import 'assets/styles/bootstrap-overrides';
+@import 'assets/styles/bs-utilities';
+
+$mdm-theme: mat.define-theme((color: (theme-type: light, primary: mat.$azure-palette, tertiary: mat.$cyan-palette),
+      typography: (brand-family: 'DM Sans', plain-family: 'DM Sans'),
       density: (scale: 0),
     ));
 
 html {
   @include mat.all-component-themes($mdm-theme);
 }
+
 
 // ── Light theme (default) ─────────────────────────────────────────────────────
 :root {
