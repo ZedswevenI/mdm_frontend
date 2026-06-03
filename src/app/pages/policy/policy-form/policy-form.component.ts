@@ -10,43 +10,49 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { PolicyService } from '../../../core/services/policy.service';
 import { BatchService } from '../../../core/services/batch.service';
-import { PolicyGroup, Batch, PolicyCommand, VALID_COMMANDS } from '../../../core/models';
+import { PolicyGroup, Batch, PolicyCommand } from '../../../core/models';
 
 @Component({
   selector: 'app-policy-form',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MatIconModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule, MatSnackBarModule, MatCheckboxModule],
+  imports: [
+    CommonModule, RouterLink, FormsModule, MatIconModule, MatButtonModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule,
+    MatSnackBarModule, MatCheckboxModule, MatSlideToggleModule
+  ],
   templateUrl: './policy-form.component.html',
   styleUrl: './policy-form.component.scss',
 })
 export class PolicyFormComponent implements OnInit {
-  private route         = inject(ActivatedRoute);
-  private router        = inject(Router);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private policyService = inject(PolicyService);
-  private batchService  = inject(BatchService);
-  private snackBar      = inject(MatSnackBar);
-
-  policy      = signal<PolicyGroup | null>(null);
-  batches     = signal<Batch[]>([]);
-  loading     = signal(false);
-  saving      = signal(false);
-
-  readonly allCommands = VALID_COMMANDS;
-
-  // Form state
-  name        = '';
+  private batchService = inject(BatchService);
+  private snackBar = inject(MatSnackBar);
+  policy = signal<PolicyGroup | null>(null);
+  batches = signal<Batch[]>([]);
+  loading = signal(false);
+  saving = signal(false);
+  name = '';
   description = '';
   selectedBatches: string[] = [];
-  commands: PolicyCommand[] = [];
-  newCmdType    = '';
-  newCmdPayload = '';
-  payloadError  = signal(false);
+  wifiEnabled = true;
+  mobileDataEnabled = false;
+  statusBarEnabled = false;
+  usbDebuggingEnabled = false;
+  factoryResetAllowed = false;
+  kioskLauncherEnabled = false;
+  recentAppsEnabled = false;
+  volumeButtonsEnabled = false;
+  volumeLevel: number | null = null;
+  brightnessLevel: number | null = null;
+  appAllowlist = '';
 
   get policyId(): string { return this.route.snapshot.paramMap.get('policyId') ?? ''; }
-  get isEdit(): boolean  { return !!this.policyId; }
+  get isEdit(): boolean { return !!this.policyId; }
 
   ngOnInit(): void {
     this.loadBatches();
@@ -56,7 +62,7 @@ export class PolicyFormComponent implements OnInit {
   loadBatches(): void {
     this.batchService.listBatches().subscribe({
       next: (res) => { if (res.success && res.data) this.batches.set(res.data.batches); },
-      error: () => {},
+      error: () => { },
     });
   }
 
@@ -70,27 +76,47 @@ export class PolicyFormComponent implements OnInit {
           this.name = p.name;
           this.description = p.description;
           this.selectedBatches = [...p.batches];
-          this.commands = p.commands.map(c => ({ ...c }));
+          this.wifiEnabled = true;
+          this.mobileDataEnabled = true;
+          this.statusBarEnabled = true;
+          this.usbDebuggingEnabled = false;
+          this.factoryResetAllowed = false;
+          this.kioskLauncherEnabled = false;
+          this.recentAppsEnabled = true;
+          this.volumeButtonsEnabled = true;
+          this.volumeLevel = null;
+          this.brightnessLevel = null;
+          this.appAllowlist = '';
+          p.commands.forEach(cmd => {
+            if (cmd.type === 'ENABLE_WIFI') this.wifiEnabled = true;
+            if (cmd.type === 'DISABLE_WIFI') this.wifiEnabled = false;
+            if (cmd.type === 'ENABLE_MOBILE_DATA') this.mobileDataEnabled = true;
+            if (cmd.type === 'DISABLE_MOBILE_DATA') this.mobileDataEnabled = false;
+            if (cmd.type === 'ENABLE_STATUS_BAR') this.statusBarEnabled = true;
+            if (cmd.type === 'DISABLE_STATUS_BAR') this.statusBarEnabled = false;
+            if (cmd.type === 'ALLOW_USB_DEBUGGING') this.usbDebuggingEnabled = true;
+            if (cmd.type === 'BLOCK_USB_DEBUGGING') this.usbDebuggingEnabled = false;
+            if (cmd.type === 'ALLOW_FACTORY_RESET') this.factoryResetAllowed = true;
+            if (cmd.type === 'BLOCK_FACTORY_RESET') this.factoryResetAllowed = false;
+            if (cmd.type === 'ENABLE_MDM_LAUNCHER') this.kioskLauncherEnabled = true;
+            if (cmd.type === 'DISABLE_MDM_LAUNCHER') this.kioskLauncherEnabled = false;
+            if (cmd.type === 'ENABLE_RECENT_APPS') this.recentAppsEnabled = true;
+            if (cmd.type === 'DISABLE_RECENT_APPS') this.recentAppsEnabled = false;
+            if (cmd.type === 'ENABLE_VOLUME_BUTTONS') this.volumeButtonsEnabled = true;
+            if (cmd.type === 'DISABLE_VOLUME_BUTTONS') this.volumeButtonsEnabled = false;
+            if (cmd.type === 'SET_VOLUME') this.volumeLevel = cmd.payload?.['level'] as number;
+            if (cmd.type === 'SET_BRIGHTNESS') this.brightnessLevel = cmd.payload?.['level'] as number;
+            if (cmd.type === 'SET_APP_ALLOWLIST') {
+              const pkgs = cmd.payload?.['packages'] as string[];
+              if (pkgs) this.appAllowlist = pkgs.join(', ');
+            }
+          });
         }
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
     });
   }
-
-  addCommand(): void {
-    if (!this.newCmdType) return;
-    let payload: Record<string, unknown> = {};
-    if (this.newCmdPayload.trim()) {
-      try { payload = JSON.parse(this.newCmdPayload); this.payloadError.set(false); }
-      catch { this.payloadError.set(true); return; }
-    }
-    this.commands.push({ type: this.newCmdType, payload });
-    this.newCmdType = '';
-    this.newCmdPayload = '';
-  }
-
-  removeCommand(index: number): void { this.commands.splice(index, 1); }
 
   toggleBatch(batchId: string): void {
     const idx = this.selectedBatches.indexOf(batchId);
@@ -101,17 +127,35 @@ export class PolicyFormComponent implements OnInit {
   isBatchSelected(batchId: string): boolean { return this.selectedBatches.includes(batchId); }
 
   save(): void {
-    if (!this.name || !this.commands.length) {
-      this.snackBar.open('Name and at least one command are required', 'OK', { duration: 3000 });
+    if (!this.name) {
+      this.snackBar.open('Policy Name is required', 'OK', { duration: 3000 });
       return;
     }
+    const commands: PolicyCommand[] = [
+      { type: this.wifiEnabled ? 'ENABLE_WIFI' : 'DISABLE_WIFI', payload: {} },
+      { type: this.mobileDataEnabled ? 'ENABLE_MOBILE_DATA' : 'DISABLE_MOBILE_DATA', payload: {} },
+      { type: this.statusBarEnabled ? 'ENABLE_STATUS_BAR' : 'DISABLE_STATUS_BAR', payload: {} },
+      { type: this.usbDebuggingEnabled ? 'ALLOW_USB_DEBUGGING' : 'BLOCK_USB_DEBUGGING', payload: {} },
+      { type: this.factoryResetAllowed ? 'ALLOW_FACTORY_RESET' : 'BLOCK_FACTORY_RESET', payload: {} },
+      { type: this.kioskLauncherEnabled ? 'ENABLE_MDM_LAUNCHER' : 'DISABLE_MDM_LAUNCHER', payload: {} },
+      { type: this.recentAppsEnabled ? 'ENABLE_RECENT_APPS' : 'DISABLE_RECENT_APPS', payload: {} },
+      { type: this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS', payload: {} },
+    ];
+    if (this.volumeLevel !== null && this.volumeLevel !== undefined && String(this.volumeLevel).trim() !== '') {
+      commands.push({ type: 'SET_VOLUME', payload: { level: Number(this.volumeLevel) } });
+    }
+    if (this.brightnessLevel !== null && this.brightnessLevel !== undefined && String(this.brightnessLevel).trim() !== '') {
+      commands.push({ type: 'SET_BRIGHTNESS', payload: { level: Number(this.brightnessLevel) } });
+    }
+    if (this.appAllowlist && this.appAllowlist.trim()) {
+      const packages = this.appAllowlist.split(',').map(p => p.trim()).filter(Boolean);
+      commands.push({ type: 'SET_APP_ALLOWLIST', payload: { packages } });
+    }
     this.saving.set(true);
-    const body = { name: this.name, description: this.description, commands: this.commands, batches: this.selectedBatches };
-
+    const body = { name: this.name, description: this.description, commands, batches: this.selectedBatches };
     const op = this.isEdit
       ? this.policyService.updatePolicy({ policyId: this.policyId, ...body })
       : this.policyService.createPolicy(body);
-
     op.subscribe({
       next: (res) => {
         this.snackBar.open(res.success ? `Policy ${this.isEdit ? 'updated' : 'created'}!` : (res.message || 'Failed'), 'OK', { duration: 3000 });

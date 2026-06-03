@@ -1,0 +1,115 @@
+<div class="back-link">
+  <a routerLink="/policy"><mat-icon>arrow_back</mat-icon> Back to Policies</a>
+</div>
+
+@if (loading()) {
+<div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading policy details…</div>
+} @else if (policy()) {
+<div class="detail-container">
+
+  <!-- Header Area -->
+  <div class="detail-header-card">
+    <div class="header-main">
+      <div class="policy-avatar"><mat-icon>policy</mat-icon></div>
+      <div class="header-details">
+        <div class="title-row">
+          <h1>{{ policy()?.name }}</h1>
+          <span class="badge" [class.active]="policy()?.isActive">{{ policy()?.isActive ? 'Active' : 'Inactive'
+            }}</span>
+        </div>
+        <p class="desc">{{ policy()?.description || 'No description provided' }}</p>
+        <div class="meta-row">
+          <span>Created: <strong>{{ policy()?.createdAt | date:'MMM d, y' }}</strong></span>
+          @if (policy()?.lastAppliedAt) {
+          <span>Last Applied: <strong>{{ policy()?.lastAppliedAt | date:'MMM d, y HH:mm' }}</strong></span>
+          } @else {
+          <span>Last Applied: <strong>Never</strong></span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button color="warn" (click)="deletePolicy()">
+        <mat-icon>delete</mat-icon> Deactivate
+      </button>
+      <a mat-stroked-button [routerLink]="['/policy', policyId]">
+        <mat-icon>edit</mat-icon> Edit Settings
+      </a>
+      <button mat-flat-button color="primary" (click)="applyPolicy()" [disabled]="applying() || !policy()?.isActive">
+        <mat-icon>play_arrow</mat-icon> {{ applying() ? 'Applying…' : 'Apply Now' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Body Area (Grid) -->
+  <div class="detail-grid">
+
+    <!-- Configured Features -->
+    <div class="detail-main">
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>settings</mat-icon>
+          <h2>Configured Restrictions & Rules ({{ policy()?.commands?.length }})</h2>
+        </div>
+
+        <div class="rules-list">
+          @for (cmd of policy()?.commands; track $index) {
+          <div class="rule-card">
+            <div class="rule-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="rule-info">
+              <div class="rule-title">{{ getCommandLabel(cmd.type) }}</div>
+              <p class="rule-desc">{{ getCommandDescription(cmd.type) }}</p>
+
+              @if (cmd.payload && (cmd.payload | json) !== '{}') {
+              <div class="payload-box">
+                <span class="payload-label">Configuration:</span>
+                <pre class="payload-pre">{{ cmd.payload | json }}</pre>
+              </div>
+              }
+            </div>
+          </div>
+          } @empty {
+          <div class="empty-rules">
+            <mat-icon>warning</mat-icon>
+            <p>No configurations are active inside this policy group.</p>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Card: Batches Assigned -->
+    <div class="detail-side">
+      <div class="card">
+        <div class="card-header">
+          <mat-icon>groups</mat-icon>
+          <h2>Assigned Batches ({{ policy()?.batches?.length }})</h2>
+        </div>
+
+        <div class="batches-list">
+          @for (b of batches(); track b.batchId) {
+          <div class="batch-pill">
+            <mat-icon>school</mat-icon>
+            <span>{{ b.batchName }}</span>
+          </div>
+          } @empty {
+          <div class="empty-batches">
+            <mat-icon>info</mat-icon>
+            <p>This policy has not been assigned to any batches yet.</p>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+} @else {
+<div class="empty-state">
+  <mat-icon>error</mat-icon>
+  <p>Policy group not found.</p>
+  <a mat-button color="primary" routerLink="/policy">Back to Policies</a>
+</div>
+}

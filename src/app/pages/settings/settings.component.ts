@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { SettingsService } from '../../core/services/settings.service';
 import { AuthService } from '../../core/services/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-settings',
@@ -19,11 +20,12 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class SettingsComponent implements OnInit {
   settings = inject(SettingsService);
-  auth     = inject(AuthService);
+  auth = inject(AuthService);
   private snackBar = inject(MatSnackBar);
 
-  baseUrl    = '';
-  testing    = signal(false);
+  baseUrl = '';
+  defaultUrl = environment.apiBaseUrl;
+  testing = signal(false);
   testResult = signal<{ ok: boolean; message: string } | null>(null);
 
   ngOnInit(): void { this.baseUrl = this.settings.baseUrl(); }
@@ -31,6 +33,13 @@ export class SettingsComponent implements OnInit {
   save(): void {
     this.settings.saveUrl(this.baseUrl.trim());
     this.snackBar.open('Settings saved', 'OK', { duration: 2000 });
+  }
+
+  resetToDefault(): void {
+    this.settings.resetToDefault();
+    this.baseUrl = this.defaultUrl;
+    this.snackBar.open('Reset to environment default', 'OK', { duration: 2000 });
+    this.testResult.set(null);
   }
 
   testConnection(): void {

@@ -1,0 +1,76 @@
+<div class="app-layout">
+  <!-- Mobile overlay -->
+  @if (sidebarOpen()) {
+  <div class="sidebar-overlay" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><mat-icon>shield</mat-icon></div>
+      <div class="brand-text">
+        <span class="brand-name">Z7I</span>
+        <span class="brand-sub">MDM Console</span>
+      </div>
+      <button class="close-btn" (click)="sidebarOpen.set(false)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (group of navGroups; track group.label) {
+      <div class="nav-group">
+        <div class="nav-group-title">{{ group.label }}</div>
+        @for (item of group.items; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+        }
+      </div>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item theme-btn" (click)="toggleTheme()">
+        <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        <span>{{ isDark() ? 'Light Mode' : 'Dark Mode' }}</span>
+      </button>
+      <a class="nav-item" routerLink="/settings" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+        <mat-icon>settings</mat-icon>
+        <span>Settings</span>
+      </a>
+      <button class="nav-item logout-btn" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </div>
+    <!-- User Profile Card -->
+    <div class="sidebar-user-card">
+      <div class="user-avatar">{{ getUserInitials() }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ auth.currentUser()?.full_name || 'Administrator' }}</span>
+        <span class="user-role">{{ auth.currentUser()?.role || 'Console Admin' }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="shell-main">
+    <!-- Top bar (mobile) -->
+    <header class="topbar">
+      <button class="menu-btn" (click)="sidebarOpen.set(true)">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="topbar-title">Suguna MDM</span>
+      <div class="topbar-user">
+        <mat-icon>account_circle</mat-icon>
+        <span>{{ auth.currentUser()?.full_name }}</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

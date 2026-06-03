@@ -17,14 +17,14 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  private auth   = inject(AuthService);
+  private auth = inject(AuthService);
   private router = inject(Router);
 
-  email    = '';
+  email = '';
   password = '';
   showPass = signal(false);
-  loading  = signal(false);
-  error    = signal('');
+  loading = signal(false);
+  error = signal('');
 
   submit(): void {
     if (!this.email || !this.password) return;

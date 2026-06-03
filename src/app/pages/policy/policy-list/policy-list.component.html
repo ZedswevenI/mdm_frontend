@@ -1,41 +1,55 @@
 <div class="page-header">
-  <div><h1>Policy Groups</h1><p>{{ policies().length }} policy group(s)</p></div>
+  <div>
+    <h1>Policy Groups</h1>
+    <p>{{ policies().length }} policy group(s)</p>
+  </div>
   <div class="header-actions">
+    <button mat-stroked-button (click)="toggleViewMode()">
+      <mat-icon>{{ viewMode() === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
+      {{ viewMode() === 'grid' ? 'Switch to List' : 'Switch to Grid' }}
+    </button>
     <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
     <a mat-flat-button color="primary" routerLink="/policy/new"><mat-icon>add</mat-icon> New Policy</a>
   </div>
 </div>
 
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+<div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
 } @else if (policies().length === 0) {
-  <div class="empty-state"><mat-icon>policy</mat-icon><p>No policy groups yet. Create one to get started.</p></div>
+<div class="empty-state"><mat-icon>policy</mat-icon>
+  <p>No policy groups yet. Create one to get started.</p>
+</div>
 } @else {
-  <div class="policy-list">
-    @for (p of policies(); track p.policyId) {
-      <div class="card policy-card">
-        <div class="policy-main">
-          <div class="policy-icon"><mat-icon>policy</mat-icon></div>
-          <div class="policy-info">
-            <div class="policy-name">{{ p.name }}</div>
-            <div class="policy-desc">{{ p.description || 'No description' }}</div>
-            <div class="policy-meta">
-              <span><mat-icon class="mini">settings</mat-icon> {{ p.commands.length }} command(s)</span>
-              <span><mat-icon class="mini">groups</mat-icon> {{ p.batches.length }} batch(es)</span>
-              @if (p.lastAppliedAt) {
-                <span><mat-icon class="mini">schedule</mat-icon> Applied {{ p.lastAppliedAt | date:'MMM d, HH:mm' }}</span>
-              }
-            </div>
-          </div>
-          <span class="badge" [class]="p.isActive ? 'online' : 'offline'">{{ p.isActive ? 'Active' : 'Inactive' }}</span>
+<div class="policy-wrapper" [class.grid]="viewMode() === 'grid'" [class.list]="viewMode() === 'list'">
+  @for (p of policies(); track p.policyId) {
+  <div class="card policy-card">
+    <div class="policy-main">
+      <div class="policy-icon"><mat-icon>policy</mat-icon></div>
+      <div class="policy-info">
+        <div class="title-row">
+          <div class="policy-name">{{ p.name }}</div>
+          <span class="badge" [class.active]="p.isActive">{{ p.isActive ? 'Active' : 'Inactive' }}</span>
         </div>
-        <div class="policy-actions">
-          <a mat-stroked-button [routerLink]="['/policy', p.policyId]"><mat-icon>edit</mat-icon> Edit</a>
-          <button mat-flat-button color="primary" (click)="apply(p.policyId)" [disabled]="applying() === p.policyId || !p.isActive">
-            <mat-icon>play_arrow</mat-icon> {{ applying() === p.policyId ? 'Applying…' : 'Apply Now' }}
-          </button>
+        <div class="policy-desc">{{ p.description || 'No description' }}</div>
+        <div class="policy-meta">
+          <span><mat-icon class="mini">settings</mat-icon> {{ p.commands.length }} restriction(s)</span>
+          <span><mat-icon class="mini">groups</mat-icon> {{ p.batches.length }} batch(es)</span>
+          @if (p.lastAppliedAt) {
+          <span><mat-icon class="mini">schedule</mat-icon> Applied {{ p.lastAppliedAt | date:'MMM d, HH:mm' }}</span>
+          }
         </div>
       </div>
-    }
+    </div>
+    <div class="policy-actions">
+      <a mat-stroked-button [routerLink]="['/policy', p.policyId, 'view']"><mat-icon>visibility</mat-icon> View
+        Details</a>
+      <a mat-stroked-button [routerLink]="['/policy', p.policyId]"><mat-icon>edit</mat-icon> Edit</a>
+      <button mat-flat-button color="primary" (click)="apply(p.policyId)"
+        [disabled]="applying() === p.policyId || !p.isActive">
+        <mat-icon>play_arrow</mat-icon> {{ applying() === p.policyId ? 'Applying…' : 'Apply Now' }}
+      </button>
+    </div>
   </div>
+  }
+</div>
 }

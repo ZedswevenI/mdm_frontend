@@ -3,290 +3,364 @@
 </div>
 
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
+<div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner></div>
 } @else if (device()) {
-  <div class="device-header">
-    <div>
-      <h1>{{ device()!.deviceName }}</h1>
-      <div class="device-meta">
-        <span class="badge" [class]="device()!.connected ? 'online' : 'offline'">
-          <span class="pulse" [class.offline]="!device()!.connected"></span>
-          {{ device()!.connected ? 'Online' : 'Offline' }}
-        </span>
-        <span class="mono fs-11">{{ device()!.deviceId }}</span>
+<div class="device-header">
+  <div>
+    <h1>{{ device()!.deviceName }}</h1>
+    <div class="device-meta">
+      <span class="badge" [class]="device()!.connected ? 'online' : 'offline'">
+        <span class="pulse" [class.offline]="!device()!.connected"></span>
+        {{ device()!.connected ? 'Online' : 'Offline' }}
+      </span>
+      <span class="device-id mono">{{ device()!.deviceId }}</span>
+    </div>
+  </div>
+  <button mat-icon-button (click)="loadDevice()"><mat-icon>refresh</mat-icon></button>
+</div>
+
+<mat-tab-group animationDuration="150ms">
+
+  <!-- ── Info ── -->
+  <mat-tab label="Device Info">
+    <div class="tab-content">
+      <div class="info-grid">
+        @for (row of infoRows(); track row.label) {
+        <div class="info-row">
+          <span class="info-label">{{ row.label }}</span>
+          <span class="info-value mono">{{ row.value || '—' }}</span>
+        </div>
+        }
+      </div>
+
+      <!-- Location -->
+      <div class="cmd-section location-section">
+        <div class="cmd-section-header">
+          <mat-icon>location_on</mat-icon> Last Known Location
+        </div>
+        @if (device()?.location?.latitude) {
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="info-label">Latitude</span>
+            <span class="info-value mono">{{ device()!.location!.latitude }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Longitude</span>
+            <span class="info-value mono">{{ device()!.location!.longitude }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Accuracy</span>
+            <span class="info-value mono">±{{ device()!.location!.accuracy | number:'1.0-0' }}m via {{
+              device()!.location!.provider }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Captured At</span>
+            <span class="info-value mono">{{ device()!.location!.capturedAt | date:'MMM d, HH:mm:ss' }}</span>
+          </div>
+        </div>
+        <a class="maps-link"
+          [href]="'https://maps.google.com/?q=' + device()!.location!.latitude + ',' + device()!.location!.longitude"
+          target="_blank" rel="noopener">
+          <mat-icon class="maps-icon">open_in_new</mat-icon>
+          View on Google Maps
+        </a>
+        } @else {
+        <p class="no-location-msg">No location data yet. Use Get Location in the Commands tab.</p>
+        }
       </div>
     </div>
-    <button mat-icon-button (click)="loadDevice()"><mat-icon>refresh</mat-icon></button>
-  </div>
+  </mat-tab>
 
-  <mat-tab-group animationDuration="150ms">
+  <!-- ── Commands ── -->
+  <mat-tab label="Commands">
+    <div class="tab-content cmd-content">
 
-    <!-- Info -->
-    <mat-tab label="Device Info">
-      <div class="tab-content">
-        <div class="info-grid">
-          @for (row of infoRows(); track row.label) {
-            <div class="info-row">
-              <span class="info-label">{{ row.label }}</span>
-              <span class="info-value mono">{{ row.value || '—' }}</span>
-            </div>
-          }
+      <!-- Assign Student -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>person</mat-icon> Assign Student
         </div>
-
-        <!-- Location Card -->
-        <div class="cmd-section" style="margin-top:20px">
-          <div class="section-title">📍 Last Known Location</div>
-          @if (device()?.location?.latitude) {
-            <div class="info-grid" style="margin-top:8px">
-              <div class="info-row">
-                <span class="info-label">Latitude</span>
-                <span class="info-value mono">{{ device()!.location!.latitude }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">Longitude</span>
-                <span class="info-value mono">{{ device()!.location!.longitude }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">Accuracy</span>
-                <span class="info-value mono">±{{ device()!.location!.accuracy | number:'1.0-0' }}m via {{ device()!.location!.provider }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">Captured At</span>
-                <span class="info-value mono">{{ device()!.location!.capturedAt | date:'MMM d, HH:mm:ss' }}</span>
-              </div>
-            </div>
-            <a [href]="'https://maps.google.com/?q=' + device()!.location!.latitude + ',' + device()!.location!.longitude"
-               target="_blank" rel="noopener"
-               style="display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13px;color:var(--accent)">
-              <mat-icon style="font-size:16px;width:16px;height:16px">open_in_new</mat-icon>
-              View on Google Maps
-            </a>
-          } @else {
-            <p style="color:var(--text-muted);font-size:13px;margin-top:8px">No location data yet. Use Get Location in Commands tab.</p>
-          }
+        <div class="inline-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="flex-field">
+              <mat-label>Select Student</mat-label>
+              <mat-select [(ngModel)]="selectedStudentId">
+                @for (s of students(); track s.studentId) {
+                <mat-option [value]="s.studentId">{{ s.name }} ({{ s.enrollmentNumber }})</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button color="primary" (click)="assignStudent()" [disabled]="!selectedStudentId">
+              <mat-icon>person_add</mat-icon> Assign
+            </button>
+          </div>
         </div>
       </div>
-    </mat-tab>
 
-    <!-- Commands -->
-    <mat-tab label="Commands">
-      <div class="tab-content cmd-content">
-
-        <!-- Assign Student -->
-        <div class="cmd-section">
-          <div class="section-title">👤 Assign Student</div>
-          <div class="inline-form">
-            <div class="form-row">
-              <mat-form-field appearance="outline" style="flex:1">
-                <mat-label>Select Student</mat-label>
-                <mat-select [(ngModel)]="selectedStudentId">
-                  @for (s of students(); track s.studentId) {
-                    <mat-option [value]="s.studentId">{{ s.name }} ({{ s.enrollmentNumber }})</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <button mat-flat-button color="primary" (click)="assignStudent()" [disabled]="!selectedStudentId">
-                <mat-icon>person_add</mat-icon> Assign
-              </button>
-            </div>
+      <!-- Connectivity -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>wifi</mat-icon> Connectivity
+        </div>
+        <div class="cmd-grid">
+          <button class="cmd-btn" (click)="send('ENABLE_WIFI')"><mat-icon>wifi</mat-icon> Enable WiFi<span
+              class="cmd-label">ENABLE_WIFI</span></button>
+          <button class="cmd-btn" (click)="send('DISABLE_WIFI')"><mat-icon>wifi_off</mat-icon> Disable WiFi<span
+              class="cmd-label">DISABLE_WIFI</span></button>
+          <button class="cmd-btn" (click)="send('ENABLE_MOBILE_DATA')"><mat-icon>signal_cellular_alt</mat-icon> Enable
+            Data<span class="cmd-label">ENABLE_MOBILE_DATA</span></button>
+          <button class="cmd-btn" (click)="send('DISABLE_MOBILE_DATA')"><mat-icon>signal_cellular_off</mat-icon> Disable
+            Data<span class="cmd-label">DISABLE_MOBILE_DATA</span></button>
+        </div>
+        <div class="inline-form">
+          <div class="form-block-title">Connect to WiFi Network</div>
+          <div class="form-row">
+            <mat-form-field appearance="outline"><mat-label>SSID</mat-label><input matInput
+                [(ngModel)]="wifiSsid"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password"
+                [(ngModel)]="wifiPassword"></mat-form-field>
+            <button mat-flat-button color="primary" (click)="connectWifi()"
+              [disabled]="!wifiSsid"><mat-icon>wifi</mat-icon> Connect</button>
           </div>
         </div>
+      </div>
 
-        <!-- Connectivity -->
-        <div class="cmd-section">
-          <div class="section-title">📡 Connectivity</div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" (click)="send('ENABLE_WIFI')"><mat-icon>wifi</mat-icon> Enable WiFi<span class="cmd-label">ENABLE_WIFI</span></button>
-            <button class="cmd-btn" (click)="send('DISABLE_WIFI')"><mat-icon>wifi_off</mat-icon> Disable WiFi<span class="cmd-label">DISABLE_WIFI</span></button>
-            <button class="cmd-btn" (click)="send('ENABLE_MOBILE_DATA')"><mat-icon>signal_cellular_alt</mat-icon> Enable Data<span class="cmd-label">ENABLE_MOBILE_DATA</span></button>
-            <button class="cmd-btn" (click)="send('DISABLE_MOBILE_DATA')"><mat-icon>signal_cellular_off</mat-icon> Disable Data<span class="cmd-label">DISABLE_MOBILE_DATA</span></button>
+      <!-- Volume & Display -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>volume_up</mat-icon> Volume &amp; Display
+        </div>
+        <div class="slider-grid">
+          <div class="slider-item">
+            <div class="slider-label">Volume: <strong>{{ volume }}</strong></div>
+            <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="volume"></mat-slider>
+            <button mat-stroked-button (click)="send('SET_VOLUME', { level: volume })"><mat-icon>volume_up</mat-icon>
+              Set Volume</button>
           </div>
-          <div class="inline-form" style="margin-top:12px">
-            <div class="section-title" style="margin-bottom:8px">Connect to WiFi</div>
-            <div class="form-row">
-              <mat-form-field appearance="outline"><mat-label>SSID</mat-label><input matInput [(ngModel)]="wifiSsid"></mat-form-field>
-              <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" [(ngModel)]="wifiPassword"></mat-form-field>
-              <button mat-flat-button color="primary" (click)="connectWifi()" [disabled]="!wifiSsid"><mat-icon>wifi</mat-icon> Connect</button>
-            </div>
+          <div class="slider-item">
+            <div class="slider-label">Brightness: <strong>{{ brightness }}</strong></div>
+            <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="brightness"></mat-slider>
+            <button mat-stroked-button
+              (click)="send('SET_BRIGHTNESS', { level: brightness })"><mat-icon>brightness_6</mat-icon> Set
+              Brightness</button>
           </div>
         </div>
-
-        <!-- Volume & Display -->
-        <div class="cmd-section">
-          <div class="section-title">🔊 Volume & Display</div>
-          <div class="slider-grid">
-            <div class="slider-item">
-              <div class="slider-label">Volume: <strong>{{ volume }}</strong></div>
-              <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="volume"></mat-slider>
-              <button mat-stroked-button (click)="send('SET_VOLUME', { level: volume })"><mat-icon>volume_up</mat-icon> Set Volume</button>
-            </div>
-            <div class="slider-item">
-              <div class="slider-label">Brightness: <strong>{{ brightness }}</strong></div>
-              <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="brightness"></mat-slider>
-              <button mat-stroked-button (click)="send('SET_BRIGHTNESS', { level: brightness })"><mat-icon>brightness_6</mat-icon> Set Brightness</button>
-            </div>
-          </div>
-          <div class="cmd-grid" style="margin-top:12px">
-            <button class="cmd-btn" (click)="send('DISABLE_VOLUME_BUTTONS')"><mat-icon>volume_mute</mat-icon> Disable Vol Btns<span class="cmd-label">DISABLE_VOLUME_BUTTONS</span></button>
-            <button class="cmd-btn" (click)="send('ENABLE_VOLUME_BUTTONS')"><mat-icon>volume_up</mat-icon> Enable Vol Btns<span class="cmd-label">ENABLE_VOLUME_BUTTONS</span></button>
-          </div>
+        <div class="cmd-grid btn-row-top">
+          <button class="cmd-btn" (click)="send('DISABLE_VOLUME_BUTTONS')"><mat-icon>volume_mute</mat-icon> Disable Vol
+            Btns<span class="cmd-label">DISABLE_VOLUME_BUTTONS</span></button>
+          <button class="cmd-btn" (click)="send('ENABLE_VOLUME_BUTTONS')"><mat-icon>volume_up</mat-icon> Enable Vol
+            Btns<span class="cmd-label">ENABLE_VOLUME_BUTTONS</span></button>
         </div>
+      </div>
 
-        <!-- Kiosk -->
-        <div class="cmd-section">
-          <div class="section-title">🖥️ Kiosk / Launcher</div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" (click)="send('ENABLE_MDM_LAUNCHER')"><mat-icon>lock_open</mat-icon> Enable Launcher<span class="cmd-label">ENABLE_MDM_LAUNCHER</span></button>
-            <button class="cmd-btn" (click)="send('DISABLE_MDM_LAUNCHER')"><mat-icon>lock</mat-icon> Disable Launcher<span class="cmd-label">DISABLE_MDM_LAUNCHER</span></button>
-            <button class="cmd-btn" (click)="send('ENABLE_STATUS_BAR')"><mat-icon>expand_less</mat-icon> Show Status Bar<span class="cmd-label">ENABLE_STATUS_BAR</span></button>
-            <button class="cmd-btn" (click)="send('DISABLE_STATUS_BAR')"><mat-icon>expand_more</mat-icon> Hide Status Bar<span class="cmd-label">DISABLE_STATUS_BAR</span></button>
-            <button class="cmd-btn" (click)="send('ENABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Enable Recents<span class="cmd-label">ENABLE_RECENT_APPS</span></button>
-            <button class="cmd-btn" (click)="send('DISABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Disable Recents<span class="cmd-label">DISABLE_RECENT_APPS</span></button>
-          </div>
-          <div class="inline-form" style="margin-top:12px">
-            <div class="section-title" style="margin-bottom:8px">Set Launcher Apps (one per line)</div>
-            <textarea class="pkg-textarea" [(ngModel)]="launcherPackages" rows="3" placeholder="com.example.app1&#10;com.example.app2"></textarea>
-            <button mat-stroked-button (click)="setLauncherApps()" style="margin-top:8px" [disabled]="!launcherPackages">
+      <!-- Kiosk -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>tv</mat-icon> Kiosk / Launcher
+        </div>
+        <div class="cmd-grid">
+          <button class="cmd-btn" (click)="send('ENABLE_MDM_LAUNCHER')"><mat-icon>lock_open</mat-icon> Enable
+            Launcher<span class="cmd-label">ENABLE_MDM_LAUNCHER</span></button>
+          <button class="cmd-btn" (click)="send('DISABLE_MDM_LAUNCHER')"><mat-icon>lock</mat-icon> Disable Launcher<span
+              class="cmd-label">DISABLE_MDM_LAUNCHER</span></button>
+          <button class="cmd-btn" (click)="send('ENABLE_STATUS_BAR')"><mat-icon>expand_less</mat-icon> Show Status
+            Bar<span class="cmd-label">ENABLE_STATUS_BAR</span></button>
+          <button class="cmd-btn" (click)="send('DISABLE_STATUS_BAR')"><mat-icon>expand_more</mat-icon> Hide Status
+            Bar<span class="cmd-label">DISABLE_STATUS_BAR</span></button>
+          <button class="cmd-btn" (click)="send('ENABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Enable
+            Recents<span class="cmd-label">ENABLE_RECENT_APPS</span></button>
+          <button class="cmd-btn" (click)="send('DISABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Disable
+            Recents<span class="cmd-label">DISABLE_RECENT_APPS</span></button>
+        </div>
+        <div class="inline-form">
+          <div class="form-block-title">Set Launcher Apps (one per line)</div>
+          <textarea class="pkg-textarea" [(ngModel)]="launcherPackages" rows="3"
+            placeholder="com.example.app1&#10;com.example.app2"></textarea>
+          <div class="form-action-row">
+            <button mat-stroked-button (click)="setLauncherApps()" [disabled]="!launcherPackages">
               <mat-icon>apps</mat-icon> Set Launcher Apps
             </button>
           </div>
         </div>
-
-        <!-- App Management -->
-        <div class="cmd-section">
-          <div class="section-title">📦 App Management</div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" (click)="send('HIDE_ALL_APPS')"><mat-icon>visibility_off</mat-icon> Hide All Apps<span class="cmd-label">HIDE_ALL_APPS</span></button>
-            <button class="cmd-btn" (click)="send('SHOW_ALL_APPS')"><mat-icon>visibility</mat-icon> Show All Apps<span class="cmd-label">SHOW_ALL_APPS</span></button>
-            <button class="cmd-btn" (click)="send('CLEAR_APP_ALLOWLIST')"><mat-icon>playlist_remove</mat-icon> Clear Allowlist<span class="cmd-label">CLEAR_APP_ALLOWLIST</span></button>
-          </div>
-          <div class="inline-form" style="margin-top:12px">
-            <div class="section-title" style="margin-bottom:8px">App Allowlist (one per line)</div>
-            <textarea class="pkg-textarea" [(ngModel)]="allowlistPackages" rows="3" placeholder="com.example.app1&#10;com.example.app2"></textarea>
-            <button mat-stroked-button (click)="setAllowlist()" style="margin-top:8px" [disabled]="!allowlistPackages"><mat-icon>playlist_add_check</mat-icon> Apply</button>
-          </div>
-          <div class="inline-form" style="margin-top:12px">
-            <div class="section-title" style="margin-bottom:8px">Enable / Disable / Clear App</div>
-            <div class="form-row">
-              <mat-form-field appearance="outline" style="flex:1"><mat-label>Package Name</mat-label><input matInput [(ngModel)]="singlePackage" placeholder="com.example.app"></mat-form-field>
-              <button mat-stroked-button color="primary" (click)="send('ENABLE_APP',{ packageName: singlePackage })" [disabled]="!singlePackage">Enable</button>
-              <button mat-stroked-button color="warn" (click)="send('DISABLE_APP',{ packageName: singlePackage })" [disabled]="!singlePackage">Disable</button>
-              <button mat-stroked-button (click)="send('CLEAR_APP_DATA',{ packageName: singlePackage })" [disabled]="!singlePackage">Clear Data</button>
-            </div>
-          </div>
-          <div class="inline-form" style="margin-top:12px">
-            <div class="section-title" style="margin-bottom:8px">Set App Config (JSON)</div>
-            <textarea class="pkg-textarea" [(ngModel)]="appConfigJson" rows="4" placeholder='{"student_id": "STU-001"}'></textarea>
-            <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
-              <button mat-stroked-button (click)="setAppConfig()" [disabled]="!appConfigJson"><mat-icon>settings_applications</mat-icon> Set Config</button>
-              @if (configError()) { <span style="color:var(--danger);font-size:12px">Invalid JSON</span> }
-            </div>
-          </div>
-        </div>
-
-        <!-- Location -->
-        <div class="cmd-section">
-          <div class="section-title">📍 Location</div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <button class="cmd-btn" (click)="getLocation()" [disabled]="locationLoading() || !device()?.connected">
-              <mat-icon>location_on</mat-icon>
-              {{ locationLoading() ? 'Fetching...' : 'Get Location' }}
-              <span class="cmd-label">GET_LOCATION</span>
-            </button>
-            @if (locationLoading()) {
-              <mat-spinner diameter="20"></mat-spinner>
-            }
-          </div>
-          @if (device()?.location?.latitude) {
-            <div style="margin-top:10px;font-size:13px;color:var(--text-secondary)">
-              Last: {{ device()!.location!.latitude }}, {{ device()!.location!.longitude }}
-              (±{{ device()!.location!.accuracy | number:'1.0-0' }}m) —
-              {{ device()!.location!.capturedAt | date:'HH:mm:ss' }}
-            </div>
-          }
-        </div>
-
-        <!-- Screenshot -->
-        <div class="cmd-section">
-          <div class="section-title">📸 Screen Share</div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <button class="cmd-btn" (click)="takeScreenshot()" [disabled]="screenshotLoading() || !device()?.connected">
-              <mat-icon>screenshot_monitor</mat-icon>
-              {{ screenshotLoading() ? 'Capturing...' : 'Request Screenshot' }}
-              <span class="cmd-label">REQUEST_SCREENSHOT</span>
-            </button>
-            @if (screenshotLoading()) {
-              <mat-spinner diameter="20"></mat-spinner>
-            }
-            @if (screenshotImage()) {
-              <button mat-stroked-button (click)="screenshotImage.set(null)"><mat-icon>close</mat-icon> Clear</button>
-            }
-          </div>
-          @if (screenshotImage()) {
-            <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;max-width:480px">
-              <img [src]="'data:image/jpeg;base64,' + screenshotImage()" alt="Device screenshot" style="width:100%;display:block">
-            </div>
-          }
-        </div>
-
-        <!-- Security -->
-        <div class="cmd-section">
-          <div class="section-title">🔒 Security</div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" (click)="send('LOCK_SCREEN')"><mat-icon>screen_lock_portrait</mat-icon> Lock Screen<span class="cmd-label">LOCK_SCREEN</span></button>
-            <button class="cmd-btn" (click)="send('GET_DEVICE_INFO')"><mat-icon>info</mat-icon> Get Device Info<span class="cmd-label">GET_DEVICE_INFO</span></button>
-            <button class="cmd-btn" (click)="send('BLOCK_USB_DEBUGGING')"><mat-icon>usb_off</mat-icon> Block USB Debug<span class="cmd-label">BLOCK_USB_DEBUGGING</span></button>
-            <button class="cmd-btn" (click)="send('ALLOW_USB_DEBUGGING')"><mat-icon>usb</mat-icon> Allow USB Debug<span class="cmd-label">ALLOW_USB_DEBUGGING</span></button>
-            <button class="cmd-btn" (click)="send('BLOCK_FACTORY_RESET')"><mat-icon>lock</mat-icon> Block Factory Reset<span class="cmd-label">BLOCK_FACTORY_RESET</span></button>
-            <button class="cmd-btn" (click)="send('ALLOW_FACTORY_RESET')"><mat-icon>lock_open</mat-icon> Allow Factory Reset<span class="cmd-label">ALLOW_FACTORY_RESET</span></button>
-            <button class="cmd-btn" (click)="confirmSend('REBOOT','Reboot this device?')"><mat-icon>restart_alt</mat-icon> Reboot<span class="cmd-label">REBOOT</span></button>
-            <button class="cmd-btn danger" (click)="confirmSend('REMOVE_MDM','Remove MDM from this device?')"><mat-icon>remove_circle</mat-icon> Remove MDM<span class="cmd-label">REMOVE_MDM</span></button>
-            <button class="cmd-btn danger" (click)="confirmSend('FACTORY_RESET','⚠️ This will wipe all data. Cannot be undone.')"><mat-icon>warning</mat-icon> Factory Reset<span class="cmd-label">FACTORY_RESET</span></button>
-          </div>
-        </div>
-
       </div>
-    </mat-tab>
 
-    <!-- History -->
-    <mat-tab label="History">
-      <div class="tab-content">
-        <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-          <button mat-stroked-button (click)="loadHistory()"><mat-icon>refresh</mat-icon> Refresh</button>
+      <!-- App Management -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>apps</mat-icon> App Management
         </div>
-        @if (historyLoading()) {
-          <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
-        } @else if (history().length === 0) {
-          <div class="empty-state"><mat-icon>history</mat-icon><p>No commands sent yet.</p></div>
-        } @else {
-          <div class="card" style="padding:0;overflow:hidden">
-            <div style="overflow-x:auto">
-              <table>
-                <thead>
-                  <tr><th>Command</th><th>Status</th><th>Result</th><th>Sent</th><th>Resolved</th></tr>
-                </thead>
-                <tbody>
-                  @for (log of history(); track log.commandId) {
-                    <tr>
-                      <td>
-                        <div class="primary">{{ log.type }}</div>
-                        @if (hasPayload(log.payload)) {
-                          <div class="mono" style="font-size:10px;color:var(--text-muted)">{{ log.payload | json }}</div>
-                        }
-                      </td>
-                      <td><span class="badge" [class]="statusClass(log.status)">{{ log.status }}</span></td>
-                      <td style="max-width:180px;word-break:break-word">{{ log.resultMsg || '—' }}</td>
-                      <td>{{ log.sentAt | date:'MMM d, HH:mm:ss' }}</td>
-                      <td>{{ log.resolvedAt ? (log.resolvedAt | date:'HH:mm:ss') : '—' }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+        <div class="cmd-grid">
+          <button class="cmd-btn" (click)="send('HIDE_ALL_APPS')"><mat-icon>visibility_off</mat-icon> Hide All Apps<span
+              class="cmd-label">HIDE_ALL_APPS</span></button>
+          <button class="cmd-btn" (click)="send('SHOW_ALL_APPS')"><mat-icon>visibility</mat-icon> Show All Apps<span
+              class="cmd-label">SHOW_ALL_APPS</span></button>
+          <button class="cmd-btn" (click)="send('CLEAR_APP_ALLOWLIST')"><mat-icon>playlist_remove</mat-icon> Clear
+            Allowlist<span class="cmd-label">CLEAR_APP_ALLOWLIST</span></button>
+        </div>
+        <div class="inline-form">
+          <div class="form-block-title">App Allowlist (one per line)</div>
+          <textarea class="pkg-textarea" [(ngModel)]="allowlistPackages" rows="3"
+            placeholder="com.example.app1&#10;com.example.app2"></textarea>
+          <div class="form-action-row">
+            <button mat-stroked-button (click)="setAllowlist()"
+              [disabled]="!allowlistPackages"><mat-icon>playlist_add_check</mat-icon> Apply Allowlist</button>
           </div>
+        </div>
+        <div class="inline-form">
+          <div class="form-block-title">Enable / Disable / Clear App</div>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="flex-field"><mat-label>Package Name</mat-label><input matInput
+                [(ngModel)]="singlePackage" placeholder="com.example.app"></mat-form-field>
+            <button mat-stroked-button color="primary" (click)="send('ENABLE_APP',{ packageName: singlePackage })"
+              [disabled]="!singlePackage">Enable</button>
+            <button mat-stroked-button color="warn" (click)="send('DISABLE_APP',{ packageName: singlePackage })"
+              [disabled]="!singlePackage">Disable</button>
+            <button mat-stroked-button (click)="send('CLEAR_APP_DATA',{ packageName: singlePackage })"
+              [disabled]="!singlePackage">Clear Data</button>
+          </div>
+        </div>
+        <div class="inline-form">
+          <div class="form-block-title">Set App Config (JSON)</div>
+          <textarea class="pkg-textarea" [(ngModel)]="appConfigJson" rows="4"
+            placeholder='{"student_id": "STU-001"}'></textarea>
+          <div class="form-action-row">
+            <button mat-stroked-button (click)="setAppConfig()"
+              [disabled]="!appConfigJson"><mat-icon>settings_applications</mat-icon> Set Config</button>
+            @if (configError()) { <span class="error-msg">Invalid JSON</span> }
+          </div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>location_on</mat-icon> Location
+        </div>
+        <div class="cmd-action-row">
+          <button class="cmd-btn" (click)="getLocation()" [disabled]="locationLoading() || !device()?.connected">
+            <mat-icon>location_on</mat-icon>
+            {{ locationLoading() ? 'Fetching...' : 'Get Location' }}
+            <span class="cmd-label">GET_LOCATION</span>
+          </button>
+          @if (locationLoading()) {
+          <mat-spinner diameter="20"></mat-spinner>
+          }
+        </div>
+        @if (device()?.location?.latitude) {
+        <p class="location-summary">
+          Last: {{ device()!.location!.latitude }}, {{ device()!.location!.longitude }}
+          (±{{ device()!.location!.accuracy | number:'1.0-0' }}m) —
+          {{ device()!.location!.capturedAt | date:'HH:mm:ss' }}
+        </p>
         }
       </div>
-    </mat-tab>
 
-  </mat-tab-group>
+      <!-- Screenshot -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>screenshot_monitor</mat-icon> Screen Share
+        </div>
+        <div class="cmd-action-row">
+          <button class="cmd-btn" (click)="takeScreenshot()" [disabled]="screenshotLoading() || !device()?.connected">
+            <mat-icon>screenshot_monitor</mat-icon>
+            {{ screenshotLoading() ? 'Capturing...' : 'Request Screenshot' }}
+            <span class="cmd-label">REQUEST_SCREENSHOT</span>
+          </button>
+          @if (screenshotLoading()) {
+          <mat-spinner diameter="20"></mat-spinner>
+          }
+          @if (screenshotImage()) {
+          <button mat-stroked-button (click)="screenshotImage.set(null)"><mat-icon>close</mat-icon> Clear</button>
+          }
+        </div>
+        @if (screenshotImage()) {
+        <div class="screenshot-wrap">
+          <img [src]="'data:image/jpeg;base64,' + screenshotImage()" alt="Device screenshot">
+        </div>
+        }
+      </div>
+
+      <!-- Security -->
+      <div class="cmd-section">
+        <div class="cmd-section-header">
+          <mat-icon>security</mat-icon> Security
+        </div>
+        <div class="cmd-grid">
+          <button class="cmd-btn" (click)="send('LOCK_SCREEN')"><mat-icon>screen_lock_portrait</mat-icon> Lock
+            Screen<span class="cmd-label">LOCK_SCREEN</span></button>
+          <button class="cmd-btn" (click)="send('GET_DEVICE_INFO')"><mat-icon>info</mat-icon> Get Device Info<span
+              class="cmd-label">GET_DEVICE_INFO</span></button>
+          <button class="cmd-btn" (click)="send('BLOCK_USB_DEBUGGING')"><mat-icon>usb_off</mat-icon> Block USB
+            Debug<span class="cmd-label">BLOCK_USB_DEBUGGING</span></button>
+          <button class="cmd-btn" (click)="send('ALLOW_USB_DEBUGGING')"><mat-icon>usb</mat-icon> Allow USB Debug<span
+              class="cmd-label">ALLOW_USB_DEBUGGING</span></button>
+          <button class="cmd-btn" (click)="send('BLOCK_FACTORY_RESET')"><mat-icon>lock</mat-icon> Block Factory
+            Reset<span class="cmd-label">BLOCK_FACTORY_RESET</span></button>
+          <button class="cmd-btn" (click)="send('ALLOW_FACTORY_RESET')"><mat-icon>lock_open</mat-icon> Allow Factory
+            Reset<span class="cmd-label">ALLOW_FACTORY_RESET</span></button>
+          <button class="cmd-btn" (click)="confirmSend('REBOOT','Reboot this device?')"><mat-icon>restart_alt</mat-icon>
+            Reboot<span class="cmd-label">REBOOT</span></button>
+          <button class="cmd-btn danger"
+            (click)="confirmSend('REMOVE_MDM','Remove MDM from this device?')"><mat-icon>remove_circle</mat-icon> Remove
+            MDM<span class="cmd-label">REMOVE_MDM</span></button>
+          <button class="cmd-btn danger"
+            (click)="confirmSend('FACTORY_RESET','This will wipe all data. Cannot be undone.')"><mat-icon>warning</mat-icon>
+            Factory Reset<span class="cmd-label">FACTORY_RESET</span></button>
+        </div>
+      </div>
+
+    </div>
+  </mat-tab>
+
+  <!-- ── History ── -->
+  <mat-tab label="History">
+    <div class="tab-content">
+      <div class="history-header">
+        <button mat-stroked-button (click)="loadHistory()"><mat-icon>refresh</mat-icon> Refresh</button>
+      </div>
+      @if (historyLoading()) {
+      <div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner></div>
+      } @else if (history().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><mat-icon>history</mat-icon></div>
+        <h3>No commands yet</h3>
+        <p>Commands sent to this device will appear here.</p>
+      </div>
+      } @else {
+      <div class="table-container">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Status</th>
+                <th>Result</th>
+                <th>Sent</th>
+                <th>Resolved</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (log of history(); track log.commandId) {
+              <tr>
+                <td>
+                  <div class="td-primary mono">{{ log.type }}</div>
+                  @if (hasPayload(log.payload)) {
+                  <div class="log-payload mono">{{ log.payload | json }}</div>
+                  }
+                </td>
+                <td><span class="badge" [class]="statusClass(log.status)">{{ log.status }}</span></td>
+                <td class="result-cell">{{ log.resultMsg || '—' }}</td>
+                <td>{{ log.sentAt | date:'MMM d, HH:mm:ss' }}</td>
+                <td>{{ log.resolvedAt ? (log.resolvedAt | date:'HH:mm:ss') : '—' }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      }
+    </div>
+  </mat-tab>
+
+</mat-tab-group>
 }

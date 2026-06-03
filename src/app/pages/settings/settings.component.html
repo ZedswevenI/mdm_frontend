@@ -1,5 +1,8 @@
 <div class="page-header">
-  <div><h1>Settings</h1><p>Configure the MDM backend connection</p></div>
+  <div>
+    <h1>Settings</h1>
+    <p>Configure the MDM backend connection</p>
+  </div>
 </div>
 
 <div class="settings-layout">
@@ -12,7 +15,7 @@
         <mat-label>Backend Base URL</mat-label>
         <mat-icon matPrefix>dns</mat-icon>
         <input matInput [(ngModel)]="baseUrl" placeholder="http://192.168.1.100:3000">
-        <mat-hint>No trailing slash. E.g. http://localhost:3000</mat-hint>
+        <mat-hint>Default from environment: {{ defaultUrl }}</mat-hint>
       </mat-form-field>
 
       <div class="btn-row">
@@ -23,13 +26,16 @@
           <mat-icon>{{ testing() ? 'hourglass_empty' : 'network_check' }}</mat-icon>
           {{ testing() ? 'Testing…' : 'Test Connection' }}
         </button>
+        <button mat-stroked-button (click)="resetToDefault()">
+          <mat-icon>restart_alt</mat-icon> Reset to Default
+        </button>
       </div>
 
       @if (testResult()) {
-        <div [class]="testResult()!.ok ? 'test-ok' : 'test-fail'">
-          <mat-icon>{{ testResult()!.ok ? 'check_circle' : 'error' }}</mat-icon>
-          {{ testResult()!.message }}
-        </div>
+      <div [class]="testResult()!.ok ? 'test-ok' : 'test-fail'">
+        <mat-icon>{{ testResult()!.ok ? 'check_circle' : 'error' }}</mat-icon>
+        {{ testResult()!.message }}
+      </div>
       }
     </div>
   </div>
@@ -38,8 +44,12 @@
   <div class="card">
     <div class="section-title" style="margin-bottom:12px">Current Config</div>
     <div class="config-row">
-      <span class="config-label">Base URL</span>
+      <span class="config-label">Active URL</span>
       <span class="config-val mono">{{ settings.baseUrl() || '(not set)' }}</span>
+    </div>
+    <div class="config-row">
+      <span class="config-label">Env Default</span>
+      <span class="config-val mono">{{ defaultUrl }}</span>
     </div>
     <div class="config-row">
       <span class="config-label">Logged In As</span>

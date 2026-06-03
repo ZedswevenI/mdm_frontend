@@ -21,16 +21,35 @@
             "outputPath": "dist/suguna-mdm-ui",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": ["zone.js"],
+            "polyfills": [
+              "zone.js"
+            ],
             "tsConfig": "tsconfig.app.json",
-            "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.scss"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ],
             "scripts": []
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
-                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" }
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                }
               ],
               "outputHashing": "all"
             },
@@ -45,8 +64,12 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production":  { "buildTarget": "suguna-mdm-ui:build:production" },
-            "development": { "buildTarget": "suguna-mdm-ui:build:development" }
+            "production": {
+              "buildTarget": "suguna-mdm-ui:build:production"
+            },
+            "development": {
+              "buildTarget": "suguna-mdm-ui:build:development"
+            }
           },
           "defaultConfiguration": "development"
         }

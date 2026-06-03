@@ -4,101 +4,196 @@
 
 <div class="page-header">
   <div>
-    <h1>{{ isEdit ? 'Edit Policy' : 'New Policy Group' }}</h1>
-    <p>Define commands and assign to batches</p>
+    <h1>{{ isEdit ? 'Edit Policy Group' : 'New Policy Group' }}</h1>
+    <p>Configure device profiles, locks, and restrictions</p>
   </div>
 </div>
 
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
+<div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading configurations…</div>
 } @else {
-  <div class="form-layout">
+<div class="form-layout">
 
-    <!-- Left: Details + Commands -->
-    <div class="form-main">
-      <div class="card">
-        <div class="section-title" style="margin-bottom:16px">Policy Details</div>
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <mat-form-field appearance="outline">
-            <mat-label>Policy Name *</mat-label>
-            <input matInput [(ngModel)]="name" placeholder="e.g. Student Kiosk Policy">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Description</mat-label>
-            <textarea matInput [(ngModel)]="description" rows="2" placeholder="Optional description"></textarea>
-          </mat-form-field>
-        </div>
+  <!-- Left side: Form Settings -->
+  <div class="form-main">
+
+    <!-- General Card -->
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>description</mat-icon>
+        <h2>Policy Identity</h2>
       </div>
-
-      <div class="card" style="margin-top:16px">
-        <div class="section-title" style="margin-bottom:12px">Commands ({{ commands.length }})</div>
-
-        <!-- Add command -->
-        <div class="add-cmd-form">
-          <mat-form-field appearance="outline" style="flex:1;min-width:180px">
-            <mat-label>Command Type</mat-label>
-            <mat-select [(ngModel)]="newCmdType">
-              @for (cmd of allCommands; track cmd) {
-                <mat-option [value]="cmd">{{ cmd }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" style="flex:1;min-width:180px">
-            <mat-label>Payload (JSON, optional)</mat-label>
-            <input matInput [(ngModel)]="newCmdPayload" placeholder='{"level": 50}'>
-          </mat-form-field>
-          <button mat-flat-button color="primary" (click)="addCommand()" [disabled]="!newCmdType">
-            <mat-icon>add</mat-icon> Add
-          </button>
-          @if (payloadError()) { <span style="color:var(--danger);font-size:12px">Invalid JSON</span> }
-        </div>
-
-        <!-- Command list -->
-        @if (commands.length === 0) {
-          <div class="empty-cmds"><mat-icon>settings</mat-icon><p>No commands added yet</p></div>
-        } @else {
-          <div class="cmd-list">
-            @for (cmd of commands; track $index) {
-              <div class="cmd-item">
-                <div class="cmd-type mono">{{ cmd.type }}</div>
-                @if (cmd.payload && (cmd.payload | json) !== '{}') {
-                  <div class="cmd-payload mono">{{ cmd.payload | json }}</div>
-                }
-                <button mat-icon-button (click)="removeCommand($index)" style="color:var(--danger);margin-left:auto">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
-            }
-          </div>
-        }
+      <div class="field-stack">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Policy Group Name *</mat-label>
+          <input matInput [(ngModel)]="name" placeholder="e.g. Student General Policy">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description / Scope</mat-label>
+          <textarea matInput [(ngModel)]="description" rows="2"
+            placeholder="Optional notes about what devices this policy targets"></textarea>
+        </mat-form-field>
       </div>
     </div>
 
-    <!-- Right: Batches + Save -->
-    <div class="form-side">
-      <div class="card">
-        <div class="section-title" style="margin-bottom:12px">Assign to Batches</div>
-        @if (batches().length === 0) {
-          <p style="font-size:13px;color:var(--text-muted)">No batches available. Sync from IMS first.</p>
-        } @else {
-          <div class="batch-checks">
-            @for (b of batches(); track b.batchId) {
-              <div class="batch-check" (click)="toggleBatch(b.batchId)" [class.selected]="isBatchSelected(b.batchId)">
-                <mat-icon>{{ isBatchSelected(b.batchId) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
-                <span>{{ b.batchName }}</span>
-              </div>
-            }
-          </div>
-        }
+    <!-- Settings Card (Grouped list of toggles) -->
+    <div class="card" style="margin-top:20px">
+      <div class="card-header">
+        <mat-icon>security</mat-icon>
+        <h2>Device Restrictions & Locks</h2>
       </div>
 
-      <div class="form-actions">
-        <a mat-stroked-button routerLink="/policy">Cancel</a>
-        <button mat-flat-button color="primary" (click)="save()" [disabled]="saving() || !name || commands.length === 0">
-          <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : (isEdit ? 'Update Policy' : 'Create Policy') }}
-        </button>
+      <div class="toggles-list">
+
+        <!-- Category: Network -->
+        <div class="settings-group">
+          <div class="group-title">Connectivity Settings</div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enable Wi-Fi Access</div>
+              <p class="setting-desc">Permit devices to scan and connect to local wireless networks.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="wifiEnabled" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enable Cellular Data</div>
+              <p class="setting-desc">Allow devices to use mobile carrier networks for internet routing.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="mobileDataEnabled" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <!-- Category: Security & Control -->
+        <div class="settings-group">
+          <div class="group-title">Security & Control</div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Allow USB Debugging</div>
+              <p class="setting-desc">Enable developer connection via USB. Keep disabled for students.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="usbDebuggingEnabled" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Allow Factory Resets</div>
+              <p class="setting-desc">Let users erase and format devices. Disabling blocks standard device wipe options.
+              </p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="factoryResetAllowed" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <!-- Category: Interface -->
+        <div class="settings-group">
+          <div class="group-title">User Interface Control</div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enable Status Bar Drawer</div>
+              <p class="setting-desc">Allow pulling down notifications, settings shortcuts, and status panel.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="statusBarEnabled" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enable Task Manager / Recent Apps</div>
+              <p class="setting-desc">Permit access to task previews and quick app switching.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="recentAppsEnabled" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enable Hardware Volume Keys</div>
+              <p class="setting-desc">Allow users to modify sound volume using the physical side keys.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="volumeButtonsEnabled" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <!-- Category: MDM Kiosk -->
+        <div class="settings-group">
+          <div class="group-title">Launcher & Kiosk Profile</div>
+
+          <div class="setting-row">
+            <div class="setting-meta">
+              <div class="setting-title">Enforce Custom MDM Launcher</div>
+              <p class="setting-desc">Locks device into a secure kiosk home screen showing only permitted apps.</p>
+            </div>
+            <mat-slide-toggle [(ngModel)]="kioskLauncherEnabled" color="primary"></mat-slide-toggle>
+          </div>
+
+          @if (kioskLauncherEnabled) {
+          <div class="kiosk-config-box animate-fade">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kiosk App Allowlist (Comma-separated Packages)</mat-label>
+              <textarea matInput [(ngModel)]="appAllowlist" rows="2"
+                placeholder="e.g. com.google.android.youtube, com.android.chrome"></textarea>
+              <mat-hint>Input full bundle identifiers separated by commas.</mat-hint>
+            </mat-form-field>
+          </div>
+          }
+        </div>
+
+        <!-- Category: Hard Parameters -->
+        <div class="settings-group">
+          <div class="group-title">Hardware Defaults</div>
+
+          <div class="params-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Default Volume Level (0 - 100)</mat-label>
+              <input matInput type="number" min="0" max="100" [(ngModel)]="volumeLevel"
+                placeholder="Optional level e.g. 50">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Default Screen Brightness (0 - 100)</mat-label>
+              <input matInput type="number" min="0" max="100" [(ngModel)]="brightnessLevel"
+                placeholder="Optional level e.g. 80">
+            </mat-form-field>
+          </div>
+        </div>
+
       </div>
     </div>
 
   </div>
+
+  <!-- Right side: Assign batches & Actions -->
+  <div class="form-side">
+    <div class="card">
+      <div class="card-header">
+        <mat-icon>groups</mat-icon>
+        <h2>Assign to Batches</h2>
+      </div>
+
+      @if (batches().length === 0) {
+      <p class="empty-text">No student batches registered. Sync from core system first.</p>
+      } @else {
+      <div class="batch-list-box">
+        @for (b of batches(); track b.batchId) {
+        <div class="batch-row" (click)="toggleBatch(b.batchId)" [class.selected]="isBatchSelected(b.batchId)">
+          <mat-icon>{{ isBatchSelected(b.batchId) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+          <span>{{ b.batchName }}</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+    <div class="form-actions-card">
+      <a mat-stroked-button routerLink="/policy">Cancel</a>
+      <button mat-flat-button color="primary" (click)="save()" [disabled]="saving() || !name">
+        <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : (isEdit ? 'Update Settings' : 'Create Group') }}
+      </button>
+    </div>
+  </div>
+
+</div>
 }

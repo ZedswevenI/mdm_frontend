@@ -22,8 +22,21 @@ export class PolicyListComponent implements OnInit {
   policies  = signal<PolicyGroup[]>([]);
   loading   = signal(true);
   applying  = signal<string | null>(null);
+  viewMode  = signal<'grid' | 'list'>('grid');
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    const savedMode = localStorage.getItem('policy_view_mode');
+    if (savedMode === 'grid' || savedMode === 'list') {
+      this.viewMode.set(savedMode);
+    }
+    this.load();
+  }
+
+  toggleViewMode(): void {
+    const newMode = this.viewMode() === 'grid' ? 'list' : 'grid';
+    this.viewMode.set(newMode);
+    localStorage.setItem('policy_view_mode', newMode);
+  }
 
   load(): void {
     this.loading.set(true);

@@ -1,23 +1,25 @@
 <div class="page-header">
-  <div>
+  <div class="page-title">
     <h1>Devices</h1>
     <p>{{ filtered().length }} of {{ devices().length }} device(s)</p>
   </div>
-  <button mat-stroked-button (click)="load()">
-    <mat-icon>refresh</mat-icon> Refresh
-  </button>
+  <div class="page-actions">
+    <button mat-stroked-button (click)="load()">
+      <mat-icon>refresh</mat-icon> Refresh
+    </button>
+  </div>
 </div>
 
-<div class="filters">
-  <mat-form-field appearance="outline" class="search-field">
-    <mat-label>Search</mat-label>
+<div class="filters-bar">
+  <mat-form-field appearance="outline" class="filter-search">
+    <mat-label>Search devices</mat-label>
     <mat-icon matPrefix>search</mat-icon>
-    <input matInput [(ngModel)]="search" placeholder="Name, model, ID…">
+    <input matInput [(ngModel)]="search" placeholder="Name, model, device ID…">
   </mat-form-field>
-  <mat-form-field appearance="outline" class="status-field">
+  <mat-form-field appearance="outline" class="filter-select">
     <mat-label>Status</mat-label>
     <mat-select [(ngModel)]="statusFilter">
-      <mat-option value="all">All</mat-option>
+      <mat-option value="all">All Status</mat-option>
       <mat-option value="online">Online</mat-option>
       <mat-option value="offline">Offline</mat-option>
     </mat-select>
@@ -25,57 +27,66 @@
 </div>
 
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
+<div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner> Loading…</div>
 } @else if (filtered().length === 0) {
-  <div class="empty-state">
-    <mat-icon>devices_other</mat-icon>
-    <p>No devices match your filters.</p>
-  </div>
+<div class="empty-state">
+  <div class="empty-icon"><mat-icon>devices_other</mat-icon></div>
+  <h3>No devices found</h3>
+  <p>Try adjusting your search or filter.</p>
+</div>
 } @else {
-  <div class="table-card card">
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Device</th>
-            <th>Model</th>
-            <th>Android</th>
-            <th>Battery</th>
-            <th>Status</th>
-            <th>Last Seen</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (device of filtered(); track device.deviceId) {
-            <tr>
-              <td>
-                <div class="primary">{{ device.deviceName }}</div>
-                <div class="mono" style="font-size:11px;color:var(--text-muted)">{{ device.deviceId }}</div>
-              </td>
-              <td>{{ device.manufacturer }} {{ device.model }}</td>
-              <td>{{ device.androidVersion }}</td>
-              <td>
-                @if (device.batteryLevel !== null) {
-                  <span [style.color]="batteryColor(device.batteryLevel)">{{ device.batteryLevel }}%</span>
-                } @else { <span style="color:var(--text-muted)">—</span> }
-              </td>
-              <td>
-                <span class="badge" [class]="device.connected ? 'online' : 'offline'">
-                  <span class="pulse" [class.offline]="!device.connected"></span>
-                  {{ device.connected ? 'Online' : 'Offline' }}
-                </span>
-              </td>
-              <td>{{ device.lastSeen | date:'MMM d, HH:mm' }}</td>
-              <td>
-                <a mat-icon-button [routerLink]="['/devices', device.deviceId]" style="color:var(--accent)">
-                  <mat-icon>chevron_right</mat-icon>
-                </a>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+<div class="table-container">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Manufacturer / Model</th>
+          <th>Android</th>
+          <th>Battery</th>
+          <th>Status</th>
+          <th>Last Seen</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (device of filtered(); track device.deviceId) {
+        <tr>
+          <td>
+            <div class="td-primary">{{ device.deviceName }}</div>
+            <div class="mono text-sm" style="color:var(--text-placeholder)">
+              {{ device.deviceId }}
+            </div>
+          </td>
+          <td>{{ device.manufacturer }} {{ device.model }}</td>
+          <td>{{ device.androidVersion }}</td>
+          <td>
+            @if (device.batteryLevel !== null) {
+            <span [style.color]="batteryColor(device.batteryLevel)" style="font-weight:500">
+              {{ device.batteryLevel }}%
+            </span>
+            } @else {
+            <span style="color:var(--text-placeholder)">—</span>
+            }
+          </td>
+          <td>
+            <span class="badge" [class]="device.connected ? 'online' : 'offline'">
+              <span class="pulse" [class.offline]="!device.connected"></span>
+              {{ device.connected ? 'Online' : 'Offline' }}
+            </span>
+          </td>
+          <td style="color:var(--text-muted)">
+            {{ device.lastSeen | date:'MMM d, HH:mm' }}
+          </td>
+          <td>
+            <a mat-icon-button [routerLink]="['/devices', device.deviceId]" style="color:var(--accent)">
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
   </div>
+</div>
 }
