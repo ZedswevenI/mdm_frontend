@@ -22,4 +22,12 @@ export class StudentService {
   assignDevice(studentId: string, deviceId: string): Observable<ApiResponse<unknown>> {
     return this.api.post('/api/web/students/assign-device', { studentId, deviceId });
   }
+
+  unassignDevice(studentId: string): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/students/unassign-device', { studentId });
+  }
+
+  toggleTabAccess(studentId: string, tabAccessEnabled: boolean): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/students/toggle-access', { studentId, tabAccessEnabled });
+  }
 }

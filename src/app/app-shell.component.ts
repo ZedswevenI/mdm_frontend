@@ -56,8 +56,10 @@ export class AppShellComponent {
       label: 'Management',
       items: [
         { path: '/policy', icon: 'bi-shield-check', label: 'Policies' },
+        { path: '/apps', icon: 'bi-grid-3x3-gap-fill', label: 'Allowed Apps' },
+        { path: '/wallpapers', icon: 'bi-images', label: 'Wallpapers' },
+        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll' },
         { path: '/users', icon: 'bi-person-badge-fill', label: 'Users' },
-        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll' }
       ]
     }
   ];

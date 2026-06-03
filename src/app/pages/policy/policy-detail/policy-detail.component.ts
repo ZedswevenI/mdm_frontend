@@ -1,36 +1,38 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { PolicyService } from '../../../core/services/policy.service';
-import { PolicyGroup, Batch } from '../../../core/models';
+import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
+import { AppCatalogService } from '../../../core/services/appCatelog.service';
+import { PolicyGroup, Batch, PolicyCommand } from '../../../core/models';
+
+interface CommandMeta { label: string; description: string; icon: string; color: string; }
 
 @Component({
   selector: 'app-policy-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [CommonModule, RouterLink, RouterModule],
   templateUrl: './policy-detail.component.html',
   styleUrl: './policy-detail.component.scss',
 })
 export class PolicyDetailComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private route         = inject(ActivatedRoute);
+  private router        = inject(Router);
   private policyService = inject(PolicyService);
-  private snackBar = inject(MatSnackBar);
+  private toast         = inject(ToastService);
+  private confirmSvc    = inject(ConfirmService);
+  private catalogSvc    = inject(AppCatalogService);
 
-  policy = signal<PolicyGroup | null>(null);
-  batches = signal<Batch[]>([]);
-  loading = signal(true);
-  applying = signal(false);
+  policy    = signal<PolicyGroup | null>(null);
+  batches   = signal<Batch[]>([]);
+  loading   = signal(true);
+  applying  = signal(false);
+  duplicating = signal(false);
 
   get policyId(): string { return this.route.snapshot.paramMap.get('policyId') ?? ''; }
 
-  ngOnInit(): void {
-    this.loadDetails();
-  }
+  ngOnInit(): void { this.loadDetails(); }
 
   loadDetails(): void {
     this.loading.set(true);
@@ -46,85 +48,108 @@ export class PolicyDetailComponent implements OnInit {
     });
   }
 
-  getCommandLabel(type: string): string {
-    const map: Record<string, string> = {
-      ENABLE_WIFI: 'Enable Wi-Fi',
-      DISABLE_WIFI: 'Disable Wi-Fi',
-      ENABLE_MOBILE_DATA: 'Enable Mobile Data',
-      DISABLE_MOBILE_DATA: 'Disable Mobile Data',
-      ENABLE_STATUS_BAR: 'Enable Status Bar',
-      DISABLE_STATUS_BAR: 'Disable Status Bar',
-      LOCK_SCREEN: 'Lock Screen',
-      ALLOW_USB_DEBUGGING: 'Allow USB Debugging',
-      BLOCK_USB_DEBUGGING: 'Block USB Debugging',
-      ALLOW_FACTORY_RESET: 'Allow Factory Reset',
-      BLOCK_FACTORY_RESET: 'Block Factory Reset',
-      ENABLE_MDM_LAUNCHER: 'Enable MDM Launcher Kiosk',
-      DISABLE_MDM_LAUNCHER: 'Disable MDM Launcher Kiosk',
-      ENABLE_RECENT_APPS: 'Enable Recent Apps Key',
-      DISABLE_RECENT_APPS: 'Disable Recent Apps Key',
-      ENABLE_VOLUME_BUTTONS: 'Enable Hardware Volume Keys',
-      DISABLE_VOLUME_BUTTONS: 'Disable Hardware Volume Keys',
-      SET_VOLUME: 'Set Default Volume Level',
-      SET_BRIGHTNESS: 'Set Screen Brightness Level',
-      SET_APP_ALLOWLIST: 'Kiosk App Allowlist',
-    };
-    return map[type] || type.replace(/_/g, ' ');
-  }
-
-  getCommandDescription(type: string): string {
-    const map: Record<string, string> = {
-      ENABLE_WIFI: 'Wi-Fi connectivity is permitted on the device.',
-      DISABLE_WIFI: 'Wi-Fi is locked down and disabled.',
-      ENABLE_MOBILE_DATA: 'Mobile data access is allowed.',
-      DISABLE_MOBILE_DATA: 'Mobile network data connection is disabled.',
-      ENABLE_STATUS_BAR: 'Devices show notification drawer and status options.',
-      DISABLE_STATUS_BAR: 'Top status bar area is blocked and hidden.',
-      LOCK_SCREEN: 'Enforces security lock screen requirements.',
-      ALLOW_USB_DEBUGGING: 'USB debugging options can be toggled by developer settings.',
-      BLOCK_USB_DEBUGGING: 'USB debugging is permanently blocked and disabled.',
-      ALLOW_FACTORY_RESET: 'Device master reset capability is permitted.',
-      BLOCK_FACTORY_RESET: 'Prevents users from factory resetting devices.',
-      ENABLE_MDM_LAUNCHER: 'Enforces custom Z7I secure kiosk mode launcher.',
-      DISABLE_MDM_LAUNCHER: 'Default system launcher is permitted.',
-      ENABLE_RECENT_APPS: 'Users can toggle between multiple running applications.',
-      DISABLE_RECENT_APPS: 'Limits user access to recent apps task manager.',
-      ENABLE_VOLUME_BUTTONS: 'Hardware volume change buttons operate normally.',
-      DISABLE_VOLUME_BUTTONS: 'Disables physical side keys for sound/volume.',
-      SET_VOLUME: 'Initial default sound and volume limit setup.',
-      SET_BRIGHTNESS: 'Default brightness target configured.',
-      SET_APP_ALLOWLIST: 'Specifies which applications can run in kiosk mode.',
-    };
-    return map[type] || 'No extra configuration details.';
-  }
-
   applyPolicy(): void {
     this.applying.set(true);
     this.policyService.applyPolicy(this.policyId).subscribe({
       next: (res) => {
         const d = res.data;
-        this.snackBar.open(`Applied: ${d?.sent ?? 0} sent, ${d?.offline ?? 0} offline`, 'OK', { duration: 4000 });
+        this.toast.success(`Applied — ${d?.sent ?? 0} sent, ${d?.offline ?? 0} offline, ${d?.noDevice ?? 0} no device`);
         this.applying.set(false);
         this.loadDetails();
       },
       error: (e) => {
-        this.snackBar.open(e.error?.message || 'Apply failed', 'OK', { duration: 3000 });
+        this.toast.error(e.error?.message || 'Apply failed');
         this.applying.set(false);
       },
     });
   }
 
-  deletePolicy(): void {
-    if (confirm('Are you sure you want to delete this policy group?')) {
-      // In the api, there is an updatePolicy endpoint that we can use to mark isActive: false or we can call updatePolicy.
-      // Let's use updatePolicy({ policyId, isActive: false })
-      this.policyService.updatePolicy({ policyId: this.policyId, isActive: false }).subscribe({
-        next: (res) => {
-          this.snackBar.open(res.success ? 'Policy group disabled!' : 'Delete failed', 'OK', { duration: 3000 });
-          if (res.success) this.router.navigate(['/policy']);
-        },
-        error: () => this.snackBar.open('Delete failed', 'OK', { duration: 3000 }),
-      });
-    }
+  duplicate(): void {
+    this.duplicating.set(true);
+    this.policyService.duplicatePolicy(this.policyId).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.toast.success('Policy duplicated successfully');
+          this.router.navigate(['/policy']);
+        } else {
+          this.toast.error(res.message || 'Duplicate failed');
+        }
+        this.duplicating.set(false);
+      },
+      error: (e) => {
+        this.toast.error(e.error?.message || 'Duplicate failed');
+        this.duplicating.set(false);
+      },
+    });
+  }
+
+  async deactivate(): Promise<void> {
+    const confirmed = await this.confirmSvc.confirm({
+      title: 'Deactivate Policy',
+      message: `Deactivate "${this.policy()?.name}"? Devices will keep their current state but the policy won't be applicable.`,
+      confirmLabel: 'Deactivate',
+      type: 'warning'
+    }).toPromise();
+
+    if (!confirmed) return;
+
+    this.policyService.updatePolicy({ policyId: this.policyId, isActive: false }).subscribe({
+      next: (res) => {
+        if (res.success) { this.toast.success('Policy deactivated'); this.router.navigate(['/policy']); }
+        else this.toast.error('Failed to deactivate');
+      },
+      error: () => this.toast.error('Failed to deactivate'),
+    });
+  }
+
+  // ── Command helpers ────────────────────────────────────────────────────────
+  cmdMeta(type: string): CommandMeta {
+    const map: Record<string, CommandMeta> = {
+      ENABLE_WIFI:           { label: 'Wi-Fi Enabled',            description: 'Device can connect to wireless networks.',                icon: 'bi-wifi',                       color: 'success' },
+      DISABLE_WIFI:          { label: 'Wi-Fi Disabled',           description: 'Wi-Fi is locked and disabled.',                          icon: 'bi-wifi-off',                   color: 'danger' },
+      ENABLE_MOBILE_DATA:    { label: 'Mobile Data Enabled',      description: 'Device can use cellular data.',                          icon: 'bi-reception-4',                color: 'success' },
+      DISABLE_MOBILE_DATA:   { label: 'Mobile Data Disabled',     description: 'Mobile data connection is blocked.',                     icon: 'bi-reception-0',                color: 'danger' },
+      ENABLE_STATUS_BAR:     { label: 'Status Bar Enabled',       description: 'Notification drawer and status panel accessible.',       icon: 'bi-layout-text-window-reverse', color: 'success' },
+      DISABLE_STATUS_BAR:    { label: 'Status Bar Disabled',      description: 'Top status bar is hidden and blocked.',                  icon: 'bi-layout-text-window-reverse', color: 'danger' },
+      ALLOW_USB_DEBUGGING:   { label: 'USB Debugging Allowed',    description: 'Developer USB connection permitted.',                    icon: 'bi-usb-symbol',                 color: 'warning' },
+      BLOCK_USB_DEBUGGING:   { label: 'USB Debugging Blocked',    description: 'USB debugging is permanently disabled.',                 icon: 'bi-usb-symbol',                 color: 'success' },
+      ALLOW_FACTORY_RESET:   { label: 'Factory Reset Allowed',    description: 'Users can erase and reset device.',                      icon: 'bi-arrow-counterclockwise',     color: 'warning' },
+      BLOCK_FACTORY_RESET:   { label: 'Factory Reset Blocked',    description: 'Factory reset is prevented.',                           icon: 'bi-arrow-counterclockwise',     color: 'success' },
+      ENABLE_MDM_LAUNCHER:   { label: 'Kiosk Launcher Enabled',   description: 'Device locked into MDM kiosk home screen.',              icon: 'bi-tv',                         color: 'info' },
+      DISABLE_MDM_LAUNCHER:  { label: 'Kiosk Launcher Disabled',  description: 'Default system launcher is used.',                       icon: 'bi-tv',                         color: 'muted' },
+      ENABLE_RECENT_APPS:    { label: 'Task Switcher Enabled',    description: 'Users can switch between recent apps.',                  icon: 'bi-grid-3x3',                   color: 'success' },
+      DISABLE_RECENT_APPS:   { label: 'Task Switcher Disabled',   description: 'Recent apps button is blocked.',                        icon: 'bi-grid-3x3',                   color: 'danger' },
+      ENABLE_VOLUME_BUTTONS: { label: 'Volume Keys Enabled',      description: 'Hardware volume buttons work normally.',                 icon: 'bi-volume-up',                  color: 'success' },
+      DISABLE_VOLUME_BUTTONS:{ label: 'Volume Keys Disabled',     description: 'Physical volume buttons are locked.',                    icon: 'bi-volume-mute',                color: 'danger' },
+      SET_VOLUME:            { label: 'Default Volume Set',       description: 'Volume level configured.',                              icon: 'bi-volume-up',                  color: 'info' },
+      SET_BRIGHTNESS:        { label: 'Default Brightness Set',   description: 'Screen brightness configured.',                         icon: 'bi-brightness-high',            color: 'info' },
+      SET_APP_ALLOWLIST:     { label: 'App Allowlist Configured', description: 'Only these apps can run on device.',                    icon: 'bi-grid-3x3-gap',               color: 'info' },
+      SET_LAUNCHER_APPS:     { label: 'Launcher Apps Set',        description: 'These apps appear on kiosk home screen.',               icon: 'bi-app-indicator',              color: 'info' },
+      SET_WALLPAPER:         { label: 'Wallpaper Configured',     description: 'Custom wallpaper will be applied to device.',           icon: 'bi-image',                      color: 'info' },
+    };
+    return map[type] ?? { label: type.replace(/_/g, ' '), description: '', icon: 'bi-gear', color: 'muted' };
+  }
+
+  allowlistPackages(): string[] {
+    const cmd = this.policy()?.commands.find(c => c.type === 'SET_APP_ALLOWLIST');
+    return (cmd?.payload?.['packages'] as string[]) ?? [];
+  }
+
+  launcherPackages(): string[] {
+    const cmd = this.policy()?.commands.find(c => c.type === 'SET_LAUNCHER_APPS');
+    return (cmd?.payload?.['packages'] as string[]) ?? [];
+  }
+
+  wallpaperUrl(): string | null {
+    return (this.policy()?.commands.find(c => c.type === 'SET_WALLPAPER')?.payload?.['url'] as string) ?? null;
+  }
+
+  appNameForPkg(pkg: string): string {
+    return this.catalogSvc.apps().find(a => a.packageName === pkg)?.appName ?? pkg;
+  }
+
+  commandsWithoutPayloadCmds(): PolicyCommand[] {
+    const skip = new Set(['SET_APP_ALLOWLIST', 'SET_LAUNCHER_APPS', 'SET_WALLPAPER']);
+    return (this.policy()?.commands ?? []).filter(c => !skip.has(c.type));
   }
 }

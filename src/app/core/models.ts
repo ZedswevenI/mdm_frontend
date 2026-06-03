@@ -40,8 +40,39 @@ export interface Device {
   lastSeen:       string;
   registeredAt:   string;
   location?:      DeviceLocation;
+  lockStatus?:    'UNLOCKED' | 'SOFT_LOCK' | 'HARD_LOCK';
+  lockReason?:    string | null;
+  lockedAt?:      string | null;
+  lockedBy?:      string | null;
 }
-export interface DeviceListData  { total: number; connected: number; devices: Device[]; }
+export interface DeviceListData { total: number; connected: number; devices: Device[]; }
+
+// ── Device Policy ─────────────────────────────────────────────────────────────
+export interface DevicePolicy {
+  devicePolicyId: string;
+  deviceId:       string;
+  studentId:      string;
+  policyGroupId:  string;
+  commands:       PolicyCommand[];
+  applyStatus:    'PENDING' | 'APPLIED' | 'PARTIAL' | 'FAILED';
+  lastAppliedAt:  string | null;
+  appliedBy:      string;
+}
+export interface DevicePolicyData { device: Device; policy: DevicePolicy | null; }
+
+// ── Activity Log ──────────────────────────────────────────────────────────────
+export interface ActivityLog {
+  logId:        string;
+  deviceId:     string;
+  studentId:    string | null;
+  activityType: string;
+  meta:         Record<string, unknown>;
+  source:       'system' | 'mobile' | 'external' | 'websocket';
+  createdAt:    string;
+}
+export interface ActivityLogData { total: number; page: number; limit: number; logs: ActivityLog[]; }
+export interface ActivitySummaryItem { _id: string; count: number; lastOccurred: string; }
+export interface ActivitySummaryData { deviceId: string; total: number; summary: ActivitySummaryItem[]; }
 
 // ── Command ───────────────────────────────────────────────────────────────────
 export interface CommandLog {
@@ -55,11 +86,11 @@ export interface CommandLog {
   sentAt:     string;
   resolvedAt: string | null;
 }
-export interface CommandRequest  { type: string; payload?: Record<string, unknown>; }
-export interface SendCommandRequest { deviceId: string; type: string; payload?: Record<string, unknown>; }
-export interface CommandData          { commandId: string; image?: string; }
-export interface BroadcastData        { commandId: string; sentTo: string[]; count: number; }
-export interface CommandHistoryData { total: number; logs: CommandLog[]; }
+export interface CommandRequest        { type: string; payload?: Record<string, unknown>; }
+export interface SendCommandRequest    { deviceId: string; type: string; payload?: Record<string, unknown>; }
+export interface CommandData           { commandId: string; image?: string; }
+export interface BroadcastData         { commandId: string; sentTo: string[]; count: number; }
+export interface CommandHistoryData    { total: number; logs: CommandLog[]; }
 
 // ── Student ───────────────────────────────────────────────────────────────────
 export interface Student {
@@ -91,15 +122,16 @@ export interface BatchListData { total: number; batches: Batch[]; }
 // ── Policy ────────────────────────────────────────────────────────────────────
 export interface PolicyCommand { type: string; payload: Record<string, unknown>; }
 export interface PolicyGroup {
-  _id:          string;
-  policyId:     string;
-  name:         string;
-  description:  string;
-  commands:     PolicyCommand[];
-  batches:      string[];
-  isActive:     boolean;
+  _id:           string;
+  policyId:      string;
+  name:          string;
+  description:   string;
+  commands:      PolicyCommand[];
+  batches:       string[];
+  isActive:      boolean;
+  isDefault:     boolean;
   lastAppliedAt: string | null;
-  createdAt:    string;
+  createdAt:     string;
 }
 export interface PolicyListData  { total: number; policies: PolicyGroup[]; }
 export interface PolicyViewData  { policy: PolicyGroup; batches: Batch[]; }
@@ -122,25 +154,38 @@ export interface MdmUser {
 }
 export interface UserListData { total: number; users: MdmUser[]; }
 
-// ── Commands list ─────────────────────────────────────────────────────────────
-export const VALID_COMMANDS = [
+// ── App Catalog ───────────────────────────────────────────────────────────────
+export interface CatalogApp {
+  _id:         string;
+  appId:       string;
+  appName:     string;
+  packageName: string;
+  appUrl:      string;
+  createdAt:   string;
+}
+export interface CatalogAppListData { total: number; apps: CatalogApp[]; }
+
+// ── Commands ──────────────────────────────────────────────────────────────────
+export const POLICY_COMMANDS = [
   'ENABLE_WIFI','DISABLE_WIFI','CONNECT_WIFI',
   'ENABLE_MOBILE_DATA','DISABLE_MOBILE_DATA',
   'ENABLE_STATUS_BAR','DISABLE_STATUS_BAR',
-  'LOCK_SCREEN',
+  'ENABLE_MDM_LAUNCHER','DISABLE_MDM_LAUNCHER',
+  'SET_LAUNCHER_APPS','DISABLE_RECENT_APPS','ENABLE_RECENT_APPS',
   'SET_APP_ALLOWLIST','CLEAR_APP_ALLOWLIST',
-  'ENABLE_APP','DISABLE_APP',
-  'GET_DEVICE_INFO','REBOOT',
+  'ENABLE_APP','DISABLE_APP','HIDE_ALL_APPS','SHOW_ALL_APPS',
+  'SET_APP_CONFIG','CLEAR_APP_DATA',
+  'DISABLE_VOLUME_BUTTONS','ENABLE_VOLUME_BUTTONS',
+  'SET_VOLUME','SET_BRIGHTNESS','LOCK_SCREEN',
   'BLOCK_USB_DEBUGGING','ALLOW_USB_DEBUGGING',
   'BLOCK_FACTORY_RESET','ALLOW_FACTORY_RESET',
-  'REMOVE_MDM','FACTORY_RESET',
-  'HIDE_ALL_APPS','SHOW_ALL_APPS',
-  'SET_APP_CONFIG','CLEAR_APP_DATA',
-  'SET_LAUNCHER_APPS',
-  'ENABLE_MDM_LAUNCHER','DISABLE_MDM_LAUNCHER',
-  'DISABLE_RECENT_APPS','ENABLE_RECENT_APPS',
-  'DISABLE_VOLUME_BUTTONS','ENABLE_VOLUME_BUTTONS',
-  'SET_VOLUME','SET_BRIGHTNESS',
-  'REQUEST_SCREENSHOT',
+  'SET_WALLPAPER',
 ] as const;
+
+export const DEVICE_ONLY_COMMANDS = [
+  'REMOVE_MDM','FACTORY_RESET','REBOOT',
+  'GET_DEVICE_INFO','REQUEST_SCREENSHOT','GET_LOCATION',
+] as const;
+
+export const VALID_COMMANDS = [...POLICY_COMMANDS, ...DEVICE_ONLY_COMMANDS] as const;
 export type CommandType = typeof VALID_COMMANDS[number];

@@ -1,115 +1,198 @@
-<div class="back-link">
-  <a routerLink="/policy"><mat-icon>arrow_back</mat-icon> Back to Policies</a>
-</div>
+<a routerLink="/policy" class="mdm-back-link"> <i class="bi bi-arrow-left"></i> Back to Policies </a>
 
 @if (loading()) {
-<div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading policy details…</div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading policy details…
+</div>
 } @else if (policy()) {
-<div class="detail-container">
-
-  <!-- Header Area -->
-  <div class="detail-header-card">
+<div class="detail-layout">
+  <!-- ── Header Card ────────────────────────────────────────────────────── -->
+  <div class="mdm-card header-card mb-4">
     <div class="header-main">
-      <div class="policy-avatar"><mat-icon>policy</mat-icon></div>
-      <div class="header-details">
-        <div class="title-row">
-          <h1>{{ policy()?.name }}</h1>
-          <span class="badge" [class.active]="policy()?.isActive">{{ policy()?.isActive ? 'Active' : 'Inactive'
-            }}</span>
-        </div>
-        <p class="desc">{{ policy()?.description || 'No description provided' }}</p>
-        <div class="meta-row">
-          <span>Created: <strong>{{ policy()?.createdAt | date:'MMM d, y' }}</strong></span>
-          @if (policy()?.lastAppliedAt) {
-          <span>Last Applied: <strong>{{ policy()?.lastAppliedAt | date:'MMM d, y HH:mm' }}</strong></span>
-          } @else {
-          <span>Last Applied: <strong>Never</strong></span>
+      <div class="policy-avatar">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div class="header-info">
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <h1 class="mb-0">{{ policy()?.name }}</h1>
+          @if (policy()?.isDefault) {
+          <span class="mdm-badge status-info"> <i class="bi bi-star-fill"></i> Default Policy </span>
           }
+          <span class="mdm-badge" [class]="policy()?.isActive ? 'status-success' : 'status-muted'">
+            {{ policy()?.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <p class="text-muted mb-2" style="font-size: 13px">
+          {{ policy()?.description || 'No description provided' }}
+        </p>
+        <div class="meta-row">
+          <span><i class="bi bi-calendar3"></i> Created {{ policy()?.createdAt | date: 'MMM d, y' }}</span>
+          @if (policy()?.lastAppliedAt) {
+          <span><i class="bi bi-clock-history"></i> Last Applied {{ policy()?.lastAppliedAt | date: 'MMM d, y HH:mm'
+            }}</span>
+          } @else {
+          <span class="text-muted"><i class="bi bi-clock"></i> Never applied</span>
+          }
+          <span><i class="bi bi-gear"></i> {{ policy()?.commands?.length }} commands</span>
+          <span><i class="bi bi-people"></i> {{ policy()?.batches?.length }} batches</span>
         </div>
       </div>
     </div>
 
     <div class="header-actions">
-      <button mat-stroked-button color="warn" (click)="deletePolicy()">
-        <mat-icon>delete</mat-icon> Deactivate
+      <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="duplicate()"
+        [disabled]="duplicating()">
+        @if (duplicating()) {
+        <span class="spinner-border spinner-border-sm"></span> Duplicating…
+        } @else {
+        <i class="bi bi-copy"></i> Duplicate
+        }
       </button>
-      <a mat-stroked-button [routerLink]="['/policy', policyId]">
-        <mat-icon>edit</mat-icon> Edit Settings
-      </a>
-      <button mat-flat-button color="primary" (click)="applyPolicy()" [disabled]="applying() || !policy()?.isActive">
-        <mat-icon>play_arrow</mat-icon> {{ applying() ? 'Applying…' : 'Apply Now' }}
+      <button class="btn btn-outline-warning btn-sm d-flex align-items-center gap-2" (click)="deactivate()"
+        [disabled]="!policy()?.isActive"><i class="bi bi-slash-circle"></i> Deactivate</button>
+      <a [routerLink]="['/policy', policyId, 'edit']"
+        class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"> <i class="bi bi-pencil"></i> Edit </a>
+      <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="applyPolicy()"
+        [disabled]="applying() || !policy()?.isActive">
+        @if (applying()) {
+        <span class="spinner-border spinner-border-sm"></span> Applying…
+        } @else {
+        <i class="bi bi-play-fill"></i> Apply Now
+        }
       </button>
     </div>
   </div>
-
-  <!-- Body Area (Grid) -->
+  <!-- ── Body Grid ──────────────────────────────────────────────────────── -->
   <div class="detail-grid">
-
-    <!-- Configured Features -->
+    <!-- Main: Commands -->
     <div class="detail-main">
-      <div class="card">
-        <div class="card-header">
-          <mat-icon>settings</mat-icon>
-          <h2>Configured Restrictions & Rules ({{ policy()?.commands?.length }})</h2>
+      <!-- Restrictions -->
+      <div class="mdm-card mb-3">
+        <div class="card-section-head">
+          <i class="bi bi-toggle-on"></i>
+          <h3>Restrictions & Settings ({{ commandsWithoutPayloadCmds().length }})</h3>
         </div>
-
+        @if (commandsWithoutPayloadCmds().length === 0) {
+        <div class="mdm-empty-state" style="padding: 32px 20px">
+          <div class="empty-icon"><i class="bi bi-gear"></i></div>
+          <h3>No restrictions configured</h3>
+        </div>
+        } @else {
         <div class="rules-list">
-          @for (cmd of policy()?.commands; track $index) {
-          <div class="rule-card">
-            <div class="rule-icon"><mat-icon>check_circle</mat-icon></div>
-            <div class="rule-info">
-              <div class="rule-title">{{ getCommandLabel(cmd.type) }}</div>
-              <p class="rule-desc">{{ getCommandDescription(cmd.type) }}</p>
-
-              @if (cmd.payload && (cmd.payload | json) !== '{}') {
-              <div class="payload-box">
-                <span class="payload-label">Configuration:</span>
-                <pre class="payload-pre">{{ cmd.payload | json }}</pre>
-              </div>
+          @for (cmd of commandsWithoutPayloadCmds(); track $index) {
+          <div class="rule-item">
+            <div class="rule-icon-wrap" [class]="'color-' + cmdMeta(cmd.type).color">
+              <i class="bi" [class]="cmdMeta(cmd.type).icon"></i>
+            </div>
+            <div class="rule-body">
+              <div class="rule-title">{{ cmdMeta(cmd.type).label }}</div>
+              <div class="rule-desc">{{ cmdMeta(cmd.type).description }}</div>
+              @if (cmd.type === 'SET_VOLUME' || cmd.type === 'SET_BRIGHTNESS') {
+              <span class="rule-payload-badge"> Level: {{ cmd?.payload?.['level'] }}% </span>
               }
             </div>
           </div>
-          } @empty {
-          <div class="empty-rules">
-            <mat-icon>warning</mat-icon>
-            <p>No configurations are active inside this policy group.</p>
+          }
+        </div>
+        }
+      </div>
+      <!-- App Allowlist -->
+      @if (allowlistPackages().length > 0) {
+      <div class="mdm-card mb-3">
+        <div class="card-section-head">
+          <i class="bi bi-grid-3x3-gap"></i>
+          <h3>App Allowlist ({{ allowlistPackages().length }} apps)</h3>
+        </div>
+        <div class="app-pills">
+          @for (pkg of allowlistPackages(); track pkg) {
+          <div class="app-pill">
+            <div class="app-pill-icon"><i class="bi bi-android2"></i></div>
+            <div>
+              <div class="app-pill-name">{{ appNameForPkg(pkg) }}</div>
+              <div class="app-pill-pkg">{{ pkg }}</div>
+            </div>
           </div>
           }
         </div>
       </div>
+      }
+      <!-- Launcher Apps -->
+      @if (launcherPackages().length > 0) {
+      <div class="mdm-card mb-3">
+        <div class="card-section-head">
+          <i class="bi bi-app-indicator"></i>
+          <h3>Launcher Display Apps ({{ launcherPackages().length }} apps)</h3>
+        </div>
+        <div class="app-pills">
+          @for (pkg of launcherPackages(); track pkg) {
+          <div class="app-pill">
+            <div class="app-pill-icon" style="background: var(--success-dim); color: var(--success)">
+              <i class="bi bi-display"></i>
+            </div>
+            <div>
+              <div class="app-pill-name">{{ appNameForPkg(pkg) }}</div>
+              <div class="app-pill-pkg">{{ pkg }}</div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+      }
+
+      <!-- Wallpaper -->
+      @if (wallpaperUrl()) {
+      <div class="mdm-card">
+        <div class="card-section-head">
+          <i class="bi bi-image"></i>
+          <h3>Device Wallpaper</h3>
+        </div>
+        <div class="wallpaper-detail-row">
+          <img [src]="wallpaperUrl()!" alt="Wallpaper" class="wallpaper-detail-thumb" />
+          <div>
+            <div class="text-muted" style="font-size: 12px; word-break: break-all">
+              {{ wallpaperUrl() }}
+            </div>
+          </div>
+        </div>
+      </div>
+      }
     </div>
 
-    <!-- Side Card: Batches Assigned -->
+    <!-- Side: Batches -->
     <div class="detail-side">
-      <div class="card">
-        <div class="card-header">
-          <mat-icon>groups</mat-icon>
-          <h2>Assigned Batches ({{ policy()?.batches?.length }})</h2>
+      <div class="mdm-card">
+        <div class="card-section-head">
+          <i class="bi bi-people"></i>
+          <h3>Assigned Batches ({{ batches().length }})</h3>
         </div>
 
-        <div class="batches-list">
+        @if (batches().length === 0) {
+        <div class="text-center py-3">
+          <i class="bi bi-people text-muted" style="font-size: 24px"></i>
+          <p class="text-muted mt-2 mb-0" style="font-size: 12px">No batches assigned yet.</p>
+          <a [routerLink]="['/policy', policyId, 'edit']"
+            class="btn btn-outline-secondary btn-sm mt-2 d-flex align-items-center gap-1"
+            style="width: fit-content; margin: 8px auto 0"> <i class="bi bi-pencil"></i> Edit to assign </a>
+        </div>
+        } @else {
+        <div class="batch-pills">
           @for (b of batches(); track b.batchId) {
-          <div class="batch-pill">
-            <mat-icon>school</mat-icon>
+          <div class="batch-pill-item">
+            <i class="bi bi-mortarboard-fill"></i>
             <span>{{ b.batchName }}</span>
           </div>
-          } @empty {
-          <div class="empty-batches">
-            <mat-icon>info</mat-icon>
-            <p>This policy has not been assigned to any batches yet.</p>
-          </div>
           }
         </div>
+        }
       </div>
     </div>
-
   </div>
-
 </div>
 } @else {
-<div class="empty-state">
-  <mat-icon>error</mat-icon>
-  <p>Policy group not found.</p>
-  <a mat-button color="primary" routerLink="/policy">Back to Policies</a>
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-exclamation-circle"></i></div>
+  <h3>Policy not found</h3>
+  <a routerLink="/policy" class="btn btn-outline-secondary btn-sm mt-2">Back to Policies</a>
 </div>
 }

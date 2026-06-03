@@ -5,7 +5,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: 'login',
-    loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),
+    loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent)
   },
   {
     path: '',
@@ -21,12 +21,20 @@ export const routes: Routes = [
       { path: 'policy', loadComponent: () => import('./pages/policy/policy-list/policy-list.component').then(m => m.PolicyListComponent) },
       { path: 'policy/new', loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent) },
       { path: 'policy/:policyId/view', loadComponent: () => import('./pages/policy/policy-detail/policy-detail.component').then(m => m.PolicyDetailComponent) },
-      { path: 'policy/:policyId/edit', loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent) },
+      {
+        path: 'policy/:policyId/edit',
+        loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent)
+      },
       { path: 'policy/:policyId', loadComponent: () => import('./pages/policy/policy-form/policy-form.component').then(m => m.PolicyFormComponent) },
       { path: 'users', loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
       { path: 'enroll', loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },
       { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent) },
-    ],
+      { path: 'apps', loadComponent: () => import('./pages/apps/apps.component').then(m => m.AppsComponent) },
+      {
+        path: 'wallpapers',
+        loadComponent: () => import('./pages/wallpapers/wallpapers.component').then(m => m.WallpapersComponent)
+      }
+    ]
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: 'dashboard' }
 ];

@@ -1,0 +1,215 @@
+<div class="mdm-page-header">
+    <div class="page-title">
+        <h1>Wallpapers</h1>
+        <p>{{ wallpapers().length }} wallpaper(s) — select one in a policy to push to devices</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Upload Card -->
+<div class="mdm-card upload-card mb-4">
+    <div class="section-head mb-3">
+        <i class="bi bi-cloud-upload"></i>
+        <h3>Upload New Wallpaper</h3>
+    </div>
+
+    <div class="upload-area-row">
+
+        <!-- Drop zone / file picker -->
+        <div class="upload-zone" [class.has-file]="selectedFile()" (click)="triggerFileInput()">
+            <input #fileInput type="file" accept=".jpg,.jpeg,.png,.webp" style="display: none"
+                (change)="onFileSelected($event)">
+
+            @if (!selectedFile()) {
+            <div class="upload-placeholder">
+                <div class="upload-icon"><i class="bi bi-image"></i></div>
+                <div class="upload-label">Click to select image</div>
+                <div class="upload-hint">JPEG, PNG or WebP — max 2 MB</div>
+            </div>
+            } @else {
+            <div class="upload-selected">
+                <img [src]="previewUrl()" alt="Preview" class="upload-preview-img">
+                <div class="upload-overlay">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <span>Change</span>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- File info + actions -->
+        @if (selectedFile()) {
+        <div class="upload-info">
+            <div class="file-detail-row">
+                <i class="bi bi-file-image text-accent"></i>
+                <div>
+                    <div class="file-name">{{ selectedFile()!.name }}</div>
+                    <div class="file-size">{{ formatSize(selectedFile()!.size) }}</div>
+                </div>
+            </div>
+
+            @if (uploadError()) {
+            <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mt-2">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span>{{ uploadError() }}</span>
+            </div>
+            }
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="upload()"
+                    [disabled]="uploading()">
+                    @if (uploading()) {
+                    <span class="spinner-border spinner-border-sm"></span> Uploading…
+                    } @else {
+                    <i class="bi bi-cloud-upload"></i> Upload
+                    }
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="clearSelection()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+        } @else {
+        <div class="upload-info upload-info-empty">
+            <div class="upload-requirements">
+                <div class="mdm-section-label">Requirements</div>
+                <div class="req-item"><i class="bi bi-check-circle text-success"></i> JPEG, PNG or WebP only</div>
+                <div class="req-item"><i class="bi bi-check-circle text-success"></i> Maximum file size: 2 MB</div>
+                <div class="req-item"><i class="bi bi-check-circle text-success"></i> Recommended: 1080 × 1920 px
+                    (portrait)</div>
+                <div class="req-item"><i class="bi bi-info-circle text-accent"></i> Device downloads image via HTTP URL
+                </div>
+            </div>
+        </div>
+        }
+
+    </div>
+
+    @if (uploadError() && !selectedFile()) {
+    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mt-2">
+        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+        <span>{{ uploadError() }}</span>
+    </div>
+    }
+</div>
+
+<!-- Search -->
+@if (wallpapers().length > 0) {
+<div class="mb-3" style="max-width: 340px;">
+    <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0">
+            <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" class="form-control border-start-0 ps-0" placeholder="Search wallpapers…"
+            [ngModel]="search()" (ngModelChange)="search.set($event)">
+    </div>
+</div>
+}
+
+<!-- States -->
+@if (loading()) {
+<div class="mdm-loading">
+    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+    Loading wallpapers…
+</div>
+} @else if (wallpapers().length === 0) {
+<div class="mdm-empty-state">
+    <div class="empty-icon"><i class="bi bi-images"></i></div>
+    <h3>No wallpapers uploaded yet</h3>
+    <p>Upload your first wallpaper above to use it in device policies.</p>
+</div>
+} @else if (filtered().length === 0) {
+<div class="mdm-empty-state">
+    <div class="empty-icon"><i class="bi bi-search"></i></div>
+    <h3>No results</h3>
+    <p>No wallpapers match your search.</p>
+</div>
+} @else {
+
+<div class="mdm-section-label">Uploaded Wallpapers ({{ filtered().length }})</div>
+
+<div class="wallpaper-grid">
+    @for (w of filtered(); track w.filename) {
+    <div class="wallpaper-card">
+
+        <!-- Thumbnail -->
+        <div class="wallpaper-thumb-wrap" (click)="openPreview(w)">
+            <img [src]="w.wallpaperUrl" [alt]="w.filename" class="wallpaper-thumb">
+            <div class="wallpaper-hover-overlay">
+                <i class="bi bi-zoom-in"></i>
+                <span>Preview</span>
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="wallpaper-info">
+            <div class="wallpaper-filename" [title]="w.filename">{{ w.filename }}</div>
+            <div class="wallpaper-meta">
+                <span><i class="bi bi-hdd"></i> {{ formatSize(w.size) }}</span>
+                <span><i class="bi bi-calendar3"></i> {{ w.uploadedAt | date:'MMM d, y' }}</span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="wallpaper-actions">
+            <button class="btn-wp-action" title="Copy URL" (click)="copyUrl(w.wallpaperUrl)">
+                <i class="bi bi-clipboard"></i> Copy URL
+            </button>
+            <button class="btn-wp-action danger" title="Delete" (click)="deleteWallpaper(w)"
+                [disabled]="deleting() === w.filename">
+                @if (deleting() === w.filename) {
+                <span class="spinner-border spinner-border-sm"></span>
+                } @else {
+                <i class="bi bi-trash3"></i>
+                }
+            </button>
+        </div>
+
+    </div>
+    }
+</div>
+}
+
+<!-- Preview Modal -->
+@if (previewWallpaper()) {
+<div class="preview-backdrop" (click)="closePreview()">
+    <div class="preview-modal" (click)="$event.stopPropagation()">
+
+        <div class="preview-modal-header">
+            <div>
+                <div class="preview-modal-title">{{ previewWallpaper()!.filename }}</div>
+                <div class="preview-modal-meta">
+                    {{ formatSize(previewWallpaper()!.size) }} &nbsp;·&nbsp;
+                    {{ previewWallpaper()!.uploadedAt | date:'MMM d, y' }}
+                </div>
+            </div>
+            <button class="btn-icon-close" (click)="closePreview()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="preview-modal-body">
+            <img [src]="previewWallpaper()!.wallpaperUrl" [alt]="previewWallpaper()!.filename" class="preview-full-img">
+        </div>
+
+        <div class="preview-modal-footer">
+            <div class="url-box">
+                <span class="url-text">{{ previewWallpaper()!.wallpaperUrl }}</span>
+                <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
+                    (click)="copyUrl(previewWallpaper()!.wallpaperUrl)">
+                    <i class="bi bi-clipboard"></i> Copy
+                </button>
+            </div>
+            <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2"
+                (click)="deleteWallpaper(previewWallpaper()!); closePreview()">
+                <i class="bi bi-trash3"></i> Delete
+            </button>
+        </div>
+
+    </div>
+</div>
+}

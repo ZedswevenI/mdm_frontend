@@ -1,17 +1,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// MDM Bootstrap Utilities
-// Shared utility classes to use across all screens during migration.
-// These complement Bootstrap's own utilities with MDM-specific patterns.
+// MDM Bootstrap Utilities — v2 (improved typography & spacing)
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── MDM Card variants ─────────────────────────────────────────────────────────
+// ── MDM Card ──────────────────────────────────────────────────────────────────
 .mdm-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 1.25rem;
+  padding: 1rem 1.125rem;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .mdm-card-hover:hover {
@@ -24,21 +24,22 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   gap: 1rem;
   flex-wrap: wrap;
 
   .page-title h1 {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.375rem; // 22px
+    font-weight: 700;
     color: var(--text-primary);
     margin: 0;
+    letter-spacing: -0.3px;
   }
 
   .page-title p {
-    font-size: 0.8125rem;
+    font-size: 0.9375rem; // 15px
     color: var(--text-muted);
-    margin-top: 2px;
+    margin-top: 3px;
     margin-bottom: 0;
   }
 
@@ -56,14 +57,14 @@
   align-items: center;
   gap: 6px;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.125rem;
   transition: color 0.12s;
 
   i {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   &:hover {
@@ -73,9 +74,9 @@
 
 // ── Section label ─────────────────────────────────────────────────────────────
 .mdm-section-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem; // 12px — was 11px
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 0.625rem;
@@ -95,14 +96,18 @@
 .mdm-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 4px;
+  padding: 3px 9px;
   border-radius: 20px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem; // 12px
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   border: 1px solid transparent;
+  white-space: nowrap;
+
+  i {
+    font-size: 10px;
+  }
 
   &.status-online,
   &.status-success {
@@ -161,11 +166,9 @@
   0% {
     box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4);
   }
-
   70% {
     box-shadow: 0 0 0 6px rgba(5, 150, 105, 0);
   }
-
   100% {
     box-shadow: 0 0 0 0 rgba(5, 150, 105, 0);
   }
@@ -183,7 +186,7 @@
 .mdm-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem; // 15px — was 13px
 
   thead tr {
     background: var(--bg-raised);
@@ -193,7 +196,7 @@
   th {
     padding: 11px 16px;
     text-align: left;
-    font-size: 0.6875rem;
+    font-size: 0.75rem; // 12px — was 11px
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -206,15 +209,15 @@
     color: var(--text-secondary);
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
+    font-size: 0.9375rem; // 15px
 
     &.td-primary {
       color: var(--text-primary);
       font-weight: 500;
     }
-
     &.td-mono {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
     }
   }
 
@@ -224,7 +227,6 @@
     &:hover td {
       background: var(--bg-raised);
     }
-
     &:last-child td {
       border-bottom: none;
     }
@@ -239,7 +241,7 @@
   padding: 72px 20px;
   gap: 12px;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 
 .mdm-empty-state {
@@ -247,7 +249,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 72px 20px;
+  padding: 64px 20px;
   text-align: center;
   color: var(--text-muted);
 
@@ -260,23 +262,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 
     i {
-      font-size: 1.75rem;
+      font-size: 1.6rem;
       color: var(--text-placeholder);
     }
   }
 
   h3 {
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-secondary);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
 
   p {
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     color: var(--text-muted);
     max-width: 280px;
     line-height: 1.5;
@@ -284,15 +286,16 @@
   }
 }
 
-// ── MDM Buttons ───────────────────────────────────────────────────────────────
-// Extend Bootstrap btn with MDM sizing and feel
+// ── Buttons ───────────────────────────────────────────────────────────────────
 .btn {
   font-family: 'DM Sans', sans-serif;
   transition: all 0.15s ease;
+  font-size: 0.9375rem; // 15px
+  font-weight: 500;
 }
 
 .btn-sm {
-  font-size: 0.75rem;
+  font-size: 0.875rem; // 14px — was 12px
 }
 
 .btn-primary {
@@ -313,19 +316,33 @@
   &:hover {
     background-color: var(--accent-dim);
     color: var(--accent);
+    border-color: var(--accent);
   }
 }
 
-// ── Form controls (Bootstrap base + MDM styling) ──────────────────────────────
+.btn-outline-secondary {
+  color: var(--text-secondary);
+  border-color: var(--border-bright);
+
+  &:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-bright);
+  }
+}
+
+// ── Form controls ─────────────────────────────────────────────────────────────
 .form-control,
 .form-select {
   font-family: 'DM Sans', sans-serif;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem; // 15px
   border-color: var(--border);
   color: var(--text-primary);
   background-color: var(--bg-surface);
   border-radius: var(--radius-md);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 
   &:focus {
     border-color: var(--accent);
@@ -340,18 +357,18 @@
 }
 
 .form-label {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem; // 15px — was 13px
   font-weight: 500;
   color: var(--text-secondary);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .form-text {
-  font-size: 0.75rem;
+  font-size: 0.8125rem; // 13px
   color: var(--text-muted);
 }
 
-// ── Toast service container ───────────────────────────────────────────────────
+// ── Toast container ───────────────────────────────────────────────────────────
 .mdm-toast-container {
   position: fixed;
   bottom: 24px;
@@ -373,26 +390,22 @@
   border-radius: var(--radius-md);
   padding: 12px 16px;
   box-shadow: var(--shadow-md);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--text-primary);
   animation: toast-slide-in 0.2s ease;
 
   i {
     font-size: 16px;
     flex-shrink: 0;
-
     &.toast-success {
       color: var(--success);
     }
-
     &.toast-danger {
       color: var(--danger);
     }
-
     &.toast-warning {
       color: var(--warning);
     }
-
     &.toast-info {
       color: var(--accent);
     }
@@ -407,7 +420,6 @@
     padding: 0 0 0 8px;
     font-size: 14px;
     transition: color 0.12s;
-
     &:hover {
       color: var(--text-primary);
     }
@@ -419,7 +431,6 @@
     opacity: 0;
     transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -431,7 +442,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .mdm-stat-card {
@@ -469,17 +480,14 @@
       background: var(--accent-dim);
       color: var(--accent);
     }
-
     &.online {
       background: var(--success-dim);
       color: var(--success);
     }
-
     &.offline {
       background: var(--danger-dim);
       color: var(--danger);
     }
-
     &.warning {
       background: var(--warning-dim);
       color: var(--warning);
@@ -487,7 +495,7 @@
   }
 
   .stat-value {
-    font-size: 1.75rem;
+    font-size: 2rem; // 32px — was 28px
     font-weight: 700;
     letter-spacing: -0.5px;
     color: var(--text-primary);
@@ -496,15 +504,14 @@
   }
 
   .stat-label {
-    font-size: 0.75rem;
+    font-size: 0.875rem; // 14px — was 12px
     color: var(--text-muted);
     font-weight: 500;
   }
 }
 
-// ── Dark theme overrides for Bootstrap components ─────────────────────────────
+// ── Dark theme overrides ──────────────────────────────────────────────────────
 .dark-theme {
-
   .form-control,
   .form-select {
     background-color: var(--bg-raised);
@@ -526,11 +533,9 @@
   .mdm-table thead tr {
     background: var(--bg-raised);
   }
-
   .mdm-table td {
     border-color: var(--border);
   }
-
   .mdm-table tbody tr:hover td {
     background: var(--bg-hover);
   }
@@ -538,5 +543,10 @@
   .btn-primary {
     background-color: var(--accent);
     border-color: var(--accent);
+  }
+
+  .btn-outline-secondary {
+    color: var(--text-secondary);
+    border-color: var(--border);
   }
 }

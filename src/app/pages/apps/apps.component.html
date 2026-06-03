@@ -1,0 +1,151 @@
+<div class="mdm-page-header">
+    <div class="page-title">
+        <h1>App Catalog</h1>
+        <p>{{ catalog.apps().length }} app(s) — used in policy kiosk allowlist</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+        <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="openAdd()">
+            <i class="bi bi-plus-lg"></i> Add App
+        </button>
+    </div>
+</div>
+
+<!-- Add / Edit Form -->
+@if (showForm()) {
+<div class="mdm-card form-card mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="mb-0">{{ editingId() ? 'Edit App' : 'Add New App' }}</h3>
+        <button class="btn-icon-close" (click)="cancelForm()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    @if (formError()) {
+    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+        <span>{{ formError() }}</span>
+    </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">App Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Google Chrome"
+                (keyup.enter)="save()">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Package Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control font-mono" [(ngModel)]="formPackage"
+                placeholder="e.g. com.android.chrome" (keyup.enter)="save()">
+            <div class="form-text">Android package identifier</div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Play Store URL <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="url" class="form-control" [(ngModel)]="formUrl" placeholder="https://play.google.com/..."
+                (keyup.enter)="save()">
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="save()" [disabled]="saving()">
+            @if (saving()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+            <i class="bi bi-check-lg"></i>
+            }
+            {{ editingId() ? 'Update App' : 'Save App' }}
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="cancelForm()">
+            Cancel
+        </button>
+    </div>
+</div>
+}
+
+<!-- Search bar -->
+<div class="mb-3" style="max-width: 340px;">
+    <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0">
+            <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by app name or package…"
+            [ngModel]="search()" (ngModelChange)="search.set($event)">
+    </div>
+</div>
+
+<!-- States -->
+@if (loading()) {
+<div class="mdm-loading">
+    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+    Loading apps…
+</div>
+} @else if (catalog.apps().length === 0) {
+<div class="mdm-empty-state">
+    <div class="empty-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+    <h3>No apps in catalog</h3>
+    <p>Add apps here to use them in policy kiosk allowlists.</p>
+    <button class="btn btn-primary btn-sm mt-3 d-flex align-items-center gap-2" (click)="openAdd()">
+        <i class="bi bi-plus-lg"></i> Add First App
+    </button>
+</div>
+} @else if (filtered().length === 0) {
+<div class="mdm-empty-state">
+    <div class="empty-icon"><i class="bi bi-search"></i></div>
+    <h3>No results</h3>
+    <p>No apps match your search query.</p>
+</div>
+} @else {
+<div class="mdm-table-container">
+    <div class="overflow-x-auto">
+        <table class="mdm-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">#</th>
+                    <th>App Name</th>
+                    <th>Package Name</th>
+                    <th>Play Store</th>
+                    <th>Added</th>
+                    <th style="width: 100px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (app of filtered(); track app.appId; let i = $index) {
+                <tr>
+                    <td class="text-muted text-xs">{{ i + 1 }}</td>
+                    <td class="td-primary">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="app-icon"><i class="bi bi-android2"></i></div>
+                            {{ app.appName }}
+                        </div>
+                    </td>
+                    <td class="td-mono">{{ app.packageName }}</td>
+                    <td>
+                        @if (app.appUrl) {
+                        <a [href]="app.appUrl" target="_blank" class="link-accent d-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-up-right"></i> View
+                        </a>
+                        } @else {
+                        <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td class="text-muted text-xs">{{ app.createdAt | date:'MMM d, y' }}</td>
+                    <td>
+                        <div class="d-flex gap-1 justify-content-end">
+                            <button class="btn-row-action" title="Edit" (click)="openEdit(app)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn-row-action danger" title="Remove" (click)="deleteApp(app)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+}

@@ -1,0 +1,484 @@
+// ── Upload card ───────────────────────────────────────────────────────────────
+.upload-card {
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  i {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.upload-area-row {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+// ── Upload zone ───────────────────────────────────────────────────────────────
+.upload-zone {
+  width: 140px;
+  flex-shrink: 0;
+  aspect-ratio: 9/16;
+  border: 2px dashed var(--border-bright);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+  background: var(--bg-raised);
+  position: relative;
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  &.has-file {
+    border-style: solid;
+    border-color: var(--accent);
+  }
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.upload-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  i {
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+}
+
+.upload-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.upload-hint {
+  font-size: 0.75rem;
+  color: var(--text-placeholder);
+  line-height: 1.3;
+}
+
+.upload-selected {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.upload-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  color: #fff;
+
+  i {
+    font-size: 18px;
+  }
+  span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .upload-zone:hover & {
+    opacity: 1;
+  }
+}
+
+// ── Upload info panel ─────────────────────────────────────────────────────────
+.upload-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.upload-info-empty {
+  padding-top: 8px;
+}
+
+.file-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  i {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.file-name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.file-size {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.upload-requirements {
+}
+
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  i {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+}
+
+// ── Wallpaper grid ────────────────────────────────────────────────────────────
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.wallpaper-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--accent-glow);
+    box-shadow: var(--shadow);
+  }
+}
+
+// ── Thumbnail ─────────────────────────────────────────────────────────────────
+.wallpaper-thumb-wrap {
+  position: relative;
+  aspect-ratio: 9/16;
+  overflow: hidden;
+  background: var(--bg-raised);
+  cursor: pointer;
+}
+
+.wallpaper-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+
+  .wallpaper-thumb-wrap:hover & {
+    transform: scale(1.04);
+  }
+}
+
+.wallpaper-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+
+  i {
+    font-size: 22px;
+  }
+  span {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .wallpaper-thumb-wrap:hover & {
+    opacity: 1;
+  }
+}
+
+// ── Wallpaper info ────────────────────────────────────────────────────────────
+.wallpaper-info {
+  padding: 10px 12px 8px;
+}
+
+.wallpaper-filename {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.wallpaper-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  i {
+    font-size: 11px;
+  }
+}
+
+// ── Wallpaper actions ─────────────────────────────────────────────────────────
+.wallpaper-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.btn-wp-action {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  padding: 5px 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-bright);
+  }
+
+  &.danger {
+    margin-left: auto;
+
+    &:hover {
+      background: var(--danger-dim);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ── Preview modal ─────────────────────────────────────────────────────────────
+.preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.preview-modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  animation: scaleUp 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scaleUp {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.preview-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.preview-modal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.preview-modal-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.btn-icon-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+}
+
+.preview-modal-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-raised);
+  padding: 16px;
+}
+
+.preview-full-img {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.preview-modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.url-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.url-text {
+  flex: 1;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────────
+@media (max-width: 600px) {
+  .upload-area-row {
+    flex-direction: column;
+  }
+  .upload-zone {
+    width: 100%;
+    aspect-ratio: 16/9;
+  }
+  .wallpaper-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

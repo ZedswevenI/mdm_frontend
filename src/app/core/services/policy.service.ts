@@ -30,4 +30,8 @@ export class PolicyService {
   applyPolicy(policyId: string): Observable<ApiResponse<PolicyApplyResult>> {
     return this.api.post('/api/web/policy/apply', { policyId });
   }
+
+  duplicatePolicy(policyId: string): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/policy/duplicate', { policyId });
+  }
 }

@@ -1,49 +1,94 @@
-<div class="page-header">
+<div class="mdm-page-header">
   <div class="page-title">
     <h1>Devices</h1>
     <p>{{ filtered().length }} of {{ devices().length }} device(s)</p>
   </div>
   <div class="page-actions">
-    <button mat-stroked-button (click)="load()">
-      <mat-icon>refresh</mat-icon> Refresh
+    <button class="btn btn-sm d-flex align-items-center gap-2"
+      [class]="autoRefresh() ? 'btn-success' : 'btn-outline-secondary'" (click)="toggleAutoRefresh()">
+      <i class="bi bi-arrow-clockwise" [class.spin]="autoRefresh()"></i>
+      {{ autoRefresh() ? 'Auto-refresh On' : 'Auto-refresh' }}
+    </button>
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
   </div>
 </div>
 
-<div class="filters-bar">
-  <mat-form-field appearance="outline" class="filter-search">
-    <mat-label>Search devices</mat-label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input matInput [(ngModel)]="search" placeholder="Name, model, device ID…">
-  </mat-form-field>
-  <mat-form-field appearance="outline" class="filter-select">
-    <mat-label>Status</mat-label>
-    <mat-select [(ngModel)]="statusFilter">
-      <mat-option value="all">All Status</mat-option>
-      <mat-option value="online">Online</mat-option>
-      <mat-option value="offline">Offline</mat-option>
-    </mat-select>
-  </mat-form-field>
+<!-- Stat Row -->
+<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-phone"></i></div>
+    <div class="stat-value">{{ devices().length }}</div>
+    <div class="stat-label">Total Devices</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-wifi"></i></div>
+    <div class="stat-value" style="color: var(--success)">{{ onlineStat() }}</div>
+    <div class="stat-label">Online</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon offline"><i class="bi bi-wifi-off"></i></div>
+    <div class="stat-value" style="color: var(--danger)">{{ offlineStat() }}</div>
+    <div class="stat-label">Offline</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon warning"><i class="bi bi-lock-fill"></i></div>
+    <div class="stat-value" style="color: var(--warning)">{{ lockedStat() }}</div>
+    <div class="stat-label">Locked</div>
+  </div>
 </div>
 
+<!-- Filters -->
+<div class="filters-row mb-3">
+  <div class="filter-search">
+    <div class="input-group">
+      <span class="input-group-text bg-transparent border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by name, model, device ID…"
+        [ngModel]="search()" (ngModelChange)="search.set($event)">
+    </div>
+  </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="all">All Status</option>
+      <option value="online">Online</option>
+      <option value="offline">Offline</option>
+    </select>
+  </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="lockFilter()" (ngModelChange)="lockFilter.set($event)">
+      <option value="all">All Lock Status</option>
+      <option value="locked">Locked</option>
+      <option value="unlocked">Unlocked</option>
+    </select>
+  </div>
+</div>
+
+<!-- States -->
 @if (loading()) {
-<div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner> Loading…</div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading devices…
+</div>
 } @else if (filtered().length === 0) {
-<div class="empty-state">
-  <div class="empty-icon"><mat-icon>devices_other</mat-icon></div>
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-phone"></i></div>
   <h3>No devices found</h3>
-  <p>Try adjusting your search or filter.</p>
+  <p>Try adjusting your filters or enroll a device first.</p>
 </div>
 } @else {
-<div class="table-container">
-  <div class="table-scroll">
-    <table>
+<div class="mdm-table-container">
+  <div class="overflow-x-auto">
+    <table class="mdm-table">
       <thead>
         <tr>
           <th>Device</th>
-          <th>Manufacturer / Model</th>
+          <th>Model</th>
           <th>Android</th>
           <th>Battery</th>
+          <th>Assigned Student</th>
           <th>Status</th>
           <th>Last Seen</th>
           <th></th>
@@ -54,33 +99,51 @@
         <tr>
           <td>
             <div class="td-primary">{{ device.deviceName }}</div>
-            <div class="mono text-sm" style="color:var(--text-placeholder)">
-              {{ device.deviceId }}
+            <div class="td-mono text-muted" style="font-size: 0.75rem;">
+              {{ device.deviceId | slice:0:20 }}…
             </div>
           </td>
           <td>{{ device.manufacturer }} {{ device.model }}</td>
           <td>{{ device.androidVersion }}</td>
           <td>
             @if (device.batteryLevel !== null) {
-            <span [style.color]="batteryColor(device.batteryLevel)" style="font-weight:500">
-              {{ device.batteryLevel }}%
+            <span class="battery-val" [style.color]="batteryColor(device.batteryLevel)">
+              <i class="bi bi-battery-half"></i> {{ device.batteryLevel }}%
             </span>
             } @else {
-            <span style="color:var(--text-placeholder)">—</span>
+            <span class="text-muted">—</span>
             }
           </td>
           <td>
-            <span class="badge" [class]="device.connected ? 'online' : 'offline'">
-              <span class="pulse" [class.offline]="!device.connected"></span>
-              {{ device.connected ? 'Online' : 'Offline' }}
-            </span>
+            @if (studentForDevice(device.deviceId); as student) {
+            <div class="student-cell">
+              <div class="student-name">{{ student.name }}</div>
+              <div class="student-enroll text-muted">{{ student.enrollmentNumber }}</div>
+            </div>
+            } @else {
+            <span class="text-muted">—</span>
+            }
           </td>
-          <td style="color:var(--text-muted)">
+          <td>
+            <div class="d-flex flex-column gap-1 align-items-start">
+              <span class="mdm-badge" [class]="device.connected ? 'status-online' : 'status-offline'">
+                <span class="mdm-pulse" [class.offline]="!device.connected"></span>
+                {{ device.connected ? 'Online' : 'Offline' }}
+              </span>
+              @if (lockBadgeClass(device.lockStatus)) {
+              <span class="mdm-badge" [class]="lockBadgeClass(device.lockStatus)">
+                <i class="bi bi-lock-fill"></i> {{ lockLabel(device.lockStatus) }}
+              </span>
+              }
+            </div>
+          </td>
+          <td class="text-muted" style="font-size: 0.875rem;">
             {{ device.lastSeen | date:'MMM d, HH:mm' }}
           </td>
           <td>
-            <a mat-icon-button [routerLink]="['/devices', device.deviceId]" style="color:var(--accent)">
-              <mat-icon>chevron_right</mat-icon>
+            <a [routerLink]="['/devices', device.deviceId]"
+              class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
+              <i class="bi bi-chevron-right"></i>
             </a>
           </td>
         </tr>

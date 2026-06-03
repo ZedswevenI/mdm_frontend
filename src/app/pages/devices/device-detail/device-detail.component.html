@@ -1,308 +1,574 @@
-<div class="back-link">
-  <a routerLink="/devices"><mat-icon>arrow_back</mat-icon> Back to Devices</a>
-</div>
+<a routerLink="/devices" class="mdm-back-link">
+  <i class="bi bi-arrow-left"></i> Back to Devices
+</a>
 
 @if (loading()) {
-<div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner></div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading device…
+</div>
 } @else if (device()) {
-<div class="device-header">
-  <div>
-    <h1>{{ device()!.deviceName }}</h1>
-    <div class="device-meta">
-      <span class="badge" [class]="device()!.connected ? 'online' : 'offline'">
-        <span class="pulse" [class.offline]="!device()!.connected"></span>
-        {{ device()!.connected ? 'Online' : 'Offline' }}
-      </span>
-      <span class="device-id mono">{{ device()!.deviceId }}</span>
+
+<!-- ── Device Header ─────────────────────────────────────────────────────── -->
+<div class="device-header mdm-card mb-4">
+  <div class="device-header-main">
+    <div class="device-avatar">
+      <i class="bi bi-phone-fill"></i>
+    </div>
+    <div class="device-header-info">
+      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+        <h1 class="mb-0">{{ device()!.deviceName }}</h1>
+        <span class="mdm-badge" [class]="device()!.connected ? 'status-online' : 'status-offline'">
+          <span class="mdm-pulse" [class.offline]="!device()!.connected"></span>
+          {{ device()!.connected ? 'Online' : 'Offline' }}
+        </span>
+        @if (device()!.lockStatus && device()!.lockStatus !== 'UNLOCKED') {
+        <span class="mdm-badge status-warning">
+          <i class="bi bi-lock-fill"></i>
+          {{ device()!.lockStatus === 'HARD_LOCK' ? 'Hard Locked' : 'Soft Locked' }}
+        </span>
+        }
+      </div>
+      <div class="device-header-meta">
+        <span><i class="bi bi-cpu"></i> {{ device()!.manufacturer }} {{ device()!.model }}</span>
+        <span><i class="bi bi-android2"></i> Android {{ device()!.androidVersion }}</span>
+        @if (device()!.batteryLevel !== null) {
+        <span [style.color]="batteryColor(device()!.batteryLevel)">
+          <i class="bi bi-battery-half"></i> {{ device()!.batteryLevel }}%
+        </span>
+        }
+        <span class="text-muted td-mono" style="font-size: 0.8125rem;">{{ device()!.deviceId }}</span>
+      </div>
     </div>
   </div>
-  <button mat-icon-button (click)="loadDevice()"><mat-icon>refresh</mat-icon></button>
+  <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadDevice()">
+    <i class="bi bi-arrow-clockwise"></i> Refresh
+  </button>
 </div>
 
-<mat-tab-group animationDuration="150ms">
+<!-- ── Tabs ───────────────────────────────────────────────────────────────── -->
+<ul class="nav nav-tabs mb-0" style="border-bottom: none;">
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'info'" (click)="onTabChange('info')">
+      <i class="bi bi-info-circle me-1"></i> Info
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'commands'" (click)="onTabChange('commands')">
+      <i class="bi bi-terminal me-1"></i> Commands
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'activity'" (click)="onTabChange('activity')">
+      <i class="bi bi-activity me-1"></i> Activity Log
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'history'" (click)="onTabChange('history')">
+      <i class="bi bi-clock-history me-1"></i> Command History
+    </button>
+  </li>
+</ul>
 
-  <!-- ── Info ── -->
-  <mat-tab label="Device Info">
-    <div class="tab-content">
-      <div class="info-grid">
-        @for (row of infoRows(); track row.label) {
-        <div class="info-row">
-          <span class="info-label">{{ row.label }}</span>
-          <span class="info-value mono">{{ row.value || '—' }}</span>
+<div class="tab-body">
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 1 — INFO                                                          -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'info') {
+  <div class="tab-grid">
+
+    <!-- Left column -->
+    <div class="tab-main">
+
+      <!-- Hardware Info -->
+      <div class="mdm-card mb-3">
+        <div class="info-section-head">
+          <i class="bi bi-cpu"></i>
+          <h3>Hardware Info</h3>
         </div>
-        }
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Device Name</span><span class="info-val">{{
+              device()!.deviceName }}</span></div>
+          <div class="info-row"><span class="info-label">Device ID</span><span class="info-val td-mono">{{
+              device()!.deviceId }}</span></div>
+          <div class="info-row"><span class="info-label">Manufacturer</span><span class="info-val">{{
+              device()!.manufacturer }}</span></div>
+          <div class="info-row"><span class="info-label">Model</span><span class="info-val">{{ device()!.model }}</span>
+          </div>
+          <div class="info-row"><span class="info-label">Android</span><span class="info-val">{{
+              device()!.androidVersion }}</span></div>
+          <div class="info-row"><span class="info-label">SDK Version</span><span class="info-val td-mono">{{
+              device()!.sdkVersion || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Serial</span><span class="info-val td-mono">{{
+              device()!.serialNumber || '—' }}</span></div>
+          <div class="info-row">
+            <span class="info-label">Battery</span>
+            <span class="info-val" [style.color]="batteryColor(device()!.batteryLevel)">
+              {{ device()!.batteryLevel !== null ? device()!.batteryLevel + '%' : '—' }}
+            </span>
+          </div>
+          <div class="info-row"><span class="info-label">Registered</span><span class="info-val">{{
+              device()!.registeredAt | date:'MMM d, y HH:mm' }}</span></div>
+          <div class="info-row"><span class="info-label">Last Seen</span><span class="info-val">{{ device()!.lastSeen |
+              date:'MMM d, y HH:mm' }}</span></div>
+        </div>
       </div>
 
       <!-- Location -->
-      <div class="cmd-section location-section">
-        <div class="cmd-section-header">
-          <mat-icon>location_on</mat-icon> Last Known Location
+      <div class="mdm-card">
+        <div class="info-section-head">
+          <i class="bi bi-geo-alt-fill"></i>
+          <h3>Last Known Location</h3>
         </div>
-        @if (device()?.location?.latitude) {
+        @if (device()!.location?.latitude) {
         <div class="info-grid">
-          <div class="info-row">
-            <span class="info-label">Latitude</span>
-            <span class="info-value mono">{{ device()!.location!.latitude }}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">Longitude</span>
-            <span class="info-value mono">{{ device()!.location!.longitude }}</span>
-          </div>
+          <div class="info-row"><span class="info-label">Latitude</span><span class="info-val td-mono">{{
+              device()!.location!.latitude }}</span></div>
+          <div class="info-row"><span class="info-label">Longitude</span><span class="info-val td-mono">{{
+              device()!.location!.longitude }}</span></div>
           <div class="info-row">
             <span class="info-label">Accuracy</span>
-            <span class="info-value mono">±{{ device()!.location!.accuracy | number:'1.0-0' }}m via {{
+            <span class="info-val td-mono">±{{ device()!.location!.accuracy | number:'1.0-0' }}m via {{
               device()!.location!.provider }}</span>
           </div>
-          <div class="info-row">
-            <span class="info-label">Captured At</span>
-            <span class="info-value mono">{{ device()!.location!.capturedAt | date:'MMM d, HH:mm:ss' }}</span>
-          </div>
+          <div class="info-row"><span class="info-label">Captured</span><span class="info-val">{{
+              device()!.location!.capturedAt | date:'MMM d, HH:mm:ss' }}</span></div>
         </div>
-        <a class="maps-link"
+        <a class="maps-link mt-2 d-inline-flex align-items-center gap-1"
           [href]="'https://maps.google.com/?q=' + device()!.location!.latitude + ',' + device()!.location!.longitude"
           target="_blank" rel="noopener">
-          <mat-icon class="maps-icon">open_in_new</mat-icon>
-          View on Google Maps
+          <i class="bi bi-box-arrow-up-right"></i> View on Google Maps
         </a>
         } @else {
-        <p class="no-location-msg">No location data yet. Use Get Location in the Commands tab.</p>
-        }
-      </div>
-    </div>
-  </mat-tab>
-
-  <!-- ── Commands ── -->
-  <mat-tab label="Commands">
-    <div class="tab-content cmd-content">
-
-      <!-- Assign Student -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>person</mat-icon> Assign Student
-        </div>
-        <div class="inline-form">
-          <div class="form-row">
-            <mat-form-field appearance="outline" class="flex-field">
-              <mat-label>Select Student</mat-label>
-              <mat-select [(ngModel)]="selectedStudentId">
-                @for (s of students(); track s.studentId) {
-                <mat-option [value]="s.studentId">{{ s.name }} ({{ s.enrollmentNumber }})</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <button mat-flat-button color="primary" (click)="assignStudent()" [disabled]="!selectedStudentId">
-              <mat-icon>person_add</mat-icon> Assign
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Connectivity -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>wifi</mat-icon> Connectivity
-        </div>
-        <div class="cmd-grid">
-          <!--
-          <button class="cmd-btn" (click)="send('ENABLE_WIFI')"><mat-icon>wifi</mat-icon> Enable WiFi<span
-              class="cmd-label">ENABLE_WIFI</span></button>
-          <button class="cmd-btn" (click)="send('DISABLE_WIFI')"><mat-icon>wifi_off</mat-icon> Disable WiFi<span
-              class="cmd-label">DISABLE_WIFI</span></button>
-          -->
-          <button class="cmd-btn" (click)="send('ENABLE_MOBILE_DATA')"><mat-icon>signal_cellular_alt</mat-icon> Enable
-            Data<span class="cmd-label">ENABLE_MOBILE_DATA</span></button>
-          <button class="cmd-btn" (click)="send('DISABLE_MOBILE_DATA')"><mat-icon>signal_cellular_off</mat-icon> Disable
-            Data<span class="cmd-label">DISABLE_MOBILE_DATA</span></button>
-        </div>
-        <div class="inline-form">
-          <div class="form-block-title">Connect to WiFi Network</div>
-          <div class="form-row">
-            <mat-form-field appearance="outline"><mat-label>SSID</mat-label><input matInput
-                [(ngModel)]="wifiSsid"></mat-form-field>
-            <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password"
-                [(ngModel)]="wifiPassword"></mat-form-field>
-            <button mat-flat-button color="primary" (click)="connectWifi()"
-              [disabled]="!wifiSsid"><mat-icon>wifi</mat-icon> Connect</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Volume & Display -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>brightness_6</mat-icon> Screen Brightness
-        </div>
-        <div class="slider-grid">
-          <div class="slider-item">
-            <div class="slider-label">Brightness: <strong>{{ brightness }}</strong></div>
-            <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="brightness"></mat-slider>
-            <button mat-stroked-button
-              (click)="send('SET_BRIGHTNESS', { level: brightness })"><mat-icon>brightness_6</mat-icon> Set
-              Brightness</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- App Management -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>apps</mat-icon> App Management
-        </div>
-        <div class="cmd-grid">
-          <button class="cmd-btn" (click)="send('HIDE_ALL_APPS')"><mat-icon>visibility_off</mat-icon> Hide All Apps<span
-              class="cmd-label">HIDE_ALL_APPS</span></button>
-          <button class="cmd-btn" (click)="send('SHOW_ALL_APPS')"><mat-icon>visibility</mat-icon> Show All Apps<span
-              class="cmd-label">SHOW_ALL_APPS</span></button>
-          <button class="cmd-btn" (click)="send('CLEAR_APP_ALLOWLIST')"><mat-icon>playlist_remove</mat-icon> Clear
-            Allowlist<span class="cmd-label">CLEAR_APP_ALLOWLIST</span></button>
-        </div>
-        <div class="inline-form">
-          <div class="form-block-title">Enable / Disable / Clear App</div>
-          <div class="form-row">
-            <mat-form-field appearance="outline" class="flex-field"><mat-label>Package Name</mat-label><input matInput
-                [(ngModel)]="singlePackage" placeholder="com.example.app"></mat-form-field>
-            <button mat-stroked-button color="primary" (click)="send('ENABLE_APP',{ packageName: singlePackage })"
-              [disabled]="!singlePackage">Enable</button>
-            <button mat-stroked-button color="warn" (click)="send('DISABLE_APP',{ packageName: singlePackage })"
-              [disabled]="!singlePackage">Disable</button>
-            <button mat-stroked-button (click)="send('CLEAR_APP_DATA',{ packageName: singlePackage })"
-              [disabled]="!singlePackage">Clear Data</button>
-          </div>
-        </div>
-        <div class="inline-form">
-          <div class="form-block-title">Set App Config (JSON)</div>
-          <textarea class="pkg-textarea" [(ngModel)]="appConfigJson" rows="4"
-            placeholder='{"student_id": "STU-001"}'></textarea>
-          <div class="form-action-row">
-            <button mat-stroked-button (click)="setAppConfig()"
-              [disabled]="!appConfigJson"><mat-icon>settings_applications</mat-icon> Set Config</button>
-            @if (configError()) { <span class="error-msg">Invalid JSON</span> }
-          </div>
-        </div>
-      </div>
-
-      <!-- Location -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>location_on</mat-icon> Location
-        </div>
-        <div class="cmd-action-row">
-          <button class="cmd-btn" (click)="getLocation()" [disabled]="locationLoading() || !device()?.connected">
-            <mat-icon>location_on</mat-icon>
-            {{ locationLoading() ? 'Fetching...' : 'Get Location' }}
-            <span class="cmd-label">GET_LOCATION</span>
-          </button>
-          @if (locationLoading()) {
-          <mat-spinner diameter="20"></mat-spinner>
-          }
-        </div>
-        @if (device()?.location?.latitude) {
-        <p class="location-summary">
-          Last: {{ device()!.location!.latitude }}, {{ device()!.location!.longitude }}
-          (±{{ device()!.location!.accuracy | number:'1.0-0' }}m) —
-          {{ device()!.location!.capturedAt | date:'HH:mm:ss' }}
+        <p class="text-muted mb-0" style="font-size: 0.9375rem;">
+          No location data yet. Use the <strong>Get Location</strong> command in the Commands tab.
         </p>
         }
       </div>
 
-      <!-- Screenshot -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>screenshot_monitor</mat-icon> Screen Share
+    </div>
+
+    <!-- Right column -->
+    <div class="tab-side">
+
+      <!-- Lock Status -->
+      <div class="mdm-card mb-3">
+        <div class="info-section-head">
+          <i class="bi bi-lock-fill"></i>
+          <h3>Lock Status</h3>
         </div>
-        <div class="cmd-action-row">
-          <button class="cmd-btn" (click)="takeScreenshot()" [disabled]="screenshotLoading() || !device()?.connected">
-            <mat-icon>screenshot_monitor</mat-icon>
-            {{ screenshotLoading() ? 'Capturing...' : 'Request Screenshot' }}
-            <span class="cmd-label">REQUEST_SCREENSHOT</span>
-          </button>
-          @if (screenshotLoading()) {
-          <mat-spinner diameter="20"></mat-spinner>
-          }
-          @if (screenshotImage()) {
-          <button mat-stroked-button (click)="screenshotImage.set(null)"><mat-icon>close</mat-icon> Clear</button>
-          }
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="mdm-badge"
+            [class]="(!device()!.lockStatus || device()!.lockStatus === 'UNLOCKED') ? 'status-success' : 'status-danger'">
+            <i class="bi"
+              [class]="(!device()!.lockStatus || device()!.lockStatus === 'UNLOCKED') ? 'bi-unlock-fill' : 'bi-lock-fill'"></i>
+            {{ device()!.lockStatus || 'UNLOCKED' }}
+          </span>
         </div>
-        @if (screenshotImage()) {
-        <div class="screenshot-wrap">
-          <img [src]="'data:image/jpeg;base64,' + screenshotImage()" alt="Device screenshot">
-        </div>
+        @if (device()!.lockReason) {
+        <div class="info-row"><span class="info-label">Reason</span><span class="info-val">{{ device()!.lockReason
+            }}</span></div>
+        }
+        @if (device()!.lockedAt) {
+        <div class="info-row"><span class="info-label">Locked At</span><span class="info-val">{{ device()!.lockedAt |
+            date:'MMM d, HH:mm' }}</span></div>
+        }
+        @if (device()!.lockedBy) {
+        <div class="info-row"><span class="info-label">Locked By</span><span class="info-val td-mono">{{
+            device()!.lockedBy }}</span></div>
+        }
+        @if (!device()!.lockStatus || device()!.lockStatus === 'UNLOCKED') {
+        <p class="text-muted mb-0 mt-1" style="font-size: 0.875rem;">Device is not locked.</p>
         }
       </div>
 
-      <!-- Security -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>security</mat-icon> Security Actions
+      <!-- Assigned Student -->
+      <div class="mdm-card mb-3">
+        <div class="info-section-head">
+          <i class="bi bi-person-fill"></i>
+          <h3>Assigned Student</h3>
         </div>
-        <div class="cmd-grid">
-          <button class="cmd-btn" (click)="send('LOCK_SCREEN')"><mat-icon>screen_lock_portrait</mat-icon> Lock
-            Screen<span class="cmd-label">LOCK_SCREEN</span></button>
-          <button class="cmd-btn" (click)="send('GET_DEVICE_INFO')"><mat-icon>info</mat-icon> Get Device Info<span
-              class="cmd-label">GET_DEVICE_INFO</span></button>
-          <button class="cmd-btn" (click)="confirmSend('REBOOT','Reboot this device?')"><mat-icon>restart_alt</mat-icon>
-            Reboot<span class="cmd-label">REBOOT</span></button>
-          <button class="cmd-btn danger"
-            (click)="confirmSend('REMOVE_MDM','Remove MDM from this device?')"><mat-icon>remove_circle</mat-icon> Remove
-            MDM<span class="cmd-label">REMOVE_MDM</span></button>
-          <button class="cmd-btn danger"
-            (click)="confirmSend('FACTORY_RESET','This will wipe all data. Cannot be undone.')"><mat-icon>warning</mat-icon>
-            Factory Reset<span class="cmd-label">FACTORY_RESET</span></button>
+        @if (student()) {
+        <div class="student-detail-block">
+          <div class="student-avatar">{{ student()!.name.charAt(0).toUpperCase() }}</div>
+          <div>
+            <div class="student-detail-name">{{ student()!.name }}</div>
+            <div class="student-detail-sub td-mono">{{ student()!.enrollmentNumber }}</div>
+            <div class="student-detail-sub">Batch: {{ student()!.batchId }}</div>
+          </div>
         </div>
+        <div class="d-flex align-items-center justify-content-between mt-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted" style="font-size: 0.875rem;">Tab Access</span>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [checked]="student()!.tabAccessEnabled"
+                [disabled]="tabAccessSaving()" (change)="toggleTabAccess()">
+            </div>
+            <span class="mdm-badge" [class]="student()!.tabAccessEnabled ? 'status-success' : 'status-muted'">
+              {{ student()!.tabAccessEnabled ? 'Enabled' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
+        <button class="btn btn-outline-danger btn-sm mt-3 d-flex align-items-center gap-2 w-100"
+          (click)="unassignDevice()" [disabled]="unassigning()">
+          @if (unassigning()) {
+          <span class="spinner-border spinner-border-sm"></span>
+          } @else {
+          <i class="bi bi-person-dash-fill"></i>
+          }
+          Unassign Device
+        </button>
+        } @else {
+        <p class="text-muted mb-0" style="font-size: 0.9375rem;">No student assigned to this device.</p>
+        }
+      </div>
+
+      <!-- Applied Policy -->
+      <div class="mdm-card">
+        <div class="info-section-head">
+          <i class="bi bi-shield-check"></i>
+          <h3>Applied Policy</h3>
+        </div>
+        @if (devicePolicy()) {
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="mdm-badge" [class]="devicePolicy()!.applyStatus === 'APPLIED' ? 'status-success' :
+                     devicePolicy()!.applyStatus === 'PENDING' ? 'status-warning' : 'status-danger'">
+            {{ devicePolicy()!.applyStatus }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Commands</span>
+          <span class="info-val">{{ devicePolicy()!.commands.length }} configured</span>
+        </div>
+        @if (devicePolicy()!.lastAppliedAt) {
+        <div class="info-row">
+          <span class="info-label">Applied</span>
+          <span class="info-val">{{ devicePolicy()!.lastAppliedAt | date:'MMM d, HH:mm' }}</span>
+        </div>
+        }
+        <a [routerLink]="['/policy', devicePolicy()!.policyGroupId, 'view']"
+          class="btn btn-outline-secondary btn-sm mt-3 d-flex align-items-center gap-2 w-100">
+          <i class="bi bi-eye"></i> View Policy
+        </a>
+        } @else {
+        <p class="text-muted mb-0" style="font-size: 0.9375rem;">No policy applied to this device.</p>
+        }
       </div>
 
     </div>
-  </mat-tab>
+  </div>
+  }
 
-  <!-- ── History ── -->
-  <mat-tab label="History">
-    <div class="tab-content">
-      <div class="history-header">
-        <button mat-stroked-button (click)="loadHistory()"><mat-icon>refresh</mat-icon> Refresh</button>
-      </div>
-      @if (historyLoading()) {
-      <div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner></div>
-      } @else if (history().length === 0) {
-      <div class="empty-state">
-        <div class="empty-icon"><mat-icon>history</mat-icon></div>
-        <h3>No commands yet</h3>
-        <p>Commands sent to this device will appear here.</p>
-      </div>
-      } @else {
-      <div class="table-container">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Command</th>
-                <th>Status</th>
-                <th>Result</th>
-                <th>Sent</th>
-                <th>Resolved</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (log of history(); track log.commandId) {
-              <tr>
-                <td>
-                  <div class="td-primary mono">{{ log.type }}</div>
-                  @if (hasPayload(log.payload)) {
-                  <div class="log-payload mono">{{ log.payload | json }}</div>
-                  }
-                </td>
-                <td><span class="badge" [class]="statusClass(log.status)">{{ log.status }}</span></td>
-                <td class="result-cell">{{ log.resultMsg || '—' }}</td>
-                <td>{{ log.sentAt | date:'MMM d, HH:mm:ss' }}</td>
-                <td>{{ log.resolvedAt ? (log.resolvedAt | date:'HH:mm:ss') : '—' }}</td>
-              </tr>
-              }
-            </tbody>
-          </table>
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 2 — COMMANDS (Device-only: 30–35)                                 -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'commands') {
+  <div class="commands-tab">
+
+    @if (!device()!.connected) {
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+      <span>Device is <strong>offline</strong> — commands will be logged but not delivered until device
+        reconnects.</span>
+    </div>
+    }
+
+    <!-- Info Commands -->
+    <div class="cmd-group mb-4">
+      <div class="mdm-section-label">Device Info & Monitoring</div>
+      <div class="cmd-grid">
+
+        <!-- GET_DEVICE_INFO -->
+        <div class="cmd-card" (click)="send('GET_DEVICE_INFO')">
+          <div class="cmd-icon info"><i class="bi bi-info-circle-fill"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">Get Device Info</div>
+            <div class="cmd-desc">Fetch hardware details, OS version and device state</div>
+            <div class="cmd-tag">GET_DEVICE_INFO</div>
+          </div>
         </div>
+
+        <!-- GET_LOCATION -->
+        <div class="cmd-card" [class.loading]="locationLoading()" (click)="!locationLoading() && getLocation()">
+          <div class="cmd-icon info">
+            @if (locationLoading()) {
+            <span class="spinner-border spinner-border-sm text-accent"></span>
+            } @else {
+            <i class="bi bi-geo-alt-fill"></i>
+            }
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-name">{{ locationLoading() ? 'Fetching…' : 'Get Location' }}</div>
+            <div class="cmd-desc">Request current GPS coordinates from device</div>
+            <div class="cmd-tag">GET_LOCATION</div>
+          </div>
+        </div>
+
+        <!-- REQUEST_SCREENSHOT -->
+        <div class="cmd-card" [class.loading]="screenshotLoading()" (click)="!screenshotLoading() && takeScreenshot()">
+          <div class="cmd-icon info">
+            @if (screenshotLoading()) {
+            <span class="spinner-border spinner-border-sm text-accent"></span>
+            } @else {
+            <i class="bi bi-camera-fill"></i>
+            }
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-name">{{ screenshotLoading() ? 'Capturing… (30s)' : 'Request Screenshot' }}</div>
+            <div class="cmd-desc">Capture current device screen — waits up to 30 seconds</div>
+            <div class="cmd-tag">REQUEST_SCREENSHOT</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Screenshot result -->
+      @if (screenshotImage()) {
+      <div class="screenshot-result mt-3">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="mdm-section-label mb-0" style="display: inline-flex;">Screenshot</span>
+          <button class="btn btn-outline-secondary btn-sm" (click)="screenshotImage.set(null)">
+            <i class="bi bi-x-lg"></i> Clear
+          </button>
+        </div>
+        <img [src]="'data:image/jpeg;base64,' + screenshotImage()" alt="Device screenshot" class="screenshot-img">
       </div>
       }
     </div>
-  </mat-tab>
 
-</mat-tab-group>
+    <!-- System Commands -->
+    <div class="cmd-group mb-4">
+      <div class="mdm-section-label">System</div>
+      <div class="cmd-grid">
+
+        <!-- REBOOT -->
+        <div class="cmd-card warning"
+          (click)="confirmSend('REBOOT', 'Reboot Device', 'This will reboot the device. Active sessions will be interrupted.')">
+          <div class="cmd-icon warning"><i class="bi bi-arrow-counterclockwise"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">Reboot Device</div>
+            <div class="cmd-desc">Restart the device remotely</div>
+            <div class="cmd-tag">REBOOT</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Destructive Commands -->
+    <div class="cmd-group">
+      <div class="mdm-section-label">Destructive Actions</div>
+      <div class="destructive-notice">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <span>The following actions are <strong>irreversible</strong>. Use with extreme caution.</span>
+      </div>
+      <div class="cmd-grid mt-3">
+
+        <!-- REMOVE_MDM -->
+        <div class="cmd-card danger"
+          (click)="confirmSend('REMOVE_MDM', 'Remove MDM', 'This will uninstall the MDM app from the device. The device will no longer be manageable.', true)">
+          <div class="cmd-icon danger"><i class="bi bi-shield-x"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">Remove MDM</div>
+            <div class="cmd-desc">Uninstall MDM app — device becomes unmanageable</div>
+            <div class="cmd-tag">REMOVE_MDM</div>
+          </div>
+        </div>
+
+        <!-- FACTORY_RESET -->
+        <div class="cmd-card danger"
+          (click)="confirmSend('FACTORY_RESET', 'Factory Reset', 'This will WIPE ALL DATA on the device. This cannot be undone.', true)">
+          <div class="cmd-icon danger"><i class="bi bi-trash3-fill"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">Factory Reset</div>
+            <div class="cmd-desc">Wipe all data — cannot be undone</div>
+            <div class="cmd-tag">FACTORY_RESET</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 3 — ACTIVITY LOG                                                  -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'activity') {
+  <div class="activity-tab">
+
+    <!-- Filters -->
+    <div class="activity-filters mb-3">
+      <select class="form-select form-select-sm" style="width: 220px;" [ngModel]="activityTypeFilter()"
+        (ngModelChange)="activityTypeFilter.set($event)">
+        <option value="">All Activity Types</option>
+        @for (t of activityTypes; track t) {
+        <option [value]="t">{{ t }}</option>
+        }
+      </select>
+      <input type="date" class="form-control form-control-sm" style="width: 150px;" [ngModel]="activityFrom()"
+        (ngModelChange)="activityFrom.set($event)">
+      <input type="date" class="form-control form-control-sm" style="width: 150px;" [ngModel]="activityTo()"
+        (ngModelChange)="activityTo.set($event)">
+      <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" (click)="loadActivityLog()">
+        <i class="bi bi-funnel-fill"></i> Filter
+      </button>
+      <button class="btn btn-outline-secondary btn-sm"
+        (click)="activityTypeFilter.set(''); activityFrom.set(''); activityTo.set(''); loadActivityLog()">
+        Clear
+      </button>
+      <span class="text-muted ms-auto" style="font-size: 0.875rem;">
+        {{ activityLogs().length }} of {{ activityTotal() }} logs
+      </span>
+    </div>
+
+    @if (activityLoading() && activityLogs().length === 0) {
+    <div class="mdm-loading">
+      <div class="spinner-border spinner-border-sm text-primary"></div> Loading activity…
+    </div>
+    } @else if (activityLogs().length === 0) {
+    <div class="mdm-empty-state">
+      <div class="empty-icon"><i class="bi bi-activity"></i></div>
+      <h3>No activity logged</h3>
+      <p>Activity will appear here as the device sends events.</p>
+    </div>
+    } @else {
+    <div class="mdm-table-container">
+      <div class="overflow-x-auto">
+        <table class="mdm-table">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Source</th>
+              <th>Details</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of activityLogs(); track log.logId) {
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="activity-icon-wrap" [class]="activityBadgeClass(log.activityType)">
+                    <i class="bi" [class]="activityIcon(log.activityType)"></i>
+                  </div>
+                  <span class="mdm-badge" [class]="activityBadgeClass(log.activityType)" style="font-size: 0.75rem;">
+                    {{ log.activityType }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="mdm-badge status-muted" style="font-size: 0.75rem;">
+                  {{ log.source }}
+                </span>
+              </td>
+              <td>
+                @if (log.meta && (log.meta | json) !== '{}') {
+                <span class="td-mono text-muted" style="font-size: 0.75rem;">
+                  {{ log.meta | json | slice:0:60 }}{{ (log.meta | json).length > 60 ? '…' : '' }}
+                </span>
+                } @else {
+                <span class="text-muted">—</span>
+                }
+              </td>
+              <td class="text-muted" style="font-size: 0.875rem;">
+                {{ log.createdAt | date:'MMM d, HH:mm:ss' }}
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (hasMoreActivity()) {
+    <div class="text-center mt-3">
+      <button class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="loadMore()"
+        [disabled]="activityLoading()">
+        @if (activityLoading()) {
+        <span class="spinner-border spinner-border-sm"></span>
+        } @else {
+        <i class="bi bi-chevron-down"></i>
+        }
+        Load More
+      </button>
+    </div>
+    }
+    }
+  </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 4 — COMMAND HISTORY                                               -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'history') {
+  <div class="history-tab">
+    <div class="d-flex justify-content-end mb-3">
+      <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadHistory()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+    @if (historyLoading()) {
+    <div class="mdm-loading">
+      <div class="spinner-border spinner-border-sm text-primary"></div> Loading history…
+    </div>
+    } @else if (history().length === 0) {
+    <div class="mdm-empty-state">
+      <div class="empty-icon"><i class="bi bi-clock-history"></i></div>
+      <h3>No commands yet</h3>
+      <p>Commands sent to this device will appear here.</p>
+    </div>
+    } @else {
+    <div class="mdm-table-container">
+      <div class="overflow-x-auto">
+        <table class="mdm-table">
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Status</th>
+              <th>Result</th>
+              <th>Sent</th>
+              <th>Resolved</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of history(); track log.commandId) {
+            <tr class="history-row" (click)="toggleRow(log.commandId)" [class.expanded]="isExpanded(log.commandId)">
+              <td>
+                <div class="td-primary td-mono">{{ log.type }}</div>
+                @if (isExpanded(log.commandId) && hasPayload(log.payload)) {
+                <pre class="payload-block mt-1">{{ log.payload | json }}</pre>
+                }
+              </td>
+              <td>
+                <span class="mdm-badge" [class]="statusBadgeClass(log.status)">
+                  {{ log.status }}
+                </span>
+              </td>
+              <td class="text-muted" style="font-size: 0.875rem;">{{ log.resultMsg || '—' }}</td>
+              <td class="text-muted" style="font-size: 0.875rem;">{{ log.sentAt | date:'MMM d, HH:mm:ss' }}</td>
+              <td class="text-muted" style="font-size: 0.875rem;">{{ log.resolvedAt ? (log.resolvedAt | date:'HH:mm:ss')
+                : '—' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+</div><!-- /tab-body -->
+
+} @else {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-exclamation-circle"></i></div>
+  <h3>Device not found</h3>
+  <a routerLink="/devices" class="btn btn-outline-secondary btn-sm mt-2">Back to Devices</a>
+</div>
 }
