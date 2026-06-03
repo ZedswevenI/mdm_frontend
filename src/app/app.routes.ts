@@ -33,6 +33,10 @@ export const routes: Routes = [
       {
         path: 'wallpapers',
         loadComponent: () => import('./pages/wallpapers/wallpapers.component').then(m => m.WallpapersComponent)
+      },
+      {
+        path: 'analytics',
+        loadComponent: () => import('./pages/activity/activity.component').then(m => m.ActivityComponent)
       }
     ]
   },

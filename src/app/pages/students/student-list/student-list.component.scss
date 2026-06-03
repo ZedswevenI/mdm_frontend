@@ -1,5 +1,107 @@
-.header-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+// ── Filters ───────────────────────────────────────────────────────────────────
+.filters-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+
+.filter-select {
+  width: 180px;
+}
+.filter-select-sm {
+  width: 150px;
+}
+
+.filter-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+.row-inactive {
+  opacity: 0.6;
+}
+
+.student-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, #6366f1 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  font-size: 0.875rem;
+}
+
+.pagination {
+  .page-link {
+    color: var(--accent);
+    border-color: var(--border);
+    background: var(--bg-surface);
+    font-size: 0.875rem;
+    padding: 6px 10px;
+    transition: all 0.12s;
+
+    &:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-glow);
+      color: var(--accent);
+    }
+  }
+
+  .page-item.active .page-link {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .page-item.disabled .page-link {
+    color: var(--text-placeholder);
+    background: var(--bg-raised);
+  }
+}
+
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .filters-row {
+    flex-direction: column;
+  }
+  .filter-search,
+  .filter-select,
+  .filter-select-sm {
+    width: 100%;
+    max-width: 100%;
+  }
+  .pagination-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

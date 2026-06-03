@@ -1,24 +1,16 @@
-<div class="app-layout">
-  <!-- Mobile overlay -->
+<!-- <div class="app-layout">
   @if (sidebarOpen()) {
   <div class="sidebar-overlay" (click)="sidebarOpen.set(false)"></div>
   }
-
-  <!-- Sidebar -->
   <aside class="sidebar" [class.open]="sidebarOpen()">
     <div class="sidebar-brand">
       <div class="sidebar-logo-badge">
         <img src="assets/img/logo.png" alt="Z7I Logo" class="sidebar-logo-img">
       </div>
-      <!-- <div class="brand-text">
-        <span class="brand-name">Z7I Console</span>
-        <span class="brand-sub">MDM Platform</span>
-      </div> -->
       <button class="close-btn" (click)="sidebarOpen.set(false)">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
-
     <nav class="sidebar-nav">
       @for (group of navGroups; track group.label) {
       <div class="nav-group">
@@ -32,7 +24,6 @@
       </div>
       }
     </nav>
-
     <div class="sidebar-footer">
       <button class="nav-item theme-btn" (click)="toggleTheme()">
         <i class="bi" [class]="isDark() ? 'bi-sun-fill' : 'bi-moon-fill'"></i>
@@ -47,8 +38,6 @@
         <span>Logout</span>
       </button>
     </div>
-
-    <!-- User Profile Card -->
     <div class="sidebar-user-card">
       <div class="user-avatar">{{ getUserInitials() }}</div>
       <div class="user-details">
@@ -57,10 +46,7 @@
       </div>
     </div>
   </aside>
-
-  <!-- Main -->
   <div class="shell-main">
-    <!-- Top bar (mobile) -->
     <header class="topbar">
       <button class="menu-btn" (click)="sidebarOpen.set(true)">
         <i class="bi bi-list fs-4"></i>
@@ -71,13 +57,132 @@
         <span>{{ auth.currentUser()?.full_name }}</span>
       </div>
     </header>
-
     <main class="main-content">
       <router-outlet />
     </main>
   </div>
 </div>
+<app-toast></app-toast>
+<app-confirm-dialog></app-confirm-dialog> -->
 
-<!-- Global Shared Components (Bootstrap-based) -->
+<div class="app-layout">
+
+  <!-- Mobile overlay -->
+  @if (sidebarOpen()) {
+  <div class="sidebar-overlay" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="sidebar" [class.collapsed]="collapsed()" [class.open]="sidebarOpen()">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="sidebar-logo-badge">
+        <img src="assets/img/logo.png" alt="Logo" class="sidebar-logo-img">
+      </div>
+      <button class="close-btn" (click)="sidebarOpen.set(false)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Collapse toggle (desktop) -->
+    <!-- <button class="collapse-toggle" (click)="toggleCollapse()" [title]="collapsed() ? 'Expand' : 'Collapse'">
+      <i class="bi" [class]="collapsed() ? 'bi-chevron-double-right' : 'bi-chevron-double-left'"></i>
+    </button> -->
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      @for (group of navGroups; track group.label) {
+      <div class="nav-group">
+
+        @if (!collapsed()) {
+        <div class="nav-group-title">
+          <span>{{ group.label }}</span>
+        </div>
+        } @else {
+        <div class="nav-group-divider"></div>
+        }
+
+        @for (item of group.items; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" [title]="collapsed() ? item.label : ''"
+          (click)="sidebarOpen.set(false)">
+          <div class="nav-icon-wrap">
+            <i class="bi" [class]="item.icon"></i>
+          </div>
+          @if (!collapsed()) {
+          <span class="nav-label">{{ item.label }}</span>
+          }
+          <!-- Badge -->
+          @if (item.badgeKey && getBadge(item.badgeKey) > 0) {
+          <span class="nav-badge" [class]="getBadgeClass(item.badgeKey)">
+            {{ getBadge(item.badgeKey) > 99 ? '99+' : getBadge(item.badgeKey) }}
+          </span>
+          }
+        </a>
+        }
+      </div>
+      }
+    </nav>
+
+    <!-- ── User Card + Dropdown ────────────────────────────────────────────── -->
+    <div class="sidebar-bottom">
+
+      <!-- User dropdown -->
+      @if (userMenuOpen()) {
+      <div class="user-dropdown" [class.dropdown-collapsed]="collapsed()">
+        <a routerLink="/settings" class="dropdown-item" (click)="userMenuOpen.set(false); sidebarOpen.set(false)">
+          <i class="bi bi-gear-fill"></i>
+          @if (!collapsed()) { <span>Settings</span> }
+        </a>
+        <button class="dropdown-item" (click)="toggleTheme()">
+          <i class="bi" [class]="isDark() ? 'bi-sun-fill' : 'bi-moon-fill'"></i>
+          @if (!collapsed()) {
+          <span>{{ isDark() ? 'Light Mode' : 'Dark Mode' }}</span>
+          }
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item danger" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          @if (!collapsed()) { <span>Logout</span> }
+        </button>
+      </div>
+      }
+
+      <!-- User card -->
+      <div class="sidebar-user-card" [class.collapsed-card]="collapsed()" (click)="toggleUserMenu()">
+        <div class="user-avatar">{{ getUserInitials() }}</div>
+        @if (!collapsed()) {
+        <div class="user-details">
+          <span class="user-name">{{ auth.currentUser()?.full_name || 'Administrator' }}</span>
+          <span class="user-role-badge" [class]="getRoleBadgeClass()">
+            {{ getRoleLabel() }}
+          </span>
+        </div>
+        <i class="bi user-chevron" [class]="userMenuOpen() ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        }
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────────────────────── -->
+  <div class="shell-main">
+
+    <!-- Topbar (mobile) -->
+    <header class="topbar">
+      <button class="menu-btn" (click)="sidebarOpen.set(true)">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <span class="topbar-title">Z7I MDM</span>
+      <div class="topbar-user">
+        <i class="bi bi-person-circle fs-5"></i>
+        <span>{{ auth.currentUser()?.full_name }}</span>
+      </div>
+    </header>
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
 <app-toast></app-toast>
 <app-confirm-dialog></app-confirm-dialog>

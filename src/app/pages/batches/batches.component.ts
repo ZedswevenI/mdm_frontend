@@ -1,49 +1,217 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { BatchService } from '../../core/services/batch.service';
 import { StudentService } from '../../core/services/student.service';
-import { Batch } from '../../core/models';
+import { PolicyService } from '../../core/services/policy.service';
+import { DeviceService } from '../../core/services/device.service';
+import { Batch, Student, PolicyGroup, Device } from '../../core/models';
 
 @Component({
   selector: 'app-batches',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './batches.component.html',
   styleUrl: './batches.component.scss',
 })
 export class BatchesComponent implements OnInit {
-  private batchService   = inject(BatchService);
-  private studentService = inject(StudentService);
-  private snackBar       = inject(MatSnackBar);
+  private batchSvc   = inject(BatchService);
+  private studentSvc = inject(StudentService);
+  private policySvc  = inject(PolicyService);
+  private deviceSvc  = inject(DeviceService);
 
+  // ── Data ──────────────────────────────────────────────────────────────────
   batches  = signal<Batch[]>([]);
-  loading  = signal(true);
-  syncing  = signal(false);
+  students = signal<Student[]>([]);
+  policies = signal<PolicyGroup[]>([]);
+  devices  = signal<Device[]>([]);
 
-  ngOnInit(): void { this.load(); }
+  // ── Loading ────────────────────────────────────────────────────────────────
+  loadingBatches  = signal(true);
+  loadingStudents = signal(true);
+  loadingPolicies = signal(true);
+  loadingDevices  = signal(true);
 
-  load(): void {
-    this.loading.set(true);
-    this.batchService.listBatches().subscribe({
-      next: (res) => { if (res.success && res.data) this.batches.set(res.data.batches); this.loading.set(false); },
-      error: () => this.loading.set(false),
+  loading = computed(() =>
+    this.loadingBatches() || this.loadingStudents() ||
+    this.loadingPolicies() || this.loadingDevices()
+  );
+
+  // ── Filters ────────────────────────────────────────────────────────────────
+  batchSearch  = signal('');
+  statusFilter = signal<'all' | 'active' | 'inactive'>('all');
+
+  // ── Slide-over panel ──────────────────────────────────────────────────────
+  activeBatch   = signal<Batch | null>(null);
+  panelSearch   = signal('');
+  panelOpen     = signal(false);
+
+  // ── Global stats ──────────────────────────────────────────────────────────
+  totalBatches       = computed(() => this.batches().length);
+  activeBatchesCount = computed(() => this.batches().filter(b => b.isActive).length);
+  totalStudents      = computed(() => this.students().length);
+  studentsWithDevice = computed(() => this.students().filter(s => s.deviceId).length);
+
+  // ── Filtered batch list ────────────────────────────────────────────────────
+  filteredBatches = computed(() => {
+    const s  = this.batchSearch().toLowerCase();
+    const sf = this.statusFilter();
+    return this.batches().filter(b => {
+      const matchSearch = !s || b.batchName.toLowerCase().includes(s);
+      const matchStatus = sf === 'all' ||
+        (sf === 'active' && b.isActive) ||
+        (sf === 'inactive' && !b.isActive);
+      return matchSearch && matchStatus;
+    });
+  });
+
+  // ── Panel students ────────────────────────────────────────────────────────
+  panelStudents = computed(() => {
+    const b = this.activeBatch();
+    if (!b) return [];
+    return this.students().filter(s => s.batchId === b.batchId);
+  });
+
+  panelFilteredStudents = computed(() => {
+    const s = this.panelSearch().toLowerCase();
+    if (!s) return this.panelStudents();
+    return this.panelStudents().filter(st =>
+      st.name.toLowerCase().includes(s) ||
+      st.enrollmentNumber.toLowerCase().includes(s)
+    );
+  });
+
+  panelPolicy = computed(() => {
+    const b = this.activeBatch();
+    if (!b) return null;
+    return this.policies().find(p =>
+      p.batches.includes(b.batchId) && p.isActive
+    ) ?? null;
+  });
+
+  ngOnInit(): void { this.loadAll(); }
+
+  loadAll(): void {
+    this.loadBatches();
+    this.loadStudents();
+    this.loadPolicies();
+    this.loadDevices();
+  }
+
+  loadBatches(): void {
+    this.loadingBatches.set(true);
+    this.batchSvc.listBatches().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.batches.set(res.data.batches);
+        this.loadingBatches.set(false);
+      },
+      error: () => this.loadingBatches.set(false),
     });
   }
 
-  sync(): void {
-    this.syncing.set(true);
-    this.studentService.syncStudents().subscribe({
+  loadStudents(): void {
+    this.loadingStudents.set(true);
+    this.studentSvc.listStudents({ limit: 500 }).subscribe({
       next: (res) => {
-        this.snackBar.open(`Synced: ${res.data?.batchesUpserted ?? 0} batches, ${res.data?.studentsUpserted ?? 0} students`, 'OK', { duration: 3000 });
-        this.syncing.set(false);
-        this.load();
+        if (res.success && res.data) this.students.set(res.data.students);
+        this.loadingStudents.set(false);
       },
-      error: () => { this.snackBar.open('Sync failed', 'OK', { duration: 3000 }); this.syncing.set(false); },
+      error: () => this.loadingStudents.set(false),
     });
+  }
+
+  loadPolicies(): void {
+    this.loadingPolicies.set(true);
+    this.policySvc.listPolicies().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.policies.set(res.data.policies);
+        this.loadingPolicies.set(false);
+      },
+      error: () => this.loadingPolicies.set(false),
+    });
+  }
+
+  loadDevices(): void {
+    this.loadingDevices.set(true);
+    this.deviceSvc.getDevices().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.devices.set(res.data.devices);
+        this.loadingDevices.set(false);
+      },
+      error: () => this.loadingDevices.set(false),
+    });
+  }
+
+  // ── Panel open/close ──────────────────────────────────────────────────────
+  openPanel(batch: Batch): void {
+    this.activeBatch.set(batch);
+    this.panelSearch.set('');
+    this.panelOpen.set(true);
+  }
+
+  closePanel(): void {
+    this.panelOpen.set(false);
+    setTimeout(() => {
+      this.activeBatch.set(null);
+      this.panelSearch.set('');
+    }, 280); // wait for slide-out animation
+  }
+
+  isActive(batchId: string): boolean {
+    return this.activeBatch()?.batchId === batchId && this.panelOpen();
+  }
+
+  // ── Per-batch helpers ─────────────────────────────────────────────────────
+  studentsInBatch(batchId: string): Student[] {
+    return this.students().filter(s => s.batchId === batchId);
+  }
+
+  policyForBatch(batchId: string): PolicyGroup | null {
+    return this.policies().find(p =>
+      p.batches.includes(batchId) && p.isActive
+    ) ?? null;
+  }
+
+  deviceForStudent(student: Student): Device | null {
+    if (!student.deviceId) return null;
+    return this.devices().find(d => d.deviceId === student.deviceId) ?? null;
+  }
+
+  assignedCount(batchId: string): number {
+    return this.studentsInBatch(batchId).filter(s => s.deviceId).length;
+  }
+
+  onlineCount(batchId: string): number {
+    return this.studentsInBatch(batchId).filter(s => {
+      if (!s.deviceId) return false;
+      return this.devices().find(d => d.deviceId === s.deviceId)?.connected ?? false;
+    }).length;
+  }
+
+  tabEnabledCount(batchId: string): number {
+    return this.studentsInBatch(batchId).filter(s => s.tabAccessEnabled).length;
+  }
+
+  activeStudentCount(batchId: string): number {
+    return this.studentsInBatch(batchId).filter(s => s.isActive).length;
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  avatarColor(name: string): string {
+    const colors = [
+      '#1d4ed8','#059669','#d97706','#dc2626',
+      '#7c3aed','#0891b2','#be185d','#16a34a',
+    ];
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  batteryColor(level: number | null): string {
+    if (level === null) return 'var(--text-muted)';
+    if (level >= 50) return 'var(--success)';
+    if (level >= 20) return 'var(--warning)';
+    return 'var(--danger)';
   }
 }

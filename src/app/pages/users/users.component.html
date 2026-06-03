@@ -1,69 +1,243 @@
-<div class="page-header">
-  <div><h1>Users</h1><p>Manage MDM admin users</p></div>
-  <div class="header-actions">
-    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
-    <button mat-flat-button color="primary" (click)="showForm.set(!showForm())">
-      <mat-icon>{{ showForm() ? 'close' : 'person_add' }}</mat-icon>
-      {{ showForm() ? 'Cancel' : 'Add User' }}
+<div class="mdm-page-header">
+  <div class="page-title">
+    <h1>Users</h1>
+    <p>Manage MDM admin and operator accounts</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+    <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="openCreate()">
+      <i class="bi bi-person-plus-fill"></i> Add User
     </button>
   </div>
 </div>
 
-<!-- Create form -->
-@if (showForm()) {
-  <div class="card create-form">
-    <div class="section-title" style="margin-bottom:16px">New User</div>
-    <div class="form-grid">
-      <mat-form-field appearance="outline"><mat-label>Full Name</mat-label><input matInput [(ngModel)]="formName"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="formEmail"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Phone (10 digits)</mat-label><input matInput [(ngModel)]="formPhone"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" [(ngModel)]="formPassword"></mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Role</mat-label>
-        <mat-select [(ngModel)]="formRole">
-          <mat-option value="admin">Admin</mat-option>
-          <mat-option value="operator">Operator</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-    <div class="form-actions">
-      <button mat-stroked-button (click)="showForm.set(false); resetForm()">Cancel</button>
-      <button mat-flat-button color="primary" (click)="createUser()" [disabled]="saving()">
-        <mat-icon>save</mat-icon> {{ saving() ? 'Creating…' : 'Create User' }}
-      </button>
+<!-- Stat Cards -->
+<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-people-fill"></i></div>
+    <div class="stat-value">{{ users().length }}</div>
+    <div class="stat-label">Total Users</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-person-check-fill"></i></div>
+    <div class="stat-value" style="color: var(--success)">{{ activeCount() }}</div>
+    <div class="stat-label">Active</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-shield-fill"></i></div>
+    <div class="stat-value" style="color: var(--accent)">{{ adminCount() }}</div>
+    <div class="stat-label">Admins</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon warning"><i class="bi bi-person-badge-fill"></i></div>
+    <div class="stat-value" style="color: var(--warning)">{{ operatorCount() }}</div>
+    <div class="stat-label">Operators</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-row mb-3">
+  <div class="filter-search">
+    <div class="input-group">
+      <span class="input-group-text bg-transparent border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by name, email or phone…"
+        [ngModel]="search()" (ngModelChange)="search.set($event)">
     </div>
   </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event)">
+      <option value="all">All Roles</option>
+      <option value="admin">Admin</option>
+      <option value="operator">Operator</option>
+    </select>
+  </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="all">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+</div>
+
+<!-- States -->
+@if (loading()) {
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading users…
+</div>
+} @else if (filtered().length === 0) {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-people"></i></div>
+  <h3>{{ users().length === 0 ? 'No users yet' : 'No results' }}</h3>
+  <p>{{ users().length === 0 ? 'Add your first user to get started.' : 'Try adjusting your search or filters.' }}</p>
+  @if (users().length === 0) {
+  <button class="btn btn-primary btn-sm mt-3 d-flex align-items-center gap-2" (click)="openCreate()">
+    <i class="bi bi-person-plus-fill"></i> Add First User
+  </button>
+  }
+</div>
+} @else {
+<div class="mdm-table-container">
+  <div class="overflow-x-auto">
+    <table class="mdm-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th style="width: 130px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of filtered(); track user.userId) {
+        <tr [class.row-inactive]="!user.isActive">
+          <td>
+            <div class="d-flex align-items-center gap-3">
+              <div class="user-avatar" [class]="user.role === 'admin' ? 'avatar-admin' : 'avatar-operator'">
+                {{ user.full_name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <div class="td-primary">{{ user.full_name }}</div>
+                <div class="text-muted" style="font-size: 0.8125rem;">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="mdm-badge" [class]="roleBadgeClass(user.role)">
+              <i class="bi" [class]="user.role === 'admin' ? 'bi-shield-fill' : 'bi-person-badge-fill'"></i>
+              {{ user.role }}
+            </span>
+          </td>
+          <td class="td-mono">{{ user.phone }}</td>
+          <td class="text-muted" style="font-size: 0.875rem;">
+            {{ user.createdAt | date:'MMM d, y' }}
+          </td>
+          <td>
+            <span class="mdm-badge" [class]="user.isActive ? 'status-success' : 'status-muted'">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1 justify-content-end">
+              <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="openEdit(user)"
+                title="Edit user">
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+              <button class="btn btn-sm d-flex align-items-center gap-1"
+                [class]="user.isActive ? 'btn-outline-danger' : 'btn-outline-success'" (click)="toggleUser(user)">
+                <i class="bi" [class]="user.isActive ? 'bi-slash-circle' : 'bi-check-circle'"></i>
+                {{ user.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
 }
 
-@if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
-} @else if (users().length === 0) {
-  <div class="empty-state"><mat-icon>manage_accounts</mat-icon><p>No users yet.</p></div>
-} @else {
-  <div class="card" style="padding:0;overflow:hidden;margin-top:16px">
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Created</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-          @for (user of users(); track user.userId) {
-            <tr>
-              <td>
-                <div class="primary">{{ user.full_name }}</div>
-                <div style="font-size:11px;color:var(--text-muted)">{{ user.email }}</div>
-              </td>
-              <td><span class="badge sent">{{ user.role }}</span></td>
-              <td class="mono">{{ user.phone }}</td>
-              <td>{{ user.createdAt | date:'MMM d, yyyy' }}</td>
-              <td><span class="badge" [class]="user.isActive ? 'online' : 'offline'">{{ user.isActive ? 'Active' : 'Inactive' }}</span></td>
-              <td>
-                <button mat-stroked-button (click)="toggleUser(user)" [style.color]="user.isActive ? 'var(--danger)' : 'var(--success)'">
-                  {{ user.isActive ? 'Deactivate' : 'Activate' }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+<!-- ── Modal ──────────────────────────────────────────────────────────────── -->
+@if (showModal()) {
+<div class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="modal-box-header">
+      <div class="modal-header-icon" [class]="isEdit ? 'icon-warning' : 'icon-primary'">
+        <i class="bi" [class]="isEdit ? 'bi-pencil-fill' : 'bi-person-plus-fill'"></i>
+      </div>
+      <div>
+        <h3 class="mb-0">{{ isEdit ? 'Edit User' : 'Add New User' }}</h3>
+        @if (!isEdit) {
+        <p class="modal-subtitle">Default password: <strong>Welcome&#64;123</strong> — user can change after login</p>
+        }
+      </div>
+      <button class="btn-icon-close ms-auto" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
     </div>
+
+    <!-- Modal Body -->
+    <div class="modal-box-body">
+
+      @if (formError()) {
+      <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+        <span>{{ formError() }}</span>
+      </div>
+      }
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Full Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Arun Kumar"
+            (keyup.enter)="save()">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" [(ngModel)]="formEmail" placeholder="user@example.com"
+            (keyup.enter)="save()">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone <span class="text-danger">*</span></label>
+          <input type="tel" class="form-control" [(ngModel)]="formPhone" placeholder="10-digit number" maxlength="10"
+            (keyup.enter)="save()">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Role <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="formRole">
+            <option value="operator">Operator</option>
+            <option value="admin">Admin</option>
+          </select>
+          <div class="form-text">
+            @if (formRole === 'admin') {
+            <i class="bi bi-info-circle text-accent"></i>
+            Admin can manage users, policies and devices.
+            } @else {
+            <i class="bi bi-info-circle text-muted"></i>
+            Operator can view data and apply policies.
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (!isEdit) {
+      <div class="default-pwd-notice mt-3">
+        <i class="bi bi-key-fill"></i>
+        <div>
+          <div class="notice-title">Default Password</div>
+          <div class="notice-val">Welcome&#64;123</div>
+          <div class="notice-hint">The user should change this after first login.</div>
+        </div>
+      </div>
+      }
+
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="modal-box-footer">
+      <button class="btn btn-outline-secondary btn-sm" (click)="closeModal()">
+        Cancel
+      </button>
+      <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="save()" [disabled]="saving()">
+        @if (saving()) {
+        <span class="spinner-border spinner-border-sm"></span>
+        } @else {
+        <i class="bi" [class]="isEdit ? 'bi-check-lg' : 'bi-person-plus-fill'"></i>
+        }
+        {{ isEdit ? (saving() ? 'Saving…' : 'Update User') : (saving() ? 'Creating…' : 'Create User') }}
+      </button>
+    </div>
+
   </div>
+</div>
 }

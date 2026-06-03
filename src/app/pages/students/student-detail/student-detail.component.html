@@ -1,80 +1,320 @@
-<div class="back-link">
-  <a routerLink="/students"><mat-icon>arrow_back</mat-icon> Back to Students</a>
-</div>
+<a routerLink="/students" class="mdm-back-link">
+  <i class="bi bi-arrow-left"></i> Back to Students
+</a>
 
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner></div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading student…
+</div>
 } @else if (student()) {
-  <div class="student-header">
-    <div class="avatar"><mat-icon>school</mat-icon></div>
-    <div>
-      <h1>{{ student()!.name }}</h1>
-      <p class="enroll-no mono">{{ student()!.enrollmentNumber }}</p>
-    </div>
-    <span class="badge" [class]="student()!.isActive ? 'online' : 'offline'" style="margin-left:auto">
-      {{ student()!.isActive ? 'Active' : 'Inactive' }}
-    </span>
-  </div>
 
-  <div class="detail-grid">
-    <!-- Student Info -->
-    <div class="card">
-      <div class="section-title" style="margin-bottom:12px">Student Information</div>
-      <div class="info-list">
-        @for (row of infoRows(); track row.label) {
-          <div class="info-row">
-            <span class="info-label">{{ row.label }}</span>
-            <span class="info-value">{{ row.value }}</span>
+<!-- ── Student Header ────────────────────────────────────────────────────── -->
+<div class="student-header mdm-card mb-4">
+  <div class="student-header-main">
+    <div class="student-avatar-lg">{{ student()!.name.charAt(0).toUpperCase() }}</div>
+    <div class="student-header-info">
+      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+        <h1 class="mb-0">{{ student()!.name }}</h1>
+        <span class="mdm-badge" [class]="student()!.isActive ? 'status-success' : 'status-muted'">
+          {{ student()!.isActive ? 'Active' : 'Inactive' }}
+        </span>
+        <span class="mdm-badge" [class]="student()!.tabAccessEnabled ? 'status-success' : 'status-danger'">
+          <i class="bi" [class]="student()!.tabAccessEnabled ? 'bi-tablet-fill' : 'bi-tablet'"></i>
+          Tab Access {{ student()!.tabAccessEnabled ? 'On' : 'Off' }}
+        </span>
+        @if (student()!.deviceId) {
+        <span class="mdm-badge status-info">
+          <i class="bi bi-phone-fill"></i> Device Assigned
+        </span>
+        }
+      </div>
+      <div class="student-header-meta">
+        <span class="td-mono"><i class="bi bi-hash"></i> {{ student()!.enrollmentNumber }}</span>
+        <span><i class="bi bi-mortarboard-fill"></i> {{ batchName() }}</span>
+        @if (student()!.email) {
+        <span><i class="bi bi-envelope"></i> {{ student()!.email }}</span>
+        }
+        @if (student()!.phone) {
+        <span><i class="bi bi-telephone"></i> {{ student()!.phone }}</span>
+        }
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+    <i class="bi bi-arrow-clockwise"></i> Refresh
+  </button>
+</div>
+
+<!-- ── Tabs ───────────────────────────────────────────────────────────────── -->
+<ul class="nav nav-tabs" style="border-bottom: none;">
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'info'" (click)="setTab('info')">
+      <i class="bi bi-person-lines-fill me-1"></i> Student Info
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab() === 'device'" (click)="setTab('device')">
+      <i class="bi bi-phone me-1"></i> Device
+      @if (device()) {
+      <span class="mdm-badge status-success ms-1" style="font-size:10px; padding: 1px 6px;">Assigned</span>
+      } @else {
+      <span class="mdm-badge status-muted ms-1" style="font-size:10px; padding: 1px 6px;">None</span>
+      }
+    </button>
+  </li>
+</ul>
+
+<div class="tab-body">
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 1 — STUDENT INFO                                                  -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'info') {
+  <div class="info-tab-grid">
+
+    <!-- Personal Details -->
+    <div class="mdm-card">
+      <div class="info-card-head">
+        <i class="bi bi-person-fill"></i>
+        <h3>Personal Details</h3>
+      </div>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Full Name</span>
+          <span class="info-val">{{ student()!.name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Enrollment No.</span>
+          <span class="info-val td-mono">{{ student()!.enrollmentNumber }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Batch</span>
+          <span class="info-val">
+            <span class="mdm-badge status-muted">{{ batchName() }}</span>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span class="info-val">{{ student()!.email || '—' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Phone</span>
+          <span class="info-val td-mono">{{ student()!.phone || '—' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Last Synced</span>
+          <span class="info-val text-muted">
+            {{ student()!.lastSyncedAt ? (student()!.lastSyncedAt | date:'MMM d, y HH:mm') : 'Never' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account & Access -->
+    <div class="mdm-card">
+      <div class="info-card-head">
+        <i class="bi bi-shield-lock-fill"></i>
+        <h3>Account & Access</h3>
+      </div>
+
+      <!-- Status row -->
+      <div class="access-row">
+        <div class="access-row-label">
+          <i class="bi bi-person-check-fill"></i>
+          <div>
+            <div class="access-name">Account Status</div>
+            <div class="access-hint">Whether this student is active in the system</div>
           </div>
+        </div>
+        <span class="mdm-badge" [class]="student()!.isActive ? 'status-success' : 'status-muted'">
+          {{ student()!.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+
+      <!-- Tab access row -->
+      <div class="access-row">
+        <div class="access-row-label">
+          <i class="bi bi-tablet-fill"
+            [style.color]="student()!.tabAccessEnabled ? 'var(--success)' : 'var(--danger)'"></i>
+          <div>
+            <div class="access-name">MDM Tab Access</div>
+            <div class="access-hint">Controls whether the device is active for this student</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="mdm-badge" [class]="student()!.tabAccessEnabled ? 'status-success' : 'status-danger'">
+            {{ student()!.tabAccessEnabled ? 'Enabled' : 'Disabled' }}
+          </span>
+          <button class="btn btn-sm d-flex align-items-center gap-1"
+            [class]="student()!.tabAccessEnabled ? 'btn-outline-danger' : 'btn-outline-success'"
+            (click)="toggleTabAccess()" [disabled]="tabAccessSaving()">
+            @if (tabAccessSaving()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+            <i class="bi" [class]="student()!.tabAccessEnabled ? 'bi-slash-circle' : 'bi-check-circle'"></i>
+            }
+            {{ student()!.tabAccessEnabled ? 'Disable' : 'Enable' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Device assignment info -->
+      @if (student()!.deviceAssignedAt) {
+      <div class="access-row">
+        <div class="access-row-label">
+          <i class="bi bi-link-45deg"></i>
+          <div>
+            <div class="access-name">Device Assigned</div>
+            <div class="access-hint">When this student was linked to their device</div>
+          </div>
+        </div>
+        <span class="text-muted" style="font-size:0.875rem;">
+          {{ student()!.deviceAssignedAt | date:'MMM d, y HH:mm' }}
+        </span>
+      </div>
+      }
+    </div>
+
+  </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 2 — DEVICE                                                        -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'device') {
+  <div class="device-tab-grid">
+
+    <!-- Assigned Device Card -->
+    <div class="device-main">
+      @if (device()) {
+      <div class="mdm-card device-card">
+        <div class="info-card-head">
+          <i class="bi bi-phone-fill"></i>
+          <h3>Assigned Device</h3>
+          <span class="mdm-badge ms-auto" [class]="device()!.connected ? 'status-online' : 'status-offline'">
+            <span class="mdm-pulse" [class.offline]="!device()!.connected"></span>
+            {{ device()!.connected ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+
+        <div class="device-hero">
+          <div class="device-hero-icon">
+            <i class="bi bi-phone-fill"></i>
+          </div>
+          <div>
+            <div class="device-hero-name">{{ device()!.deviceName }}</div>
+            <div class="device-hero-model text-muted">
+              {{ device()!.manufacturer }} {{ device()!.model }}
+            </div>
+          </div>
+        </div>
+
+        <div class="info-grid mt-3">
+          <div class="info-row">
+            <span class="info-label">Device ID</span>
+            <span class="info-val td-mono" style="font-size:0.8125rem;">{{ device()!.deviceId }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Android</span>
+            <span class="info-val">{{ device()!.androidVersion }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Serial</span>
+            <span class="info-val td-mono">{{ device()!.serialNumber || '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Battery</span>
+            <span class="info-val" [style.color]="batteryColor(device()!.batteryLevel)">
+              @if (device()!.batteryLevel !== null) {
+              <i class="bi bi-battery-half"></i> {{ device()!.batteryLevel }}%
+              } @else { — }
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Last Seen</span>
+            <span class="info-val text-muted">{{ device()!.lastSeen | date:'MMM d, HH:mm' }}</span>
+          </div>
+        </div>
+
+        <div class="device-card-actions mt-3">
+          <a [routerLink]="['/devices', device()!.deviceId]"
+            class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-phone-fill"></i> View Device
+          </a>
+          <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2 ms-auto"
+            (click)="unassignDevice()" [disabled]="unassigning()">
+            @if (unassigning()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+            <i class="bi bi-person-dash-fill"></i>
+            }
+            Unassign
+          </button>
+        </div>
+      </div>
+      } @else {
+      <div class="mdm-card no-device-card">
+        <div class="no-device-inner">
+          <div class="no-device-icon"><i class="bi bi-phone-slash"></i></div>
+          <h3>No Device Assigned</h3>
+          <p>This student doesn't have a device linked yet. Select one from the list below.</p>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Assign Device Card -->
+    <div class="device-side">
+      <div class="mdm-card">
+        <div class="info-card-head">
+          <i class="bi bi-link-45deg"></i>
+          <h3>{{ device() ? 'Reassign Device' : 'Assign Device' }}</h3>
+        </div>
+        <p class="text-muted mb-3" style="font-size:0.875rem;">
+          {{ device()
+          ? 'Select a different device to reassign to this student.'
+          : 'Link a registered device to this student to apply their policy.'
+          }}
+        </p>
+
+        <label class="form-label">Select Device</label>
+        <select class="form-select mb-3" [ngModel]="selectedDevice()" (ngModelChange)="selectedDevice.set($event)">
+          <option value="">— Choose a device —</option>
+          @for (d of allDevices(); track d.deviceId) {
+          <option [value]="d.deviceId">
+            {{ d.deviceName }} ({{ d.model }}) {{ d.connected ? '🟢' : '⚫' }}
+          </option>
+          }
+        </select>
+
+        <button class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+          (click)="assignDevice()" [disabled]="!selectedDevice() || assigning()">
+          @if (assigning()) {
+          <span class="spinner-border spinner-border-sm"></span> Assigning…
+          } @else {
+          <i class="bi bi-link-45deg"></i>
+          {{ device() ? 'Reassign Device' : 'Assign Device' }}
+          }
+        </button>
+
+        @if (allDevices().length === 0) {
+        <p class="text-muted mt-2 mb-0" style="font-size:0.8125rem;">
+          No devices registered yet. Enroll a device first.
+        </p>
         }
       </div>
     </div>
 
-    <!-- Device -->
-    <div class="card">
-      <div class="section-title" style="margin-bottom:12px">Assigned Device</div>
-      @if (device()) {
-        <div class="device-info">
-          <div class="device-name">{{ device()!.deviceName }}</div>
-          <div class="device-model">{{ device()!.manufacturer }} {{ device()!.model }}</div>
-          <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
-            <span class="badge" [class]="device()!.connected ? 'online' : 'offline'">
-              <span class="pulse" [class.offline]="!device()!.connected"></span>
-              {{ device()!.connected ? 'Online' : 'Offline' }}
-            </span>
-            @if (device()!.batteryLevel !== null) {
-              <span style="font-size:12px;color:var(--text-secondary)">🔋 {{ device()!.batteryLevel }}%</span>
-            }
-          </div>
-          <div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:8px">{{ device()!.deviceId }}</div>
-          <a mat-stroked-button [routerLink]="['/devices', device()!.deviceId]" style="margin-top:12px">
-            <mat-icon>phone_android</mat-icon> View Device
-          </a>
-        </div>
-      } @else {
-        <div class="no-device">
-          <mat-icon>phone_disabled</mat-icon>
-          <p>No device assigned yet</p>
-        </div>
-      }
-
-      <!-- Assign Device -->
-      <div class="assign-section">
-        <div class="section-title" style="margin-bottom:8px;margin-top:16px">Assign / Reassign Device</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
-          <mat-form-field appearance="outline" style="flex:1;min-width:200px">
-            <mat-label>Select Device</mat-label>
-            <mat-select [(ngModel)]="selectedDevice">
-              @for (d of allDevices(); track d.deviceId) {
-                <mat-option [value]="d.deviceId">{{ d.deviceName }} ({{ d.model }})</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <button mat-flat-button color="primary" (click)="assignDevice()" [disabled]="!selectedDevice || assigning()">
-            <mat-icon>link</mat-icon> {{ assigning() ? 'Assigning…' : 'Assign' }}
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
+  }
+
+</div><!-- /tab-body -->
+
+} @else {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-exclamation-circle"></i></div>
+  <h3>Student not found</h3>
+  <a routerLink="/students" class="btn btn-outline-secondary btn-sm mt-2">Back to Students</a>
+</div>
 }

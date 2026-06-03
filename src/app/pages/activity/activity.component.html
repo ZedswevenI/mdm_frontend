@@ -1,0 +1,374 @@
+<div class="mdm-page-header">
+    <div class="page-title">
+        <h1>Analytics</h1>
+        <p>System-wide activity log, device statistics and security events</p>
+    </div>
+    <div class="page-actions">
+        <!-- Date Presets -->
+        <div class="btn-group" role="group">
+            <button class="btn btn-sm" [class]="datePreset() === 'today' ? 'btn-primary' : 'btn-outline-secondary'"
+                (click)="setDatePreset('today')">Today</button>
+            <button class="btn btn-sm" [class]="datePreset() === '7d' ? 'btn-primary' : 'btn-outline-secondary'"
+                (click)="setDatePreset('7d')">7 Days</button>
+            <button class="btn btn-sm" [class]="datePreset() === '30d' ? 'btn-primary' : 'btn-outline-secondary'"
+                (click)="setDatePreset('30d')">30 Days</button>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+            (click)="loadSystemStats(); loadLogs(true)">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 1 — SYSTEM STATS                                                  -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+@if (statsLoading()) {
+<div class="mdm-loading" style="padding: 32px 0;">
+    <div class="spinner-border spinner-border-sm text-primary"></div> Loading stats…
+</div>
+} @else if (systemStats()) {
+<div class="stats-grid mb-4">
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--success-dim);color:var(--success)">
+            <i class="bi bi-plug-fill"></i>
+        </div>
+        <div class="stat-tile-val" style="color:var(--success)">
+            {{ systemStats()!.devices.connectionsToday }}
+        </div>
+        <div class="stat-tile-label">Connections Today</div>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--success-dim);color:var(--success)">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div class="stat-tile-val" style="color:var(--success)">
+            {{ systemStats()!.devices.online }}
+        </div>
+        <div class="stat-tile-label">Online Now</div>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--danger-dim);color:var(--danger)">
+            <i class="bi bi-shield-exclamation"></i>
+        </div>
+        <div class="stat-tile-val" style="color:var(--danger)">
+            {{ systemStats()!.activity.securityEvents }}
+        </div>
+        <div class="stat-tile-label">Security Events</div>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--accent-dim);color:var(--accent)">
+            <i class="bi bi-terminal-fill"></i>
+        </div>
+        <div class="stat-tile-val" style="color:var(--accent)">
+            {{ commandTotal() }}
+        </div>
+        <div class="stat-tile-label">Total Commands</div>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--warning-dim);color:var(--warning)">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="stat-tile-val" style="color:var(--warning)">
+            {{ systemStats()!.policies.pendingOnDevices }}
+        </div>
+        <div class="stat-tile-label">Pending Policies</div>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-icon" style="background:var(--bg-raised);color:var(--text-muted)">
+            <i class="bi bi-phone-slash"></i>
+        </div>
+        <div class="stat-tile-val">{{ systemStats()!.devices.neverConnected }}</div>
+        <div class="stat-tile-label">Never Connected</div>
+    </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 2 — BREAKDOWN + MOST ACTIVE                                       -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="mid-grid mb-4">
+
+    <!-- Activity Breakdown -->
+    <div class="mdm-card">
+        <div class="card-head">
+            <i class="bi bi-bar-chart-fill"></i>
+            <h3>Activity Breakdown</h3>
+        </div>
+        @if (systemStats()!.activity.breakdown.length === 0) {
+        <p class="text-muted" style="font-size:0.9375rem;">No activity data for this period.</p>
+        } @else {
+        <div class="breakdown-list">
+            @for (item of systemStats()!.activity.breakdown.slice(0, 15); track item._id) {
+            <div class="breakdown-row">
+                <div class="breakdown-label">
+                    <div class="breakdown-icon-wrap" [class]="activityBadgeClass(item._id)">
+                        <i class="bi" [class]="activityIcon(item._id)"></i>
+                    </div>
+                    <span class="breakdown-type">{{ item._id }}</span>
+                </div>
+                <div class="breakdown-bar-wrap">
+                    <div class="breakdown-bar" [style.width]="barWidth(item.count)"
+                        [style.background]="barColor(item._id)">
+                    </div>
+                </div>
+                <span class="breakdown-count">{{ item.count }}</span>
+            </div>
+            }
+        </div>
+        }
+    </div>
+
+    <!-- Most Active Devices -->
+    <div class="mdm-card">
+        <div class="card-head">
+            <i class="bi bi-phone-fill"></i>
+            <h3>Most Active Devices</h3>
+        </div>
+        @if (systemStats()!.activity.mostActiveDevices.length === 0) {
+        <p class="text-muted" style="font-size:0.9375rem;">No device activity yet.</p>
+        } @else {
+        <div class="active-devices-list">
+            @for (item of systemStats()!.activity.mostActiveDevices; track item._id; let i = $index) {
+            <a [routerLink]="['/devices', item._id]" class="active-device-row">
+                <div class="active-device-rank">{{ i + 1 }}</div>
+                <div class="active-device-info">
+                    <div class="active-device-name">{{ deviceName(item._id) }}</div>
+                    <div class="active-device-id td-mono text-muted">{{ item._id | slice:0:24 }}…</div>
+                </div>
+                <div class="active-device-count">
+                    <span class="mdm-badge status-info">{{ item.count }} events</span>
+                </div>
+                <i class="bi bi-chevron-right text-muted" style="font-size:12px;"></i>
+            </a>
+            }
+        </div>
+        }
+    </div>
+
+</div>
+}
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 3 — LIVE ACTIVITY FEED                                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="mdm-card">
+    <div class="card-head mb-3">
+        <i class="bi bi-activity"></i>
+        <h3>Activity Feed</h3>
+        <span class="text-muted ms-2" style="font-size:0.875rem;">{{ total() }} total records</span>
+        <button class="btn btn-success btn-sm ms-auto d-flex align-items-center gap-2" (click)="exportExcel()"
+            [disabled]="exporting() || logsLoading()">
+            @if (exporting()) {
+            <span class="spinner-border spinner-border-sm"></span> Exporting…
+            } @else {
+            <i class="bi bi-file-earmark-excel-fill"></i> Export Excel
+            }
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="feed-filters">
+
+        <!-- Row 1 -->
+        <div class="filter-row">
+            <div class="filter-item filter-item-lg">
+                <label class="filter-label">Device</label>
+                <select class="form-select form-select-sm" [ngModel]="filterDevice()"
+                    (ngModelChange)="filterDevice.set($event); filterEnrollment.set('')">
+                    <option value="">All Devices</option>
+                    @for (d of devices(); track d.deviceId) {
+                    <option [value]="d.deviceId">
+                        {{ d.deviceName }} ({{ d.model }})
+                    </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label class="filter-label">Enrollment No.</label>
+                <input type="text" class="form-control form-control-sm" placeholder="e.g. ENR001"
+                    [ngModel]="filterEnrollment()" (ngModelChange)="filterEnrollment.set($event); filterDevice.set('')"
+                    (keyup.enter)="applyFilters()">
+            </div>
+
+            <div class="filter-item filter-item-lg">
+                <label class="filter-label">Activity Type</label>
+                <select class="form-select form-select-sm" [ngModel]="filterType()"
+                    (ngModelChange)="filterType.set($event)">
+                    <option value="">All Types</option>
+                    @for (t of activityTypes; track t) {
+                    <option [value]="t">{{ t }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label class="filter-label">Source</label>
+                <select class="form-select form-select-sm" [ngModel]="filterSource()"
+                    (ngModelChange)="filterSource.set($event)">
+                    <option value="">All Sources</option>
+                    @for (s of sources; track s) {
+                    <option [value]="s">{{ s }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label class="filter-label">From Date</label>
+                <input type="date" class="form-control form-control-sm" [ngModel]="filterFrom()"
+                    (ngModelChange)="filterFrom.set($event)">
+            </div>
+
+            <div class="filter-item">
+                <label class="filter-label">To Date</label>
+                <input type="date" class="form-control form-control-sm" [ngModel]="filterTo()"
+                    (ngModelChange)="filterTo.set($event)">
+            </div>
+        </div>
+
+        <!-- Row 2 — actions -->
+        <div class="filter-actions">
+            @if (enrollmentError()) {
+            <div class="enrollment-error">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                {{ enrollmentError() }}
+            </div>
+            }
+            <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="applyFilters()">
+                <i class="bi bi-funnel-fill"></i> Apply Filters
+            </button>
+            @if (hasActiveFilters()) {
+            <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="clearFilters()">
+                <i class="bi bi-x-circle"></i> Clear
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Table -->
+    @if (logsLoading() && logs().length === 0) {
+    <div class="mdm-loading">
+        <div class="spinner-border spinner-border-sm text-primary"></div> Loading activity…
+    </div>
+    } @else if (logs().length === 0) {
+    <div class="mdm-empty-state" style="padding: 40px 20px;">
+        <div class="empty-icon"><i class="bi bi-activity"></i></div>
+        <h3>No activity found</h3>
+        <p>Try adjusting your filters or date range.</p>
+    </div>
+    } @else {
+    <div class="mdm-table-container mt-3">
+        <div class="overflow-x-auto">
+            <table class="mdm-table">
+                <thead>
+                    <tr>
+                        <th style="width:220px;">Activity</th>
+                        <th>Device</th>
+                        <th>Student</th>
+                        <th style="width:100px;">Source</th>
+                        <th>Details</th>
+                        <th style="width:150px;">When</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (log of logs(); track log.logId) {
+                    <tr class="log-row" (click)="toggleRow(log.logId)" [class.expanded]="isExpanded(log.logId)">
+
+                        <!-- Activity type -->
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="activity-icon-box" [class]="activityBadgeClass(log.activityType)">
+                                    <i class="bi" [class]="activityIcon(log.activityType)"></i>
+                                </div>
+                                <span class="mdm-badge" style="font-size:0.75rem;"
+                                    [class]="activityBadgeClass(log.activityType)">
+                                    {{ log.activityType }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Device -->
+                        <td>
+                            <a [routerLink]="['/devices', log.deviceId]" class="device-link"
+                                (click)="$event.stopPropagation()">
+                                {{ deviceName(log.deviceId) }}
+                            </a>
+                            <div class="td-mono text-muted" style="font-size:0.75rem;">
+                                {{ log.deviceId | slice:0:20 }}…
+                            </div>
+                        </td>
+
+                        <!-- Student -->
+                        <td>
+                            @if (log.studentId) {
+                            <a [routerLink]="['/students', log.studentId]" class="device-link"
+                                (click)="$event.stopPropagation()">
+                                {{ studentName(log.studentId) }}
+                            </a>
+                            } @else {
+                            <span class="text-muted">—</span>
+                            }
+                        </td>
+
+                        <!-- Source -->
+                        <td>
+                            <span class="mdm-badge status-muted" style="font-size:0.75rem;">
+                                {{ log.source }}
+                            </span>
+                        </td>
+
+                        <!-- Meta -->
+                        <td>
+                            @if (log.meta && (log.meta | json) !== '{}') {
+                            @if (isExpanded(log.logId)) {
+                            <pre class="meta-block">{{ log.meta | json }}</pre>
+                            } @else {
+                            <span class="meta-preview td-mono text-muted">
+                                {{ (log.meta | json) | slice:0:50 }}{{ (log.meta | json).length > 50 ? '…' : '' }}
+                            </span>
+                            }
+                            } @else {
+                            <span class="text-muted">—</span>
+                            }
+                        </td>
+
+                        <!-- When -->
+                        <td>
+                            <div class="when-primary">{{ log.createdAt | date:'MMM d, HH:mm:ss' }}</div>
+                            <div class="when-date text-muted">{{ log.createdAt | date:'yyyy' }}</div>
+                        </td>
+
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Load More -->
+    <div class="load-more-row mt-3">
+        <span class="text-muted" style="font-size:0.875rem;">
+            Showing {{ logs().length }} of {{ total() }} records
+        </span>
+        @if (hasMore()) {
+        <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadMore()"
+            [disabled]="logsLoading()">
+            @if (logsLoading()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+            <i class="bi bi-chevron-down"></i>
+            }
+            Load More
+        </button>
+        }
+    </div>
+    }
+
+</div>

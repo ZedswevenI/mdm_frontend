@@ -1,31 +1,300 @@
-<div class="page-header">
-  <div><h1>Batches</h1><p>{{ batches().length }} batch(es)</p></div>
-  <div class="header-actions">
-    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Refresh</button>
-    <button mat-flat-button color="primary" (click)="sync()" [disabled]="syncing()">
-      <mat-icon>sync</mat-icon> {{ syncing() ? 'Syncing…' : 'Sync from IMS' }}
+<div class="mdm-page-header">
+  <div class="page-title">
+    <h1>Batches</h1>
+    <p>{{ totalBatches() }} batch(es) — {{ totalStudents() }} students total</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadAll()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
   </div>
 </div>
 
+<!-- Stat Cards -->
+<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-collection-fill"></i></div>
+    <div class="stat-value">{{ totalBatches() }}</div>
+    <div class="stat-label">Total Batches</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-check-circle-fill"></i></div>
+    <div class="stat-value" style="color: var(--success)">{{ activeBatchesCount() }}</div>
+    <div class="stat-label">Active Batches</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="stat-value" style="color: var(--accent)">{{ totalStudents() }}</div>
+    <div class="stat-label">Total Students</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-phone-fill"></i></div>
+    <div class="stat-value" style="color: var(--success)">{{ studentsWithDevice() }}</div>
+    <div class="stat-label">Device Assigned</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-row mb-3">
+  <div class="filter-search">
+    <div class="input-group">
+      <span class="input-group-text bg-transparent border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" class="form-control border-start-0 ps-0" placeholder="Search batches…"
+        [ngModel]="batchSearch()" (ngModelChange)="batchSearch.set($event)">
+    </div>
+  </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="all">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+</div>
+
+<!-- States -->
 @if (loading()) {
-  <div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading…</div>
-} @else if (batches().length === 0) {
-  <div class="empty-state"><mat-icon>groups</mat-icon><p>No batches found. Sync from IMS to import.</p></div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading batches…
+</div>
+} @else if (filteredBatches().length === 0) {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-collection"></i></div>
+  <h3>{{ batches().length === 0 ? 'No batches found' : 'No results' }}</h3>
+  <p>{{ batches().length === 0 ? 'Sync students from IMS to import batches.' : 'Try adjusting your search.' }}</p>
+</div>
 } @else {
-  <div class="batch-grid">
-    @for (b of batches(); track b.batchId) {
-      <div class="card batch-card">
-        <div class="batch-icon"><mat-icon>groups</mat-icon></div>
-        <div class="batch-name">{{ b.batchName }}</div>
-        <div class="batch-id mono">{{ b.batchId }}</div>
-        <span class="badge" [class]="b.isActive ? 'online' : 'offline'" style="margin-top:8px">
-          {{ b.isActive ? 'Active' : 'Inactive' }}
-        </span>
-        <a mat-stroked-button [routerLink]="['/students']" [queryParams]="{batchId: b.batchId}" style="margin-top:12px;width:100%">
-          <mat-icon>school</mat-icon> View Students
-        </a>
+
+<!-- Batch Grid -->
+<div class="batch-grid">
+  @for (batch of filteredBatches(); track batch.batchId) {
+  <div class="batch-card mdm-card" [class.is-active]="isActive(batch.batchId)" (click)="openPanel(batch)">
+
+    <!-- Top row -->
+    <div class="batch-card-top">
+      <div class="batch-avatar" [style.background]="avatarColor(batch.batchName)">
+        {{ batch.batchName.charAt(0).toUpperCase() }}
       </div>
+      <span class="mdm-badge" [class]="batch.isActive ? 'status-success' : 'status-muted'">
+        {{ batch.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <!-- Name -->
+    <div class="batch-name">{{ batch.batchName }}</div>
+    <div class="batch-id td-mono text-muted">{{ batch.batchId }}</div>
+
+    <!-- Stats -->
+    <div class="batch-stats">
+      <div class="batch-stat">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span>{{ studentsInBatch(batch.batchId).length }} students</span>
+      </div>
+      <div class="batch-stat">
+        <i class="bi bi-person-check-fill" style="color:var(--success)"></i>
+        <span>{{ activeStudentCount(batch.batchId) }} active</span>
+      </div>
+      <div class="batch-stat">
+        <i class="bi bi-phone-fill text-accent"></i>
+        <span>{{ assignedCount(batch.batchId) }} assigned</span>
+      </div>
+      <div class="batch-stat">
+        <i class="bi bi-wifi" style="color:var(--success)"></i>
+        <span>{{ onlineCount(batch.batchId) }} online</span>
+      </div>
+      <div class="batch-stat">
+        <i class="bi bi-tablet-fill"
+          [style.color]="tabEnabledCount(batch.batchId) > 0 ? 'var(--success)' : 'var(--text-muted)'"></i>
+        <span>{{ tabEnabledCount(batch.batchId) }} tab on</span>
+      </div>
+    </div>
+
+    <!-- Policy -->
+    <div class="batch-policy-row">
+      @if (policyForBatch(batch.batchId); as policy) {
+      <div class="batch-policy-linked">
+        <i class="bi bi-shield-check text-accent"></i>
+        <span class="batch-policy-name">{{ policy.name }}</span>
+      </div>
+      } @else {
+      <div class="batch-policy-none">
+        <i class="bi bi-shield text-muted"></i>
+        <span class="text-muted">No policy assigned</span>
+      </div>
+      }
+    </div>
+
+    <!-- CTA -->
+    <div class="batch-cta">
+      <span class="cta-label">
+        <i class="bi bi-people-fill"></i> View Students
+      </span>
+      <i class="bi bi-chevron-right cta-arrow"></i>
+    </div>
+
+  </div>
+  }
+</div>
+
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- RIGHT SLIDE-OVER PANEL                                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Backdrop -->
+@if (panelOpen()) {
+<div class="panel-backdrop" (click)="closePanel()"></div>
+}
+
+<!-- Panel -->
+<div class="slide-panel" [class.panel-open]="panelOpen()">
+
+  @if (activeBatch()) {
+
+  <!-- Panel Header -->
+  <div class="panel-header">
+    <div class="panel-header-main">
+      <div class="panel-batch-avatar" [style.background]="avatarColor(activeBatch()!.batchName)">
+        {{ activeBatch()!.batchName.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <div class="panel-batch-name">{{ activeBatch()!.batchName }}</div>
+        <div class="panel-batch-meta">
+          <span class="mdm-badge" [class]="activeBatch()!.isActive ? 'status-success' : 'status-muted'"
+            style="font-size:11px;">
+            {{ activeBatch()!.isActive ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="text-muted" style="font-size:0.8125rem;">
+            {{ panelStudents().length }} students
+          </span>
+        </div>
+      </div>
+    </div>
+    <button class="panel-close-btn" (click)="closePanel()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Policy strip -->
+  @if (panelPolicy()) {
+  <div class="panel-policy-strip">
+    <i class="bi bi-shield-check"></i>
+    <span>{{ panelPolicy()!.name }}</span>
+    <a [routerLink]="['/policy', panelPolicy()!.policyId, 'view']" class="panel-policy-link" (click)="closePanel()">
+      View <i class="bi bi-box-arrow-up-right"></i>
+    </a>
+  </div>
+  } @else {
+  <div class="panel-policy-strip no-policy">
+    <i class="bi bi-shield text-muted"></i>
+    <span class="text-muted">No policy assigned to this batch</span>
+  </div>
+  }
+
+  <!-- Quick stats strip -->
+  <div class="panel-stats-strip">
+    <div class="panel-stat">
+      <div class="panel-stat-val">{{ assignedCount(activeBatch()!.batchId) }}</div>
+      <div class="panel-stat-label">Assigned</div>
+    </div>
+    <div class="panel-stat-divider"></div>
+    <div class="panel-stat">
+      <div class="panel-stat-val" style="color:var(--success)">{{ onlineCount(activeBatch()!.batchId) }}</div>
+      <div class="panel-stat-label">Online</div>
+    </div>
+    <div class="panel-stat-divider"></div>
+    <div class="panel-stat">
+      <div class="panel-stat-val" style="color:var(--success)">{{ tabEnabledCount(activeBatch()!.batchId) }}</div>
+      <div class="panel-stat-label">Tab On</div>
+    </div>
+    <div class="panel-stat-divider"></div>
+    <div class="panel-stat">
+      <div class="panel-stat-val" style="color:var(--success)">{{ activeStudentCount(activeBatch()!.batchId) }}</div>
+      <div class="panel-stat-label">Active</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="panel-search-bar">
+    <div class="input-group input-group-sm">
+      <span class="input-group-text bg-transparent border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" class="form-control border-start-0 ps-0" placeholder="Search students in this batch…"
+        [ngModel]="panelSearch()" (ngModelChange)="panelSearch.set($event)">
+      @if (panelSearch()) {
+      <button class="input-group-text bg-transparent border-start-0 cursor-pointer" (click)="panelSearch.set('')">
+        <i class="bi bi-x text-muted"></i>
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- Student list -->
+  <div class="panel-student-list">
+
+    @if (panelStudents().length === 0) {
+    <div class="panel-empty">
+      <i class="bi bi-people"></i>
+      <span>No students in this batch</span>
+    </div>
+    } @else if (panelFilteredStudents().length === 0) {
+    <div class="panel-empty">
+      <i class="bi bi-search"></i>
+      <span>No students match your search</span>
+    </div>
+    } @else {
+
+    @for (s of panelFilteredStudents(); track s.studentId) {
+    <a [routerLink]="['/students', s.studentId]" class="panel-student-row" [class.row-inactive]="!s.isActive"
+      (click)="closePanel()">
+
+      <!-- Avatar -->
+      <div class="panel-student-avatar" [style.background]="avatarColor(s.name)">
+        {{ s.name.charAt(0).toUpperCase() }}
+      </div>
+
+      <!-- Info -->
+      <div class="panel-student-info">
+        <div class="panel-student-name">{{ s.name }}</div>
+        <div class="panel-student-enroll td-mono">{{ s.enrollmentNumber }}</div>
+      </div>
+
+      <!-- Device status -->
+      <div class="panel-student-device">
+        @if (deviceForStudent(s); as dev) {
+        <div class="d-flex align-items-center gap-1">
+          <span class="mdm-pulse" [class.offline]="!dev.connected" style="width:6px;height:6px;flex-shrink:0;"></span>
+          <span class="panel-device-name">{{ dev.deviceName }}</span>
+        </div>
+        @if (dev.batteryLevel !== null) {
+        <div class="panel-battery" [style.color]="batteryColor(dev.batteryLevel)">
+          <i class="bi bi-battery-half"></i> {{ dev.batteryLevel }}%
+        </div>
+        }
+        } @else {
+        <span class="panel-no-device">No device</span>
+        }
+      </div>
+
+      <!-- Badges -->
+      <div class="panel-student-badges">
+        <span class="mdm-badge" style="font-size:10px; padding: 2px 7px;"
+          [class]="s.tabAccessEnabled ? 'status-success' : 'status-danger'">
+          <i class="bi bi-tablet-fill"></i>
+        </span>
+      </div>
+
+      <i class="bi bi-chevron-right panel-row-arrow"></i>
+    </a>
+    }
+
     }
   </div>
-}
+
+  }
+</div>

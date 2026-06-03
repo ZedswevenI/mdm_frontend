@@ -1,68 +1,201 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { UserService } from '../../core/services/user.service';
+import { ToastService } from '../../core/services/toast.service';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { MdmUser } from '../../core/models';
+
+const DEFAULT_PASSWORD = 'Welcome@123';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
 })
 export class UsersComponent implements OnInit {
-  private userService = inject(UserService);
-  private snackBar    = inject(MatSnackBar);
+  private userSvc    = inject(UserService);
+  private toast      = inject(ToastService);
+  private confirmSvc = inject(ConfirmService);
 
-  users   = signal<MdmUser[]>([]);
-  loading = signal(true);
-  saving  = signal(false);
-  showForm = signal(false);
+  users      = signal<MdmUser[]>([]);
+  loading    = signal(true);
+  saving     = signal(false);
+  showModal  = signal(false);
+  editingUser = signal<MdmUser | null>(null);
 
-  // Form
-  formName = ''; formEmail = ''; formPhone = ''; formPassword = ''; formRole = 'operator';
+  // Filters
+  search       = signal('');
+  roleFilter   = signal<'all' | 'admin' | 'operator'>('all');
+  statusFilter = signal<'all' | 'active' | 'inactive'>('all');
+
+  // Form fields
+  formName  = '';
+  formEmail = '';
+  formPhone = '';
+  formRole  = 'operator';
+  formError = signal('');
+
+  // Stats
+  activeCount   = computed(() => this.users().filter(u => u.isActive).length);
+  adminCount    = computed(() => this.users().filter(u => u.role === 'admin').length);
+  operatorCount = computed(() => this.users().filter(u => u.role === 'operator').length);
+
+  filtered = computed(() => {
+    const s  = this.search().toLowerCase();
+    const rf = this.roleFilter();
+    const sf = this.statusFilter();
+    return this.users().filter(u => {
+      const matchSearch = !s ||
+        u.full_name.toLowerCase().includes(s) ||
+        u.email.toLowerCase().includes(s) ||
+        u.phone.toLowerCase().includes(s);
+      const matchRole   = rf === 'all' || u.role === rf;
+      const matchStatus = sf === 'all' ||
+        (sf === 'active' && u.isActive) ||
+        (sf === 'inactive' && !u.isActive);
+      return matchSearch && matchRole && matchStatus;
+    });
+  });
+
+  get isEdit(): boolean { return !!this.editingUser(); }
 
   ngOnInit(): void { this.load(); }
 
   load(): void {
     this.loading.set(true);
-    this.userService.listUsers().subscribe({
-      next: (res) => { if (res.success && res.data) this.users.set(res.data.users); this.loading.set(false); },
+    this.userSvc.listUsers().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.users.set(res.data.users);
+        this.loading.set(false);
+      },
       error: () => this.loading.set(false),
     });
   }
 
-  createUser(): void {
-    if (!this.formName || !this.formEmail || !this.formPhone || !this.formPassword) {
-      this.snackBar.open('All fields are required', 'OK', { duration: 3000 }); return;
+  // ── Modal ─────────────────────────────────────────────────────────────────
+  openCreate(): void {
+    this.editingUser.set(null);
+    this.formName  = '';
+    this.formEmail = '';
+    this.formPhone = '';
+    this.formRole  = 'operator';
+    this.formError.set('');
+    this.showModal.set(true);
+  }
+
+  openEdit(user: MdmUser): void {
+    this.editingUser.set(user);
+    this.formName  = user.full_name;
+    this.formEmail = user.email;
+    this.formPhone = user.phone;
+    this.formRole  = user.role;
+    this.formError.set('');
+    this.showModal.set(true);
+  }
+
+  closeModal(): void {
+    this.showModal.set(false);
+    this.editingUser.set(null);
+    this.formError.set('');
+  }
+
+  // ── Save ──────────────────────────────────────────────────────────────────
+  save(): void {
+    if (!this.formName.trim())  { this.formError.set('Full name is required'); return; }
+    if (!this.formEmail.trim()) { this.formError.set('Email is required'); return; }
+    if (!this.formPhone.trim()) { this.formError.set('Phone number is required'); return; }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(this.formEmail.trim())) {
+      this.formError.set('Enter a valid email address');
+      return;
     }
+
+    if (!/^\d{10}$/.test(this.formPhone.trim())) {
+      this.formError.set('Phone must be exactly 10 digits');
+      return;
+    }
+
     this.saving.set(true);
-    this.userService.createUser({ full_name: this.formName, email: this.formEmail, phone: this.formPhone, password: this.formPassword, role: this.formRole }).subscribe({
+
+    if (this.isEdit) {
+      this.userSvc.updateUser({
+        userId:    this.editingUser()!.userId,
+        full_name: this.formName.trim(),
+        email:     this.formEmail.trim(),
+        phone:     this.formPhone.trim(),
+        role:      this.formRole,
+      }).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.toast.success('User updated successfully');
+            this.closeModal();
+            this.load();
+          } else {
+            this.formError.set(res.message || 'Update failed');
+          }
+          this.saving.set(false);
+        },
+        error: (e) => {
+          this.formError.set(e.error?.message || 'Update failed');
+          this.saving.set(false);
+        },
+      });
+    } else {
+      this.userSvc.createUser({
+        full_name: this.formName.trim(),
+        email:     this.formEmail.trim(),
+        phone:     this.formPhone.trim(),
+        password:  DEFAULT_PASSWORD,
+        role:      this.formRole,
+      }).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.toast.success(`User created — default password is "${DEFAULT_PASSWORD}"`);
+            this.closeModal();
+            this.load();
+          } else {
+            this.formError.set(res.message || 'Create failed');
+          }
+          this.saving.set(false);
+        },
+        error: (e) => {
+          this.formError.set(e.error?.message || 'Create failed');
+          this.saving.set(false);
+        },
+      });
+    }
+  }
+
+  // ── Toggle active ─────────────────────────────────────────────────────────
+  async toggleUser(user: MdmUser): Promise<void> {
+    const action = user.isActive ? 'Deactivate' : 'Activate';
+    const confirmed = await this.confirmSvc.confirm({
+      title:        `${action} User`,
+      message:      `${action} ${user.full_name}? ${user.isActive ? 'They will lose access to the MDM system.' : 'They will regain access.'}`,
+      confirmLabel: action,
+      type:         user.isActive ? 'warning' : 'primary',
+    }).toPromise();
+
+    if (!confirmed) return;
+
+    this.userSvc.toggleUser(user.userId, !user.isActive).subscribe({
       next: (res) => {
-        this.snackBar.open(res.success ? 'User created!' : (res.message || 'Failed'), 'OK', { duration: 3000 });
-        this.saving.set(false);
-        if (res.success) { this.showForm.set(false); this.resetForm(); this.load(); }
+        if (res.success) {
+          this.toast.success(`User ${user.isActive ? 'deactivated' : 'activated'}`);
+          this.load();
+        } else {
+          this.toast.error(res.message || 'Failed');
+        }
       },
-      error: (e) => { this.snackBar.open(e.error?.message || 'Failed', 'OK', { duration: 3000 }); this.saving.set(false); },
+      error: () => this.toast.error('Failed to update user'),
     });
   }
 
-  toggleUser(user: MdmUser): void {
-    this.userService.toggleUser(user.userId, !user.isActive).subscribe({
-      next: (res) => { this.snackBar.open(res.message || 'Updated', 'OK', { duration: 2000 }); this.load(); },
-      error: () => this.snackBar.open('Failed', 'OK', { duration: 2000 }),
-    });
+  roleBadgeClass(role: string): string {
+    return role === 'admin' ? 'status-info' : 'status-muted';
   }
-
-  resetForm(): void { this.formName = ''; this.formEmail = ''; this.formPhone = ''; this.formPassword = ''; this.formRole = 'operator'; }
 }

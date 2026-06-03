@@ -1,86 +1,191 @@
-<div class="page-header">
+<div class="mdm-page-header">
   <div class="page-title">
     <h1>Students</h1>
     <p>{{ total() }} student(s) total</p>
   </div>
   <div class="page-actions">
-    <button mat-stroked-button (click)="loadStudents()">
-      <mat-icon>refresh</mat-icon> Refresh
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
-    <button mat-flat-button color="primary" (click)="sync()" [disabled]="syncing()">
-      <mat-icon>sync</mat-icon> {{ syncing() ? 'Syncing…' : 'Sync from IMS' }}
+    <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="sync()" [disabled]="syncing()">
+      @if (syncing()) {
+      <span class="spinner-border spinner-border-sm"></span> Syncing…
+      } @else {
+      <i class="bi bi-arrow-repeat"></i> Sync from IMS
+      }
     </button>
   </div>
 </div>
 
-<div class="filters-bar">
-  <mat-form-field appearance="outline" class="filter-search">
-    <mat-label>Search students</mat-label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input matInput [(ngModel)]="search" (ngModelChange)="applyFilters()" placeholder="Name, enrollment, email…">
-  </mat-form-field>
-  <mat-form-field appearance="outline" class="filter-select">
-    <mat-label>Batch</mat-label>
-    <mat-select [(ngModel)]="batchFilter" (ngModelChange)="applyFilters()">
-      <mat-option value="">All Batches</mat-option>
-      @for (b of batches(); track b.batchId) {
-      <mat-option [value]="b.batchId">{{ b.batchName }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
+<!-- Stat Cards -->
+<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4,1fr);">
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="stat-value">{{ total() }}</div>
+    <div class="stat-label">Total Students</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-person-check-fill"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ activeCount() }}</div>
+    <div class="stat-label">Active (this page)</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon total"><i class="bi bi-phone-fill"></i></div>
+    <div class="stat-value" style="color:var(--accent)">{{ assignedCount() }}</div>
+    <div class="stat-label">Device Assigned (this page)</div>
+  </div>
+  <div class="mdm-stat-card">
+    <div class="stat-icon online"><i class="bi bi-tablet-fill"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ tabEnabledCount() }}</div>
+    <div class="stat-label">Tab Access On (this page)</div>
+  </div>
 </div>
 
+<!-- Filters Row 1 — backend filters -->
+<div class="filters-row mb-2">
+  <div class="filter-search">
+    <div class="input-group">
+      <span class="input-group-text bg-transparent border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by name, enrollment, email…"
+        [ngModel]="search()" (ngModelChange)="onSearchChange($event)">
+    </div>
+  </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="batchFilter()" (ngModelChange)="onBatchChange($event)">
+      <option value="">All Batches</option>
+      @for (b of batches(); track b.batchId) {
+      <option [value]="b.batchId">{{ b.batchName }}</option>
+      }
+    </select>
+  </div>
+  <div class="filter-select-sm">
+    <select class="form-select form-select-sm" [ngModel]="limit()" (ngModelChange)="onLimitChange(+$event)">
+      <option [value]="10">10 / page</option>
+      <option [value]="20">20 / page</option>
+      <option [value]="50">50 / page</option>
+      <option [value]="100">100 / page</option>
+    </select>
+  </div>
+</div>
+
+<!-- Filters Row 2 — client-side filters -->
+<div class="filters-row mb-3">
+  <div class="filter-label">Filter:</div>
+  <div class="filter-select-sm">
+    <select class="form-select form-select-sm" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="all">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+  <div class="filter-select-sm">
+    <select class="form-select form-select-sm" [ngModel]="deviceFilter()" (ngModelChange)="deviceFilter.set($event)">
+      <option value="all">All Devices</option>
+      <option value="assigned">Device Assigned</option>
+      <option value="unassigned">No Device</option>
+    </select>
+  </div>
+  <div class="filter-select-sm">
+    <select class="form-select form-select-sm" [ngModel]="tabAccessFilter()"
+      (ngModelChange)="tabAccessFilter.set($event)">
+      <option value="all">All Tab Access</option>
+      <option value="enabled">Tab Access On</option>
+      <option value="disabled">Tab Access Off</option>
+    </select>
+  </div>
+  @if (statusFilter() !== 'all' || deviceFilter() !== 'all' || tabAccessFilter() !== 'all') {
+  <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
+    (click)="statusFilter.set('all'); deviceFilter.set('all'); tabAccessFilter.set('all')">
+    <i class="bi bi-x-circle"></i> Clear
+  </button>
+  }
+  <span class="ms-auto text-muted" style="font-size:0.875rem;">
+    Showing {{ filtered().length }} of {{ students().length }} on this page
+  </span>
+</div>
+
+<!-- States -->
 @if (loading()) {
-<div class="loading-overlay"><mat-spinner diameter="22"></mat-spinner> Loading…</div>
-} @else if (students().length === 0) {
-<div class="empty-state">
-  <div class="empty-icon"><mat-icon>school</mat-icon></div>
+<div class="mdm-loading">
+  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  Loading students…
+</div>
+} @else if (total() === 0) {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-mortarboard"></i></div>
   <h3>No students found</h3>
-  <p>Sync from IMS to import students and batches.</p>
+  <p>Sync from IMS to import students and batch records.</p>
+  <button class="btn btn-primary btn-sm mt-3 d-flex align-items-center gap-2" (click)="sync()">
+    <i class="bi bi-arrow-repeat"></i> Sync from IMS
+  </button>
+</div>
+} @else if (filtered().length === 0) {
+<div class="mdm-empty-state">
+  <div class="empty-icon"><i class="bi bi-filter-circle"></i></div>
+  <h3>No results for these filters</h3>
+  <p>Try adjusting your filter selections.</p>
 </div>
 } @else {
-<div class="table-container">
-  <div class="table-scroll">
-    <table>
+
+<!-- Table -->
+<div class="mdm-table-container">
+  <div class="overflow-x-auto">
+    <table class="mdm-table">
       <thead>
         <tr>
+          <th>#</th>
           <th>Student</th>
           <th>Enrollment No.</th>
           <th>Batch</th>
           <th>Phone</th>
           <th>Device</th>
-          <th>Status</th>
-          <th></th>
+          <th>Tab Access</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
-        @for (s of students(); track s.studentId) {
-        <tr>
+        @for (s of filtered(); track s.studentId; let i = $index) {
+        <tr [class.row-inactive]="!s.isActive">
+          <td class="text-muted" style="font-size:0.8125rem;">
+            {{ (page() - 1) * limit() + i + 1 }}
+          </td>
           <td>
-            <div class="td-primary">{{ s.name }}</div>
-            <div class="text-sm" style="color:var(--text-muted)">{{ s.email }}</div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="student-avatar">{{ s.name.charAt(0).toUpperCase() }}</div>
+              <div>
+                <div class="td-primary">{{ s.name }}</div>
+                <div class="text-muted" style="font-size:0.8125rem;">{{ s.email || '—' }}</div>
+              </div>
+            </div>
           </td>
           <td class="td-mono">{{ s.enrollmentNumber }}</td>
-          <td>{{ batchName(s.batchId) }}</td>
-          <td>{{ s.phone || '—' }}</td>
+          <td>
+            <span class="mdm-badge status-muted">{{ batchName(s.batchId) }}</span>
+          </td>
+          <td class="text-muted" style="font-size:0.9375rem;">{{ s.phone || '—' }}</td>
           <td>
             @if (s.deviceId) {
-            <span class="badge online">
-              <mat-icon style="font-size:11px;width:11px;height:11px">phone_android</mat-icon>
-              Assigned
+            <span class="mdm-badge status-success">
+              <i class="bi bi-phone-fill"></i> Assigned
             </span>
             } @else {
-            <span class="badge offline">Unassigned</span>
+            <span class="mdm-badge status-muted">
+              <i class="bi bi-phone"></i> None
+            </span>
             }
           </td>
           <td>
-            <span class="badge" [class]="s.isActive ? 'online' : 'offline'">
-              {{ s.isActive ? 'Active' : 'Inactive' }}
+            <span class="mdm-badge" [class]="s.tabAccessEnabled ? 'status-success' : 'status-danger'">
+              <i class="bi" [class]="s.tabAccessEnabled ? 'bi-tablet-fill' : 'bi-tablet'"></i>
+              {{ s.tabAccessEnabled ? 'On' : 'Off' }}
             </span>
           </td>
           <td>
-            <a mat-icon-button [routerLink]="['/students', s.studentId]" style="color:var(--accent)">
-              <mat-icon>chevron_right</mat-icon>
+            <a [routerLink]="['/students', s.studentId]"
+              class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
+              <i class="bi bi-chevron-right"></i>
             </a>
           </td>
         </tr>
@@ -89,4 +194,43 @@
     </table>
   </div>
 </div>
+
+<!-- Pagination -->
+@if (totalPages() > 1) {
+<div class="pagination-row mt-3">
+  <div class="pagination-info text-muted">
+    Showing {{ showingFrom() }}–{{ showingTo() }} of {{ total() }} students
+  </div>
+  <nav>
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="page() === 1">
+        <button class="page-link" (click)="goToPage(1)" [disabled]="page() === 1">
+          <i class="bi bi-chevron-double-left"></i>
+        </button>
+      </li>
+      <li class="page-item" [class.disabled]="page() === 1">
+        <button class="page-link" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      </li>
+      @for (p of pageNumbers(); track p) {
+      <li class="page-item" [class.active]="p === page()">
+        <button class="page-link" (click)="goToPage(p)">{{ p }}</button>
+      </li>
+      }
+      <li class="page-item" [class.disabled]="page() === totalPages()">
+        <button class="page-link" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </li>
+      <li class="page-item" [class.disabled]="page() === totalPages()">
+        <button class="page-link" (click)="goToPage(totalPages())" [disabled]="page() === totalPages()">
+          <i class="bi bi-chevron-double-right"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
+}
+
 }
