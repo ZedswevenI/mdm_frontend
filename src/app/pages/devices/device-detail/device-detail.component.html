@@ -103,10 +103,12 @@
           <mat-icon>wifi</mat-icon> Connectivity
         </div>
         <div class="cmd-grid">
+          <!--
           <button class="cmd-btn" (click)="send('ENABLE_WIFI')"><mat-icon>wifi</mat-icon> Enable WiFi<span
               class="cmd-label">ENABLE_WIFI</span></button>
           <button class="cmd-btn" (click)="send('DISABLE_WIFI')"><mat-icon>wifi_off</mat-icon> Disable WiFi<span
               class="cmd-label">DISABLE_WIFI</span></button>
+          -->
           <button class="cmd-btn" (click)="send('ENABLE_MOBILE_DATA')"><mat-icon>signal_cellular_alt</mat-icon> Enable
             Data<span class="cmd-label">ENABLE_MOBILE_DATA</span></button>
           <button class="cmd-btn" (click)="send('DISABLE_MOBILE_DATA')"><mat-icon>signal_cellular_off</mat-icon> Disable
@@ -128,58 +130,15 @@
       <!-- Volume & Display -->
       <div class="cmd-section">
         <div class="cmd-section-header">
-          <mat-icon>volume_up</mat-icon> Volume &amp; Display
+          <mat-icon>brightness_6</mat-icon> Screen Brightness
         </div>
         <div class="slider-grid">
-          <div class="slider-item">
-            <div class="slider-label">Volume: <strong>{{ volume }}</strong></div>
-            <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="volume"></mat-slider>
-            <button mat-stroked-button (click)="send('SET_VOLUME', { level: volume })"><mat-icon>volume_up</mat-icon>
-              Set Volume</button>
-          </div>
           <div class="slider-item">
             <div class="slider-label">Brightness: <strong>{{ brightness }}</strong></div>
             <mat-slider min="0" max="100" step="1"><input matSliderThumb [(ngModel)]="brightness"></mat-slider>
             <button mat-stroked-button
               (click)="send('SET_BRIGHTNESS', { level: brightness })"><mat-icon>brightness_6</mat-icon> Set
               Brightness</button>
-          </div>
-        </div>
-        <div class="cmd-grid btn-row-top">
-          <button class="cmd-btn" (click)="send('DISABLE_VOLUME_BUTTONS')"><mat-icon>volume_mute</mat-icon> Disable Vol
-            Btns<span class="cmd-label">DISABLE_VOLUME_BUTTONS</span></button>
-          <button class="cmd-btn" (click)="send('ENABLE_VOLUME_BUTTONS')"><mat-icon>volume_up</mat-icon> Enable Vol
-            Btns<span class="cmd-label">ENABLE_VOLUME_BUTTONS</span></button>
-        </div>
-      </div>
-
-      <!-- Kiosk -->
-      <div class="cmd-section">
-        <div class="cmd-section-header">
-          <mat-icon>tv</mat-icon> Kiosk / Launcher
-        </div>
-        <div class="cmd-grid">
-          <button class="cmd-btn" (click)="send('ENABLE_MDM_LAUNCHER')"><mat-icon>lock_open</mat-icon> Enable
-            Launcher<span class="cmd-label">ENABLE_MDM_LAUNCHER</span></button>
-          <button class="cmd-btn" (click)="send('DISABLE_MDM_LAUNCHER')"><mat-icon>lock</mat-icon> Disable Launcher<span
-              class="cmd-label">DISABLE_MDM_LAUNCHER</span></button>
-          <button class="cmd-btn" (click)="send('ENABLE_STATUS_BAR')"><mat-icon>expand_less</mat-icon> Show Status
-            Bar<span class="cmd-label">ENABLE_STATUS_BAR</span></button>
-          <button class="cmd-btn" (click)="send('DISABLE_STATUS_BAR')"><mat-icon>expand_more</mat-icon> Hide Status
-            Bar<span class="cmd-label">DISABLE_STATUS_BAR</span></button>
-          <button class="cmd-btn" (click)="send('ENABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Enable
-            Recents<span class="cmd-label">ENABLE_RECENT_APPS</span></button>
-          <button class="cmd-btn" (click)="send('DISABLE_RECENT_APPS')"><mat-icon>view_carousel</mat-icon> Disable
-            Recents<span class="cmd-label">DISABLE_RECENT_APPS</span></button>
-        </div>
-        <div class="inline-form">
-          <div class="form-block-title">Set Launcher Apps (one per line)</div>
-          <textarea class="pkg-textarea" [(ngModel)]="launcherPackages" rows="3"
-            placeholder="com.example.app1&#10;com.example.app2"></textarea>
-          <div class="form-action-row">
-            <button mat-stroked-button (click)="setLauncherApps()" [disabled]="!launcherPackages">
-              <mat-icon>apps</mat-icon> Set Launcher Apps
-            </button>
           </div>
         </div>
       </div>
@@ -196,15 +155,6 @@
               class="cmd-label">SHOW_ALL_APPS</span></button>
           <button class="cmd-btn" (click)="send('CLEAR_APP_ALLOWLIST')"><mat-icon>playlist_remove</mat-icon> Clear
             Allowlist<span class="cmd-label">CLEAR_APP_ALLOWLIST</span></button>
-        </div>
-        <div class="inline-form">
-          <div class="form-block-title">App Allowlist (one per line)</div>
-          <textarea class="pkg-textarea" [(ngModel)]="allowlistPackages" rows="3"
-            placeholder="com.example.app1&#10;com.example.app2"></textarea>
-          <div class="form-action-row">
-            <button mat-stroked-button (click)="setAllowlist()"
-              [disabled]="!allowlistPackages"><mat-icon>playlist_add_check</mat-icon> Apply Allowlist</button>
-          </div>
         </div>
         <div class="inline-form">
           <div class="form-block-title">Enable / Disable / Clear App</div>
@@ -283,21 +233,13 @@
       <!-- Security -->
       <div class="cmd-section">
         <div class="cmd-section-header">
-          <mat-icon>security</mat-icon> Security
+          <mat-icon>security</mat-icon> Security Actions
         </div>
         <div class="cmd-grid">
           <button class="cmd-btn" (click)="send('LOCK_SCREEN')"><mat-icon>screen_lock_portrait</mat-icon> Lock
             Screen<span class="cmd-label">LOCK_SCREEN</span></button>
           <button class="cmd-btn" (click)="send('GET_DEVICE_INFO')"><mat-icon>info</mat-icon> Get Device Info<span
               class="cmd-label">GET_DEVICE_INFO</span></button>
-          <button class="cmd-btn" (click)="send('BLOCK_USB_DEBUGGING')"><mat-icon>usb_off</mat-icon> Block USB
-            Debug<span class="cmd-label">BLOCK_USB_DEBUGGING</span></button>
-          <button class="cmd-btn" (click)="send('ALLOW_USB_DEBUGGING')"><mat-icon>usb</mat-icon> Allow USB Debug<span
-              class="cmd-label">ALLOW_USB_DEBUGGING</span></button>
-          <button class="cmd-btn" (click)="send('BLOCK_FACTORY_RESET')"><mat-icon>lock</mat-icon> Block Factory
-            Reset<span class="cmd-label">BLOCK_FACTORY_RESET</span></button>
-          <button class="cmd-btn" (click)="send('ALLOW_FACTORY_RESET')"><mat-icon>lock_open</mat-icon> Allow Factory
-            Reset<span class="cmd-label">ALLOW_FACTORY_RESET</span></button>
           <button class="cmd-btn" (click)="confirmSend('REBOOT','Reboot this device?')"><mat-icon>restart_alt</mat-icon>
             Reboot<span class="cmd-label">REBOOT</span></button>
           <button class="cmd-btn danger"

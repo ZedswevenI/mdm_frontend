@@ -1,0 +1,509 @@
+<div class="back-link">
+  <a routerLink="/policy"><mat-icon>arrow_back</mat-icon> Back to Policies</a>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit ? 'Edit Policy Group' : 'New Policy Group' }}</h1>
+    <p>Configure device profiles, locks, and restrictions step-by-step</p>
+  </div>
+</div>
+
+@if (loading()) {
+<div class="loading-overlay"><mat-spinner diameter="24"></mat-spinner> Loading configurations…</div>
+} @else {
+<div class="stepper-layout">
+
+  <!-- Left Column: Identity & Batches -->
+  <div class="left-column animate-fade">
+
+    <!-- Identity Card -->
+    <div class="card identity-card">
+      <div class="step-title-block">
+        <mat-icon>description</mat-icon>
+        <h2>Policy Identity</h2>
+      </div>
+      <p class="step-description">Give your policy group a name and describe which class or set of devices it targets.
+      </p>
+
+      <div class="field-stack">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Policy Group Name *</mat-label>
+          <input matInput [(ngModel)]="name" placeholder="e.g. Student General Profile">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description / Scope</mat-label>
+          <textarea matInput [(ngModel)]="description" rows="2"
+            placeholder="Optional notes about what devices this policy targets"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Map Batches Card (Shown in left column below Identity) -->
+    <div class="card batch-card">
+      <div class="step-title-block">
+        <mat-icon>groups</mat-icon>
+        <h2>Map to Batches</h2>
+      </div>
+      <p class="step-description">Select student batches to automatically apply these settings profile.</p>
+
+      @if (batches().length === 0) {
+      <p class="empty-text">No student batches registered. Sync from core system first.</p>
+      } @else {
+      <div class="batch-list-box">
+        @for (b of batches(); track b.batchId) {
+        <div class="batch-row" (click)="toggleBatch(b.batchId)" [class.selected]="isBatchSelected(b.batchId)">
+          <mat-icon>{{ isBatchSelected(b.batchId) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+          <span>{{ b.batchName }}</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- Middle Column: Stepper Wizard -->
+  <div class="middle-column animate-fade">
+
+    <!-- ── Horizontal Stepper Headers ── -->
+    <div class="stepper-header-card">
+      <div class="stepper-steps">
+        <div class="step-header-item" [class.active]="activeStep() === 1" [class.completed]="activeStep() > 1"
+          (click)="goToStep(1)">
+          <div class="step-circle">1</div>
+          <div class="step-label">Connectivity</div>
+        </div>
+
+        <div class="step-line" [class.completed]="activeStep() > 1"></div>
+
+        <div class="step-header-item" [class.active]="activeStep() === 2" [class.completed]="activeStep() > 2"
+          (click)="goToStep(2)">
+          <div class="step-circle">2</div>
+          <div class="step-label">Security</div>
+        </div>
+
+        <div class="step-line" [class.completed]="activeStep() > 2"></div>
+
+        <div class="step-header-item" [class.active]="activeStep() === 3" [class.completed]="activeStep() > 3"
+          (click)="goToStep(3)">
+          <div class="step-circle">3</div>
+          <div class="step-label">Interface</div>
+        </div>
+
+        <div class="step-line" [class.completed]="activeStep() > 3"></div>
+
+        <div class="step-header-item" [class.active]="activeStep() === 4" [class.completed]="activeStep() > 4"
+          (click)="goToStep(4)">
+          <div class="step-circle">4</div>
+          <div class="step-label">Kiosk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Step Card -->
+    <div class="card stepper-content-card">
+
+      <!-- STEP 1: Connectivity -->
+      @if (activeStep() === 1) {
+      <div class="step-view animate-fade">
+        <div class="step-title-block">
+          <mat-icon>wifi</mat-icon>
+          <h2>Step 1: Connectivity Settings</h2>
+        </div>
+        <p class="step-description">Configure the device Wi-Fi and Cellular network access privileges.</p>
+
+        <div class="table-wrap">
+          <table class="toggles-table">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Restriction / Setting</th>
+                <th>Description</th>
+                <th style="width: 80px;" class="text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [class.enabled]="wifiEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>wifi</mat-icon></div>
+                  <span>Enable Wi-Fi Access</span>
+                </td>
+                <td class="setting-desc-cell">Permit devices to scan and connect to local wireless networks.</td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="wifiEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+              <tr [class.enabled]="mobileDataEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>signal_cellular_alt</mat-icon></div>
+                  <span>Enable Cellular Data</span>
+                </td>
+                <td class="setting-desc-cell">Allow devices to use mobile carrier networks for internet routing.</td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="mobileDataEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      }
+
+      <!-- STEP 2: SECURITY -->
+      @if (activeStep() === 2) {
+      <div class="step-view animate-fade">
+        <div class="step-title-block">
+          <mat-icon>security</mat-icon>
+          <h2>Step 2: Security & Control</h2>
+        </div>
+        <p class="step-description">Configure security permissions like USB debugging connection and hardware factory
+          reset blocks.</p>
+
+        <div class="table-wrap">
+          <table class="toggles-table">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Restriction / Setting</th>
+                <th>Description</th>
+                <th style="width: 80px;" class="text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [class.enabled]="usbDebuggingEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>usb</mat-icon></div>
+                  <span>Allow USB Debugging</span>
+                </td>
+                <td class="setting-desc-cell">Enable developer connection via USB. Keep disabled for student devices.
+                </td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="usbDebuggingEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+              <tr [class.enabled]="factoryResetAllowed">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>settings_backup_restore</mat-icon></div>
+                  <span>Allow Factory Resets</span>
+                </td>
+                <td class="setting-desc-cell">Let users erase and format devices. Disabling blocks system settings
+                  resets.</td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="factoryResetAllowed" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      }
+
+      <!-- STEP 3: INTERFACE & HARDWARE -->
+      @if (activeStep() === 3) {
+      <div class="step-view animate-fade">
+        <div class="step-title-block">
+          <mat-icon>volume_up</mat-icon>
+          <h2>Step 3: User Interface & Defaults</h2>
+        </div>
+        <p class="step-description">Manage standard system interface locks and configure default hardware parameters.
+        </p>
+
+        <div class="table-wrap">
+          <table class="toggles-table">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Restriction / Setting</th>
+                <th>Description</th>
+                <th style="width: 80px;" class="text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [class.enabled]="statusBarEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>expand_more</mat-icon></div>
+                  <span>Enable Status Bar Drawer</span>
+                </td>
+                <td class="setting-desc-cell">Allow pulling down notifications, settings shortcuts, and status panel.
+                </td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="statusBarEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+              <tr [class.enabled]="recentAppsEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>view_carousel</mat-icon></div>
+                  <span>Enable Task Switcher</span>
+                </td>
+                <td class="setting-desc-cell">Permit access to task previews, application history, and quick app
+                  toggles.</td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="recentAppsEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+              <tr [class.enabled]="volumeButtonsEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>volume_up</mat-icon></div>
+                  <span>Enable Side Volume Keys</span>
+                </td>
+                <td class="setting-desc-cell">Allow users to modify sound volume using the physical hardware keys.</td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="volumeButtonsEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+              <div class="hardware-params-box"
+          style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border)">
+          <div class="group-title" style="margin-bottom: 12px;">Hardware Defaults</div>
+          <div class="params-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Default Volume Level (0 - 100)</mat-label>
+              <input matInput type="number" min="0" max="100" [(ngModel)]="volumeLevel"
+                placeholder="Optional level e.g. 50">
+              <mat-icon matSuffix>volume_up</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>    </div>
+      }
+
+      <!-- STEP 4: KIOSK LAUNCHER -->
+      @if (activeStep() === 4) {
+      <div class="step-view animate-fade">
+        <div class="step-title-block">
+          <mat-icon>tv</mat-icon>
+          <h2>Step 4: Launcher & Kiosk Profile</h2>
+        </div>
+        <p class="step-description">Enforce custom kiosk mode launcher home screen and manage allowed application
+          package identifiers.</p>
+
+        <div class="table-wrap">
+          <table class="toggles-table">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Restriction / Setting</th>
+                <th>Description</th>
+                <th style="width: 80px;" class="text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [class.enabled]="kioskLauncherEnabled">
+                <td class="setting-name-cell">
+                  <div class="icon-wrap"><mat-icon>tv</mat-icon></div>
+                  <span>Enforce Custom MDM Launcher</span>
+                </td>
+                <td class="setting-desc-cell">Locks device into a secure kiosk home screen showing only permitted apps.
+                </td>
+                <td class="setting-control-cell text-right">
+                  <mat-slide-toggle [(ngModel)]="kioskLauncherEnabled" color="primary"></mat-slide-toggle>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        @if (kioskLauncherEnabled) {
+        <div class="kiosk-config-box animate-fade" style="margin-top: 16px;">
+          <div class="kiosk-grid">
+            
+            <div class="allowlist-array-container" style="margin-bottom: 20px;">
+              <div class="group-title" style="margin-bottom: 8px;">Kiosk App Allowlist</div>
+              <p class="step-description" style="margin-bottom: 12px; font-size: 12px;">Allowed application packages running in background or system scope.</p>
+
+              @for (app of appAllowlist; track $index; let idx = $index) {
+              <div class="app-row-input" style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+                <mat-form-field appearance="outline" style="flex: 1;" subscriptSizing="dynamic">
+                  <mat-label>Package ID</mat-label>
+                  <input matInput [(ngModel)]="appAllowlist[idx]" placeholder="e.g. com.android.chrome">
+                </mat-form-field>
+                <button type="button" mat-icon-button color="warn" (click)="removeAppFromAllowlist(idx)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+              }
+              
+              <button type="button" mat-stroked-button (click)="addAppToAllowlist()" style="margin-top: 4px;">
+                <mat-icon>add</mat-icon> Add App Package
+              </button>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Launcher Display Apps (Comma-separated Packages)</mat-label>
+              <textarea matInput [(ngModel)]="launcherApps" rows="2"
+                placeholder="e.g. com.google.android.youtube, com.android.chrome"></textarea>
+              <mat-hint>Applications explicitly appearing as shortcuts on the launcher home screen.</mat-hint>
+            </mat-form-field>
+          </div>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- ── Footer Action Bar ── -->
+      <div class="stepper-footer-bar">
+        <a mat-stroked-button routerLink="/policy">Cancel</a>
+
+        <div style="flex: 1"></div>
+
+        @if (activeStep() > 1) {
+        <button mat-stroked-button (click)="prevStep()">
+          <mat-icon>navigate_before</mat-icon> Back
+        </button>
+        }
+
+        @if (activeStep() < 4) {
+        <button mat-flat-button color="primary" (click)="nextStep()" [disabled]="!name || !name.trim()">
+          Next <mat-icon>navigate_next</mat-icon>
+        </button>
+        } @else {
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="saving() || !name || !name.trim()">
+          <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : (isEdit ? 'Update Settings' : 'Create Group') }}
+        </button>
+        }
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Right Column (3rd Column): Live Preview -->
+  <div class="right-column animate-fade">
+    <div class="card preview-card">
+      <div class="step-title-block">
+        <mat-icon>visibility</mat-icon>
+        <h2>Policy Overview</h2>
+      </div>
+      <p class="step-description">Live preview of configurations that will be applied to this policy group.</p>
+
+      <div class="preview-sections">
+
+        <!-- Identity Summary -->
+        <div class="preview-section">
+          <div class="section-title">Identity</div>
+          <div class="preview-item">
+            <span class="label">Name:</span>
+            <span class="value text-highlight">{{ name || 'Untitled Policy' }}</span>
+          </div>
+          @if (description) {
+          <div class="preview-item">
+            <span class="label">Description:</span>
+            <span class="value desc-val">{{ description }}</span>
+          </div>
+          }
+        </div>
+
+        <!-- Mapped Batches Summary -->
+        <div class="preview-section">
+          <div class="section-title">Target Batches</div>
+          <div class="preview-badge-list">
+            @if (selectedBatchNames.length === 0) {
+            <span class="no-badges">No batches assigned</span>
+            } @else {
+            @for (bName of selectedBatchNames; track bName) {
+            <span class="batch-badge"><mat-icon>groups</mat-icon> {{ bName }}</span>
+            }
+            }
+          </div>
+        </div>
+
+        <!-- Settings Summary -->
+        <div class="preview-section">
+          <div class="section-title">Active Settings</div>
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="wifiEnabled">
+              {{ wifiEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Wi-Fi Access</span>
+              <span class="status-text">{{ wifiEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="mobileDataEnabled">
+              {{ mobileDataEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Cellular Data</span>
+              <span class="status-text">{{ mobileDataEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item" [class.warning-state]="!usbDebuggingEnabled">
+            <mat-icon class="status-icon" [class.enabled]="usbDebuggingEnabled">
+              {{ usbDebuggingEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">USB Debugging</span>
+              <span class="status-text">{{ usbDebuggingEnabled ? 'Allowed' : 'Blocked' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item" [class.warning-state]="!factoryResetAllowed">
+            <mat-icon class="status-icon" [class.enabled]="factoryResetAllowed">
+              {{ factoryResetAllowed ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Factory Reset</span>
+              <span class="status-text">{{ factoryResetAllowed ? 'Allowed' : 'Blocked' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="statusBarEnabled">
+              {{ statusBarEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Status Bar Drawer</span>
+              <span class="status-text">{{ statusBarEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="recentAppsEnabled">
+              {{ recentAppsEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Task Switcher</span>
+              <span class="status-text">{{ recentAppsEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="volumeButtonsEnabled">
+              {{ volumeButtonsEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">Side Volume Keys</span>
+              <span class="status-text">{{ volumeButtonsEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+          @if (volumeLevel !== null && volumeLevel !== undefined) {
+          <div class="preview-status-item">
+            <mat-icon class="status-icon enabled">check_circle</mat-icon>
+            <div class="status-detail">
+              <span class="name">Default Volume</span>
+              <span class="status-text font-bold">{{ volumeLevel }}%</span>
+            </div>
+          </div>
+          }
+
+          <div class="preview-status-item">
+            <mat-icon class="status-icon" [class.enabled]="kioskLauncherEnabled">
+              {{ kioskLauncherEnabled ? 'check_circle' : 'block' }}
+            </mat-icon>
+            <div class="status-detail">
+              <span class="name">MDM Kiosk Launcher</span>
+              <span class="status-text">{{ kioskLauncherEnabled ? 'Enforced' : 'Disabled' }}</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+}

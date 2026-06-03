@@ -87,72 +87,153 @@
   width: 100%;
 }
 
-// Settings Groups & Rows
-.toggles-list {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+// ── Toggles Table Styling ───────────────────────────────────────────────────
+.toggles-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-top: 12px;
 }
 
-.settings-group {
+.toggles-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+
+  th {
+    background: var(--bg-raised);
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+
+    .dark-theme & {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease;
+
+    &:last-child td {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: var(--bg-hover);
+    }
+
+    &.enabled {
+      background: rgba(29, 78, 216, 0.015);
+
+      .dark-theme & {
+        background: rgba(59, 130, 246, 0.02);
+      }
+
+      .icon-wrap {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 6px var(--accent-glow);
+      }
+    }
+  }
+
+  .text-right {
+    text-align: right;
+  }
+}
+
+// Category Separators
+.category-header-row {
+  background: var(--bg-raised) !important;
+
+  .dark-theme & {
+    background: rgba(255, 255, 255, 0.03) !important;
+  }
+
+  td {
+    padding: 8px 16px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    pointer-events: none;
+  }
+}
+
+// Cells Configuration
+.setting-name-cell {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  height: 48px; // ensures alignment with toggle
+}
+
+.icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.setting-desc-cell {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.setting-control-cell {
+  mat-slide-toggle {
+    margin-top: 4px;
+  }
+}
+
+// Collapsible kiosk configs
+.kiosk-config-box {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--accent-glow);
+  background: rgba(29, 78, 216, 0.01);
+
+  .dark-theme & {
+    background: rgba(59, 130, 246, 0.01);
+  }
 }
 
 .group-title {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 4px;
-}
-
-.setting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-raised);
-  transition: border-color 0.15s, background-color 0.15s;
-
-  .dark-theme & {
-    background: rgba(255, 255, 255, 0.01);
-  }
-
-  &:hover {
-    border-color: var(--border-bright);
-    background: var(--bg-hover);
-  }
-}
-
-.setting-meta {
-  flex: 1;
-}
-
-.setting-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.setting-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 3px 0 0;
-  line-height: 1.4;
-}
-
-.kiosk-config-box {
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  margin-top: -6px;
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
 }
 
 .params-row {
@@ -165,7 +246,7 @@
   }
 }
 
-// Batches Checklist
+// ── Batches Panel ────────────────────────────────────────────────────────────
 .batch-list-box {
   display: flex;
   flex-direction: column;
@@ -239,7 +320,7 @@
   color: var(--text-muted);
 }
 
-// Fade Animation
+// ── Animations ──────────────────────────────────────────────────────────────
 .animate-fade {
   animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }

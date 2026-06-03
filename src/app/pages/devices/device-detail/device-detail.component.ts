@@ -28,27 +28,26 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   styleUrl: './device-detail.component.scss',
 })
 export class DeviceDetailComponent implements OnInit {
-  private route          = inject(ActivatedRoute);
-  private deviceService  = inject(DeviceService);
+  private route = inject(ActivatedRoute);
+  private deviceService = inject(DeviceService);
   private commandService = inject(CommandService);
   private studentService = inject(StudentService);
-  private snackBar       = inject(MatSnackBar);
-  private dialog         = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
 
-  device           = signal<Device | null>(null);
-  loading          = signal(true);
-  history          = signal<CommandLog[]>([]);
-  historyLoading   = signal(false);
-  configError      = signal(false);
-  students         = signal<Student[]>([]);
-  screenshotImage   = signal<string | null>(null);
+  device = signal<Device | null>(null);
+  loading = signal(true);
+  history = signal<CommandLog[]>([]);
+  historyLoading = signal(false);
+  configError = signal(false);
+  students = signal<Student[]>([]);
+  screenshotImage = signal<string | null>(null);
   screenshotLoading = signal(false);
-  locationLoading   = signal(false);
+  locationLoading = signal(false);
 
   // Form fields
   wifiSsid = ''; wifiPassword = '';
-  volume = 50; brightness = 80;
-  launcherPackages = ''; allowlistPackages = '';
+  brightness = 80;
   singlePackage = ''; appConfigJson = '';
   selectedStudentId = '';
 
@@ -75,7 +74,7 @@ export class DeviceDetailComponent implements OnInit {
   loadStudents(): void {
     this.studentService.listStudents({ limit: 500 }).subscribe({
       next: (res) => { if (res.success && res.data) this.students.set(res.data.students); },
-      error: () => {},
+      error: () => { },
     });
   }
 
@@ -95,8 +94,6 @@ export class DeviceDetailComponent implements OnInit {
   }
 
   connectWifi(): void { this.send('CONNECT_WIFI', { ssid: this.wifiSsid, password: this.wifiPassword }); }
-  setLauncherApps(): void { this.send('SET_LAUNCHER_APPS', { packages: this.launcherPackages.split('\n').map(s => s.trim()).filter(Boolean) }); }
-  setAllowlist(): void { this.send('SET_APP_ALLOWLIST', { packages: this.allowlistPackages.split('\n').map(s => s.trim()).filter(Boolean) }); }
 
   setAppConfig(): void {
     try { const config = JSON.parse(this.appConfigJson); this.configError.set(false); this.send('SET_APP_CONFIG', { config }); }

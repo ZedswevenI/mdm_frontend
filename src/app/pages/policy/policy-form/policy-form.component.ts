@@ -50,6 +50,7 @@ export class PolicyFormComponent implements OnInit {
   volumeLevel: number | null = null;
   brightnessLevel: number | null = null;
   appAllowlist = '';
+  launcherApps = '';
 
   get policyId(): string { return this.route.snapshot.paramMap.get('policyId') ?? ''; }
   get isEdit(): boolean { return !!this.policyId; }
@@ -87,6 +88,7 @@ export class PolicyFormComponent implements OnInit {
           this.volumeLevel = null;
           this.brightnessLevel = null;
           this.appAllowlist = '';
+          this.launcherApps = '';
           p.commands.forEach(cmd => {
             if (cmd.type === 'ENABLE_WIFI') this.wifiEnabled = true;
             if (cmd.type === 'DISABLE_WIFI') this.wifiEnabled = false;
@@ -109,6 +111,10 @@ export class PolicyFormComponent implements OnInit {
             if (cmd.type === 'SET_APP_ALLOWLIST') {
               const pkgs = cmd.payload?.['packages'] as string[];
               if (pkgs) this.appAllowlist = pkgs.join(', ');
+            }
+            if (cmd.type === 'SET_LAUNCHER_APPS') {
+              const pkgs = cmd.payload?.['packages'] as string[];
+              if (pkgs) this.launcherApps = pkgs.join(', ');
             }
           });
         }
@@ -150,6 +156,10 @@ export class PolicyFormComponent implements OnInit {
     if (this.appAllowlist && this.appAllowlist.trim()) {
       const packages = this.appAllowlist.split(',').map(p => p.trim()).filter(Boolean);
       commands.push({ type: 'SET_APP_ALLOWLIST', payload: { packages } });
+    }
+    if (this.launcherApps && this.launcherApps.trim()) {
+      const packages = this.launcherApps.split(',').map(p => p.trim()).filter(Boolean);
+      commands.push({ type: 'SET_LAUNCHER_APPS', payload: { packages } });
     }
     this.saving.set(true);
     const body = { name: this.name, description: this.description, commands, batches: this.selectedBatches };

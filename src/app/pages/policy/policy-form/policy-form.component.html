@@ -36,131 +36,169 @@
       </div>
     </div>
 
-    <!-- Settings Card (Grouped list of toggles) -->
+    <!-- Settings Card (Table layout) -->
     <div class="card" style="margin-top:20px">
       <div class="card-header">
         <mat-icon>security</mat-icon>
         <h2>Device Restrictions & Locks</h2>
       </div>
 
-      <div class="toggles-list">
+      <div class="toggles-table-container">
+        <table class="toggles-table">
+          <thead>
+            <tr>
+              <th style="width: 250px;">Restriction / Setting</th>
+              <th>Description</th>
+              <th style="width: 80px;" class="text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Network -->
+            <tr class="category-header-row">
+              <td colspan="3">Connectivity Settings</td>
+            </tr>
+            <tr [class.enabled]="wifiEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>wifi</mat-icon></div>
+                <span>Enable Wi-Fi Access</span>
+              </td>
+              <td class="setting-desc-cell">Permit devices to scan and connect to local wireless networks.</td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="wifiEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
+            <tr [class.enabled]="mobileDataEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>signal_cellular_alt</mat-icon></div>
+                <span>Enable Cellular Data</span>
+              </td>
+              <td class="setting-desc-cell">Allow devices to use mobile carrier networks for internet routing.</td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="mobileDataEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
 
-        <!-- Category: Network -->
-        <div class="settings-group">
-          <div class="group-title">Connectivity Settings</div>
+            <!-- Security -->
+            <tr class="category-header-row">
+              <td colspan="3">Security & Control</td>
+            </tr>
+            <tr [class.enabled]="usbDebuggingEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>usb</mat-icon></div>
+                <span>Allow USB Debugging</span>
+              </td>
+              <td class="setting-desc-cell">Enable developer connection via USB. Keep disabled for student devices.</td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="usbDebuggingEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
+            <tr [class.enabled]="factoryResetAllowed">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>settings_backup_restore</mat-icon></div>
+                <span>Allow Factory Resets</span>
+              </td>
+              <td class="setting-desc-cell">Let users erase and format devices. Disabling blocks system settings resets.
+              </td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="factoryResetAllowed" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
 
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enable Wi-Fi Access</div>
-              <p class="setting-desc">Permit devices to scan and connect to local wireless networks.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="wifiEnabled" color="primary"></mat-slide-toggle>
-          </div>
+            <!-- Interface -->
+            <tr class="category-header-row">
+              <td colspan="3">User Interface Control</td>
+            </tr>
+            <tr [class.enabled]="statusBarEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>expand_more</mat-icon></div>
+                <span>Enable Status Bar Drawer</span>
+              </td>
+              <td class="setting-desc-cell">Allow pulling down notifications, settings shortcuts, and status panel.</td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="statusBarEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
+            <tr [class.enabled]="recentAppsEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>view_carousel</mat-icon></div>
+                <span>Enable Task Switcher</span>
+              </td>
+              <td class="setting-desc-cell">Permit access to task previews, application history, and quick app toggles.
+              </td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="recentAppsEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
+            <tr [class.enabled]="volumeButtonsEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>volume_up</mat-icon></div>
+                <span>Enable Side Volume Keys</span>
+              </td>
+              <td class="setting-desc-cell">Allow users to modify sound volume using the physical hardware keys.</td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="volumeButtonsEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
 
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enable Cellular Data</div>
-              <p class="setting-desc">Allow devices to use mobile carrier networks for internet routing.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="mobileDataEnabled" color="primary"></mat-slide-toggle>
-          </div>
-        </div>
-
-        <!-- Category: Security & Control -->
-        <div class="settings-group">
-          <div class="group-title">Security & Control</div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Allow USB Debugging</div>
-              <p class="setting-desc">Enable developer connection via USB. Keep disabled for students.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="usbDebuggingEnabled" color="primary"></mat-slide-toggle>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Allow Factory Resets</div>
-              <p class="setting-desc">Let users erase and format devices. Disabling blocks standard device wipe options.
-              </p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="factoryResetAllowed" color="primary"></mat-slide-toggle>
-          </div>
-        </div>
-
-        <!-- Category: Interface -->
-        <div class="settings-group">
-          <div class="group-title">User Interface Control</div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enable Status Bar Drawer</div>
-              <p class="setting-desc">Allow pulling down notifications, settings shortcuts, and status panel.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="statusBarEnabled" color="primary"></mat-slide-toggle>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enable Task Manager / Recent Apps</div>
-              <p class="setting-desc">Permit access to task previews and quick app switching.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="recentAppsEnabled" color="primary"></mat-slide-toggle>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enable Hardware Volume Keys</div>
-              <p class="setting-desc">Allow users to modify sound volume using the physical side keys.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="volumeButtonsEnabled" color="primary"></mat-slide-toggle>
-          </div>
-        </div>
-
-        <!-- Category: MDM Kiosk -->
-        <div class="settings-group">
-          <div class="group-title">Launcher & Kiosk Profile</div>
-
-          <div class="setting-row">
-            <div class="setting-meta">
-              <div class="setting-title">Enforce Custom MDM Launcher</div>
-              <p class="setting-desc">Locks device into a secure kiosk home screen showing only permitted apps.</p>
-            </div>
-            <mat-slide-toggle [(ngModel)]="kioskLauncherEnabled" color="primary"></mat-slide-toggle>
-          </div>
-
-          @if (kioskLauncherEnabled) {
-          <div class="kiosk-config-box animate-fade">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Kiosk App Allowlist (Comma-separated Packages)</mat-label>
-              <textarea matInput [(ngModel)]="appAllowlist" rows="2"
-                placeholder="e.g. com.google.android.youtube, com.android.chrome"></textarea>
-              <mat-hint>Input full bundle identifiers separated by commas.</mat-hint>
-            </mat-form-field>
-          </div>
-          }
-        </div>
-
-        <!-- Category: Hard Parameters -->
-        <div class="settings-group">
-          <div class="group-title">Hardware Defaults</div>
-
-          <div class="params-row">
-            <mat-form-field appearance="outline">
-              <mat-label>Default Volume Level (0 - 100)</mat-label>
-              <input matInput type="number" min="0" max="100" [(ngModel)]="volumeLevel"
-                placeholder="Optional level e.g. 50">
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Default Screen Brightness (0 - 100)</mat-label>
-              <input matInput type="number" min="0" max="100" [(ngModel)]="brightnessLevel"
-                placeholder="Optional level e.g. 80">
-            </mat-form-field>
-          </div>
-        </div>
-
+            <!-- Launcher -->
+            <tr class="category-header-row">
+              <td colspan="3">Launcher & Kiosk Profile</td>
+            </tr>
+            <tr [class.enabled]="kioskLauncherEnabled">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>tv</mat-icon></div>
+                <span>Enforce Custom MDM Launcher</span>
+              </td>
+              <td class="setting-desc-cell">Locks device into a secure kiosk home screen showing only permitted apps.
+              </td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="kioskLauncherEnabled" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      @if (kioskLauncherEnabled) {
+      <div class="kiosk-config-box animate-fade" style="margin-top: 20px;">
+        <div class="kiosk-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Kiosk App Allowlist (Comma-separated Packages)</mat-label>
+            <textarea matInput [(ngModel)]="appAllowlist" rows="2"
+              placeholder="e.g. com.google.android.youtube, com.android.chrome"></textarea>
+            <mat-hint>System allowlist packages running in background or system scope.</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width" style="margin-top: 16px;">
+            <mat-label>Launcher Display Apps (Comma-separated Packages)</mat-label>
+            <textarea matInput [(ngModel)]="launcherApps" rows="2"
+              placeholder="e.g. com.google.android.youtube, com.android.chrome"></textarea>
+            <mat-hint>Applications explicitly appearing as shortcuts on the launcher home screen.</mat-hint>
+          </mat-form-field>
+        </div>
+      </div>
+      }
+
+      <!-- Hardware Parameters (Separate from restrictions) -->
+      <div class="hardware-params-box" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border)">
+        <div class="group-title" style="margin-bottom: 16px;">Hardware Defaults</div>
+        <div class="params-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Default Volume Level (0 - 100)</mat-label>
+            <input matInput type="number" min="0" max="100" [(ngModel)]="volumeLevel"
+              placeholder="Optional level e.g. 50">
+            <mat-icon matSuffix>volume_up</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Default Screen Brightness (0 - 100)</mat-label>
+            <input matInput type="number" min="0" max="100" [(ngModel)]="brightnessLevel"
+              placeholder="Optional level e.g. 80">
+            <mat-icon matSuffix>brightness_6</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+
     </div>
 
   </div>
