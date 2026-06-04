@@ -313,13 +313,13 @@
             <i class="bi bi-x-circle"></i> Clear
           </button>
           <span class="text-muted ms-auto" style="font-size: 12px; align-self: center;">
-            {{ selectedAllowlistPkgs.length }} selected
+            {{ selectedAllowlistApps.length }} selected
           </span>
         </div>
         <div class="app-select-grid">
           @for (app of catalogApps(); track app.appId) {
-          <div class="app-select-item" [class.selected]="isAllowlisted(app.packageName)"
-            (click)="toggleAllowlist(app.packageName)">
+          <div class="app-select-item" [class]="isAllowlisted(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"
+            (click)="toggleAllowlist(app)">
             <div class="app-select-check">
               <i class="bi" [class]="isAllowlisted(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"></i>
             </div>
@@ -515,8 +515,8 @@
     <div class="preview-section">
       <div class="mdm-section-label">Allowlist ({{ selectedAllowlistPkgs.length }})</div>
       <div class="d-flex flex-wrap gap-1">
-        @for (pkg of selectedAllowlistPkgs; track pkg) {
-        <span class="pkg-pill">{{ pkg }}</span>
+        @for (app of selectedAllowlistApps; track app.packageName) {
+        <span class="pkg-pill">{{ app.packageName }}</span>
         }
       </div>
     </div>

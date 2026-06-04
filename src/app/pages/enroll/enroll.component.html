@@ -1,5 +1,5 @@
-<div class="page-header">
-  <div>
+<div class="mdm-page-header">
+  <div class="page-title">
     <h1>Enroll Device</h1>
     <p>Scan the QR code on a factory-reset Android device to begin provisioning</p>
   </div>
@@ -7,68 +7,102 @@
 
 <div class="enroll-layout">
 
-  <!-- QR Card -->
-  <div class="card qr-card">
-    <div class="section-title" style="margin-bottom:16px">Provisioning QR Code</div>
+  <!-- ── QR Card ──────────────────────────────────────────────────────────── -->
+  <div class="mdm-card qr-card">
+    <div class="mdm-section-label mb-3">Provisioning QR Code</div>
 
+    <!-- QR Box -->
     <div class="qr-box">
       @if (qrLoading()) {
-        <mat-spinner diameter="40"></mat-spinner>
+      <div class="d-flex flex-column align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span class="text-muted" style="font-size: 12px;">Generating QR…</span>
+      </div>
       } @else if (qrError()) {
-        <div class="qr-error">
-          <mat-icon>error_outline</mat-icon>
-          <p>{{ qrError() }}</p>
-        </div>
+      <div class="d-flex flex-column align-items-center gap-2 text-center px-3">
+        <i class="bi bi-exclamation-circle text-danger" style="font-size: 28px;"></i>
+        <p class="text-muted mb-0" style="font-size: 12px;">{{ qrError() }}</p>
+      </div>
       } @else if (qrUrl()) {
-        <div class="qr-img-wrap">
-          <img [src]="qrUrl()" alt="Enrollment QR Code">
-        </div>
+      <div class="qr-img-wrap">
+        <img [src]="qrUrl()" alt="Enrollment QR Code">
+      </div>
       }
     </div>
 
-    <div class="qr-actions">
-      <button mat-stroked-button (click)="loadQr()">
-        <mat-icon>refresh</mat-icon> Reload
+    <!-- Actions -->
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="loadQr()"
+        [disabled]="qrLoading()">
+        @if (qrLoading()) {
+        <span class="spinner-border spinner-border-sm"></span>
+        } @else {
+        <i class="bi bi-arrow-clockwise"></i>
+        }
+        Reload
       </button>
+
       @if (qrUrl()) {
-        <a mat-flat-button color="primary" [href]="qrUrl()" download="enroll-qr.png">
-          <mat-icon>download</mat-icon> Download
-        </a>
+      <a class="btn btn-primary btn-sm d-flex align-items-center gap-1" [href]="qrUrl()" download="enroll-qr.png">
+        <i class="bi bi-download"></i> Download
+      </a>
       }
     </div>
   </div>
 
-  <!-- Right side -->
+  <!-- ── Right Side ────────────────────────────────────────────────────────── -->
   <div class="enroll-right">
 
     <!-- Instructions -->
-    <div class="card">
-      <div class="section-title" style="margin-bottom:14px">How to Enroll</div>
-      <ol class="steps">
-        <li><span class="step-num">1</span><span>Factory reset the Android device.</span></li>
-        <li><span class="step-num">2</span><span>On the <strong>Welcome</strong> screen, tap 6 times rapidly to open the QR scanner.</span></li>
-        <li><span class="step-num">3</span><span>Connect to WiFi when prompted.</span></li>
-        <li><span class="step-num">4</span><span>Scan the QR code shown here using the device camera.</span></li>
-        <li><span class="step-num">5</span><span>The MDM agent will be downloaded and installed automatically.</span></li>
-        <li><span class="step-num">6</span><span>Once provisioned, the device appears in the <strong>Devices</strong> list.</span></li>
+    <div class="mdm-card">
+      <div class="mdm-section-label mb-3">How to Enroll</div>
+      <ol class="enroll-steps">
+        <li>
+          <span class="step-num">1</span>
+          <span>Factory reset the Android device.</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span>On the <strong>Welcome</strong> screen, tap <strong>6 times rapidly</strong> to open the QR
+            scanner.</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span>Connect to WiFi when prompted.</span>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <span>Scan the QR code shown here using the device camera.</span>
+        </li>
+        <li>
+          <span class="step-num">5</span>
+          <span>The MDM agent will be downloaded and installed automatically.</span>
+        </li>
+        <li>
+          <span class="step-num">6</span>
+          <span>Once provisioned, the device appears in the <strong>Devices</strong> list.</span>
+        </li>
       </ol>
     </div>
 
-    <!-- Payload -->
+    <!-- Payload Preview -->
     @if (qrData()) {
-      <div class="card">
-        <div class="section-title" style="margin-bottom:12px">Payload Preview</div>
-        <div class="payload-row">
-          <span class="payload-key">Cert Checksum</span>
-          <span class="payload-val mono">{{ qrData()!.certChecksum }}</span>
-        </div>
-        @for (entry of payloadEntries(); track entry.key) {
-          <div class="payload-row">
-            <span class="payload-key">{{ entry.key }}</span>
-            <span class="payload-val mono">{{ entry.value }}</span>
-          </div>
-        }
+    <div class="mdm-card">
+      <div class="mdm-section-label mb-3">Payload Preview</div>
+
+      <!-- Cert checksum row -->
+      <div class="payload-row">
+        <span class="payload-key">Cert Checksum</span>
+        <span class="payload-val">{{ qrData()!.certChecksum }}</span>
       </div>
+
+      @for (entry of payloadEntries(); track entry.key) {
+      <div class="payload-row">
+        <span class="payload-key">{{ entry.key }}</span>
+        <span class="payload-val">{{ entry.value }}</span>
+      </div>
+      }
+    </div>
     }
 
   </div>

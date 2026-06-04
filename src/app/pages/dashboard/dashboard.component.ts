@@ -10,6 +10,7 @@ import { AnalyticsService, SystemAnalyticsData } from '../../core/services/analy
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { Device, Student, ActivityLog, DeviceListData } from '../../core/models';
+import { DeviceStoreService } from '../../core/services/device-store.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,25 +20,49 @@ import { Device, Student, ActivityLog, DeviceListData } from '../../core/models'
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  private deviceSvc = inject(DeviceService);
+  // private deviceSvc = inject(DeviceService);
+  // private deviceStore  = inject(DeviceStoreService);
+  // private studentSvc = inject(StudentService);
+  // private commandSvc = inject(CommandService);
+  // private analyticsSvc = inject(AnalyticsService);
+  // private toast = inject(ToastService);
+  // private confirmSvc = inject(ConfirmService);
+  // deviceData = signal<DeviceListData | null>(null);
+  // students = signal<Student[]>([]);
+  // systemStats = signal<SystemAnalyticsData | null>(null);
+  // recentLogs = signal<ActivityLog[]>([]);
+  // loading = signal(true);
+  // statsLoading = signal(true);
+  // broadcasting = signal(false);
+  // broadcastingAction = signal('');
+  // private sub?: Subscription;
+  // devices = computed(() => this.deviceData()?.devices ?? []);
+  // totalDevices = computed(() => this.deviceData()?.total ?? 0);
+  // onlineCount = computed(() => this.deviceData()?.connected ?? 0);
+  // offlineCount = computed(() => this.totalDevices() - this.onlineCount());
+  // lowBatteryDevices = computed(() => this.devices().filter((d) => d.batteryLevel !== null && d.batteryLevel! < 20));
+  // lockedDevices = computed(() => this.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED'));
+  // totalStudents = computed(() => this.students().length);
+  // assignedStudents = computed(() => this.students().filter((s) => s.deviceId).length);
+  // tabEnabledCount = computed(() => this.students().filter((s) => s.tabAccessEnabled).length);
+
+  private deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private commandSvc = inject(CommandService);
   private analyticsSvc = inject(AnalyticsService);
   private toast = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
-  deviceData = signal<DeviceListData | null>(null);
+  devices = this.deviceStore.devices;
+  totalDevices = this.deviceStore.totalCount;
+  onlineCount = this.deviceStore.onlineCount;
+  offlineCount = this.deviceStore.offlineCount;
+  loading = this.deviceStore.loading;
   students = signal<Student[]>([]);
   systemStats = signal<SystemAnalyticsData | null>(null);
   recentLogs = signal<ActivityLog[]>([]);
-  loading = signal(true);
   statsLoading = signal(true);
   broadcasting = signal(false);
   broadcastingAction = signal('');
-  private sub?: Subscription;
-  devices = computed(() => this.deviceData()?.devices ?? []);
-  totalDevices = computed(() => this.deviceData()?.total ?? 0);
-  onlineCount = computed(() => this.deviceData()?.connected ?? 0);
-  offlineCount = computed(() => this.totalDevices() - this.onlineCount());
   lowBatteryDevices = computed(() => this.devices().filter((d) => d.batteryLevel !== null && d.batteryLevel! < 20));
   lockedDevices = computed(() => this.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED'));
   totalStudents = computed(() => this.students().length);
@@ -49,26 +74,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.sub = interval(15000)
-      .pipe(
-        startWith(0),
-        switchMap(() => this.deviceSvc.getDevices())
-      )
-      .subscribe({
-        next: (res) => {
-          if (res.success && res.data) this.deviceData.set(res.data);
-          this.loading.set(false);
-        },
-        error: () => this.loading.set(false)
-      });
-
     this.loadStudents();
     this.loadSystemStats();
     this.loadRecentLogs();
   }
 
   ngOnDestroy(): void {
-    this.sub?.unsubscribe();
   }
 
   loadStudents(): void {
@@ -99,14 +110,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   refresh(): void {
-    this.loading.set(true);
-    this.deviceSvc.getDevices().subscribe({
-      next: (res) => {
-        if (res.success && res.data) this.deviceData.set(res.data);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
-    });
+    this.deviceStore.loadDevices();
     this.loadSystemStats();
     this.loadRecentLogs();
   }

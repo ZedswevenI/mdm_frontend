@@ -98,18 +98,18 @@
         }
       </div>
       <!-- App Allowlist -->
-      @if (allowlistPackages().length > 0) {
+      @if (allowlistApps().length > 0) {
       <div class="mdm-card mb-3">
         <div class="card-section-head">
           <i class="bi bi-grid-3x3-gap"></i>
-          <h3>App Allowlist ({{ allowlistPackages().length }} apps)</h3>
+          <h3>App Allowlist ({{ allowlistApps().length }} apps)</h3>
         </div>
         <div class="app-pills">
-          @for (pkg of allowlistPackages(); track pkg) {
+          @for (pkg of allowlistApps(); track pkg) {
           <div class="app-pill">
             <div class="app-pill-icon"><i class="bi bi-android2"></i></div>
             <div>
-              <div class="app-pill-name">{{ appNameForPkg(pkg) }}</div>
+              <div class="app-pill-name">{{ appNameForPkg(pkg.packageName) }}</div>
               <div class="app-pill-pkg">{{ pkg }}</div>
             </div>
           </div>

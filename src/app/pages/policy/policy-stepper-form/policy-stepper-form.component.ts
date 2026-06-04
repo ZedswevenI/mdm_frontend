@@ -50,6 +50,7 @@ export class PolicyStepperFormComponent implements OnInit {
   brightnessLevel: number | null = null;
   kioskLauncherEnabled = false;
   selectedAllowlistPkgs: string[] = [];
+  selectedAllowlistApps: { packageName: string; appUrl: string }[] = [];
   selectedLauncherPkgs: string[] = [];
   selectedWallpaperUrl = '';
   readonly catalogApps = computed(() => this.catalogSvc.apps());
@@ -192,8 +193,20 @@ export class PolicyStepperFormComponent implements OnInit {
         case 'DISABLE_MDM_LAUNCHER':
           this.kioskLauncherEnabled = false;
           break;
+        // case 'SET_APP_ALLOWLIST':
+        //   this.selectedAllowlistPkgs = (cmd.payload?.['packages'] as string[]) ?? [];
+        //   break;
         case 'SET_APP_ALLOWLIST':
-          this.selectedAllowlistPkgs = (cmd.payload?.['packages'] as string[]) ?? [];
+          const apps = cmd.payload?.['apps'] as { packageName: string; appUrl: string }[];
+          const pkgs = cmd.payload?.['packages'] as string[];
+          if (apps?.length) {
+            this.selectedAllowlistApps = apps;
+          } else if (pkgs?.length) {
+            this.selectedAllowlistApps = pkgs.map((p) => {
+              const found = this.catalogSvc.apps().find((a) => a.packageName === p);
+              return { packageName: p, appUrl: found?.appUrl || '' };
+            });
+          }
           break;
         case 'SET_LAUNCHER_APPS':
           this.selectedLauncherPkgs = (cmd.payload?.['packages'] as string[]) ?? [];
@@ -235,14 +248,30 @@ export class PolicyStepperFormComponent implements OnInit {
   }
 
   // ── App multi-select ──────────────────────────────────────────────────────
-  toggleAllowlist(pkg: string): void {
-    const idx = this.selectedAllowlistPkgs.indexOf(pkg);
-    if (idx >= 0) this.selectedAllowlistPkgs.splice(idx, 1);
-    else this.selectedAllowlistPkgs.push(pkg);
+  // toggleAllowlist(pkg: string): void {
+  //   const idx = this.selectedAllowlistPkgs.indexOf(pkg);
+  //   if (idx >= 0) this.selectedAllowlistPkgs.splice(idx, 1);
+  //   else this.selectedAllowlistPkgs.push(pkg);
+  // }
+
+  toggleAllowlist(app: CatalogApp): void {
+    const idx = this.selectedAllowlistApps.findIndex((a) => a.packageName === app.packageName);
+    if (idx >= 0) {
+      this.selectedAllowlistApps.splice(idx, 1);
+    } else {
+      this.selectedAllowlistApps.push({
+        packageName: app.packageName,
+        appUrl: app.appUrl || ''
+      });
+    }
   }
 
-  isAllowlisted(pkg: string): boolean {
-    return this.selectedAllowlistPkgs.includes(pkg);
+  // isAllowlisted(pkg: string): boolean {
+  //   return this.selectedAllowlistPkgs.includes(pkg);
+  // }
+
+  isAllowlisted(packageName: string): boolean {
+    return this.selectedAllowlistApps.some((a) => a.packageName === packageName);
   }
 
   toggleLauncher(pkg: string): void {
@@ -255,12 +284,23 @@ export class PolicyStepperFormComponent implements OnInit {
     return this.selectedLauncherPkgs.includes(pkg);
   }
 
+  // selectAllApps(): void {
+  //   this.selectedAllowlistPkgs = this.catalogApps().map((a) => a.packageName);
+  // }
+
   selectAllApps(): void {
-    this.selectedAllowlistPkgs = this.catalogApps().map((a) => a.packageName);
+    this.selectedAllowlistApps = this.catalogApps().map((a) => ({
+      packageName: a.packageName,
+      appUrl: a.appUrl || ''
+    }));
   }
 
+  // clearAllApps(): void {
+  //   this.selectedAllowlistPkgs = [];
+  // }
+
   clearAllApps(): void {
-    this.selectedAllowlistPkgs = [];
+    this.selectedAllowlistApps = [];
   }
 
   // ── Wallpaper ─────────────────────────────────────────────────────────────
@@ -282,15 +322,15 @@ export class PolicyStepperFormComponent implements OnInit {
     ];
 
     if (this.volumeLevel != null && String(this.volumeLevel).trim() !== '') cmds.push({ type: 'SET_VOLUME', payload: { level: Number(this.volumeLevel) } });
-
     if (this.brightnessLevel != null && String(this.brightnessLevel).trim() !== '') cmds.push({ type: 'SET_BRIGHTNESS', payload: { level: Number(this.brightnessLevel) } });
-
-    if (this.selectedAllowlistPkgs.length > 0) cmds.push({ type: 'SET_APP_ALLOWLIST', payload: { packages: [...this.selectedAllowlistPkgs] } });
-
+    // if (this.selectedAllowlistPkgs.length > 0) cmds.push({ type: 'SET_APP_ALLOWLIST', payload: { packages: [...this.selectedAllowlistPkgs] } });
+    if (this.selectedAllowlistApps.length > 0)
+      cmds.push({
+        type: 'SET_APP_ALLOWLIST',
+        payload: { apps: [...this.selectedAllowlistApps] }
+      });
     if (this.selectedLauncherPkgs.length > 0) cmds.push({ type: 'SET_LAUNCHER_APPS', payload: { packages: [...this.selectedLauncherPkgs] } });
-
     if (this.selectedWallpaperUrl.trim()) cmds.push({ type: 'SET_WALLPAPER', payload: { url: this.selectedWallpaperUrl.trim() } });
-
     return cmds;
   }
 

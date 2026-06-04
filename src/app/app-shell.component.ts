@@ -93,18 +93,21 @@ import { Component, inject, signal, HostListener } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './core/services/auth.service';
-import { DeviceService } from './core/services/device.service';
-import { StudentService } from './core/services/student.service';
-import { AnalyticsService } from './core/services/analytics.service';
+// import { DeviceService } from './core/services/device.service';
+// import { StudentService } from './core/services/student.service';
+// import { AnalyticsService } from './core/services/analytics.service';
 import { ToastComponent } from './shared/toast/toast.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
-import { interval, Subscription } from 'rxjs';
-import { startWith, switchMap } from 'rxjs/operators';
+// import { interval, Subscription } from 'rxjs';
+// import { startWith, switchMap } from 'rxjs/operators';
+import { DeviceStoreService } from './core/services/device-store.service';
+import { AnalyticsService } from './core/services/analytics.service';
+import { StudentService } from './core/services/student.service';
 
 interface NavItem {
-  path:    string;
-  icon:    string;
-  label:   string;
+  path: string;
+  icon: string;
+  label: string;
   badgeKey?: string;
 }
 
@@ -116,81 +119,59 @@ interface NavGroup {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [
-    RouterOutlet, RouterLink, RouterLinkActive,
-    CommonModule, ToastComponent, ConfirmDialogComponent
-  ],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, ToastComponent, ConfirmDialogComponent],
   templateUrl: './app-shell.component.html',
-  styleUrl:    './app-shell.component.scss',
+  styleUrl: './app-shell.component.scss'
 })
 export class AppShellComponent {
-  auth         = inject(AuthService);
-  private router      = inject(Router);
-  private deviceSvc   = inject(DeviceService);
-  private studentSvc  = inject(StudentService);
+  auth = inject(AuthService);
+  private router = inject(Router);
+  private deviceStore = inject(DeviceStoreService);
+  private studentSvc = inject(StudentService);
   private analyticsSvc = inject(AnalyticsService);
-
-  // ── Sidebar state ─────────────────────────────────────────────────────────
-  sidebarOpen      = signal(false);
-  collapsed        = signal(localStorage.getItem('mdm_sidebar') === 'collapsed');
-  isDark           = signal(localStorage.getItem('mdm_theme') === 'dark');
-  userMenuOpen     = signal(false);
-
-  // ── Badge counts ──────────────────────────────────────────────────────────
-  onlineCount      = signal(0);
-  securityCount    = signal(0);
-  pendingPolicies  = signal(0);
+  sidebarOpen = signal(false);
+  collapsed = signal(localStorage.getItem('mdm_sidebar') === 'collapsed');
+  isDark = signal(localStorage.getItem('mdm_theme') === 'dark');
+  userMenuOpen = signal(false);
+  onlineCount = signal(0);
+  securityCount = signal(0);
+  pendingPolicies = signal(0);
   noDeviceStudents = signal(0);
-
-  private badgeSub?: Subscription;
 
   navGroups: NavGroup[] = [
     {
       label: 'Monitoring',
       items: [
-        { path: '/dashboard', icon: 'bi-grid-1x2-fill',  label: 'Dashboard'   },
-        { path: '/devices',   icon: 'bi-phone-fill',      label: 'Devices',    badgeKey: 'online' },
-        { path: '/analytics', icon: 'bi-activity',         label: 'Analytics',  badgeKey: 'security' },
+        { path: '/dashboard', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
+        { path: '/devices', icon: 'bi-phone-fill', label: 'Devices', badgeKey: 'online' },
+        { path: '/analytics', icon: 'bi-activity', label: 'Analytics', badgeKey: 'security' }
       ]
     },
     {
       label: 'Education',
       items: [
-        { path: '/students', icon: 'bi-mortarboard-fill', label: 'Students',   badgeKey: 'noDevice' },
-        { path: '/batches',  icon: 'bi-people-fill',       label: 'Batches'    },
+        { path: '/students', icon: 'bi-mortarboard-fill', label: 'Students', badgeKey: 'noDevice' },
+        { path: '/batches', icon: 'bi-people-fill', label: 'Batches' }
       ]
     },
     {
       label: 'Management',
       items: [
-        { path: '/policy',     icon: 'bi-shield-check',        label: 'Policies',    badgeKey: 'pending' },
-        { path: '/apps',       icon: 'bi-grid-3x3-gap-fill',   label: 'App Catalog'  },
-        { path: '/wallpapers', icon: 'bi-images',               label: 'Wallpapers'   },
-        { path: '/users',      icon: 'bi-person-badge-fill',    label: 'Users'        },
-        { path: '/enroll',     icon: 'bi-qr-code-scan',         label: 'Enroll'       },
+        { path: '/policy', icon: 'bi-shield-check', label: 'Policies', badgeKey: 'pending' },
+        { path: '/apps', icon: 'bi-grid-3x3-gap-fill', label: 'App Catalog' },
+        { path: '/wallpapers', icon: 'bi-images', label: 'Wallpapers' },
+        { path: '/users', icon: 'bi-person-badge-fill', label: 'Users' },
+        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll' }
       ]
     }
   ];
 
   constructor() {
     this.applyTheme();
-    this.startBadgePolling();
+     this.loadBadgeStats();
   }
 
-  // ── Badge polling (every 30s) ─────────────────────────────────────────────
-  private startBadgePolling(): void {
-    this.badgeSub = interval(30000).pipe(
-      startWith(0),
-      switchMap(() => this.deviceSvc.getDevices())
-    ).subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.onlineCount.set(res.data.connected);
-        }
-      }
-    });
-
-    // Load system stats once
+  private loadBadgeStats(): void {
     this.analyticsSvc.getSystemAnalytics().subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -199,7 +180,6 @@ export class AppShellComponent {
         }
       }
     });
-
     this.studentSvc.listStudents({ limit: 500 }).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -210,7 +190,6 @@ export class AppShellComponent {
     });
   }
 
-  // ── Badge value resolver ──────────────────────────────────────────────────
   getBadge(key?: string): number {
     if (!key) return 0;
     switch (key) {
@@ -225,11 +204,16 @@ export class AppShellComponent {
   getBadgeClass(key?: string): string {
     if (!key) return '';
     switch (key) {
-      case 'online':   return 'badge-online';
-      case 'security': return 'badge-danger';
-      case 'pending':  return 'badge-warning';
-      case 'noDevice': return 'badge-warning';
-      default:         return 'badge-info';
+      case 'online':
+        return 'badge-online';
+      case 'security':
+        return 'badge-danger';
+      case 'pending':
+        return 'badge-warning';
+      case 'noDevice':
+        return 'badge-warning';
+      default:
+        return 'badge-info';
     }
   }
 
@@ -269,31 +253,35 @@ export class AppShellComponent {
   getUserInitials(): string {
     const name = this.auth.currentUser()?.full_name || '';
     if (!name) return 'A';
-    return name.split(' ').filter(p => p.length > 0).map(p => p[0])
-      .join('').slice(0, 2).toUpperCase();
+    return name
+      .split(' ')
+      .filter((p) => p.length > 0)
+      .map((p) => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
   }
 
   getRoleBadgeClass(): string {
     const role = this.auth.currentUser()?.role;
     if (role === 'super_admin') return 'role-super';
-    if (role === 'admin')       return 'role-admin';
+    if (role === 'admin') return 'role-admin';
     return 'role-operator';
   }
 
   getRoleLabel(): string {
     const role = this.auth.currentUser()?.role;
     if (role === 'super_admin') return 'Super Admin';
-    if (role === 'admin')       return 'Admin';
+    if (role === 'admin') return 'Admin';
     return 'Operator';
   }
 
   // ── Logout ────────────────────────────────────────────────────────────────
   logout(): void {
-    this.badgeSub?.unsubscribe();
+    this.deviceStore?.destroy();
     this.auth.logout();
   }
 
   ngOnDestroy(): void {
-    this.badgeSub?.unsubscribe();
   }
 }

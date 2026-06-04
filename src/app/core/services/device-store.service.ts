@@ -1,0 +1,150 @@
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { DeviceService } from './device.service';
+import { WsService, WsMessage } from './ws.service';
+import { Device } from '../models';
+
+@Injectable({ providedIn: 'root' })
+export class DeviceStoreService {
+  private deviceSvc = inject(DeviceService);
+  private wsSvc     = inject(WsService);
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  private _devices    = signal<Device[]>([]);
+  private _loading    = signal(true);
+  private _connected  = signal(false);
+
+  readonly devices   = this._devices.asReadonly();
+  readonly loading   = this._loading.asReadonly();
+  readonly connected = this._connected.asReadonly();
+
+  // ── Computed stats ────────────────────────────────────────────────────────
+  readonly onlineCount  = computed(() => this._devices().filter(d => d.connected).length);
+  readonly offlineCount = computed(() => this._devices().filter(d => !d.connected).length);
+  readonly totalCount   = computed(() => this._devices().length);
+
+  // ── Init — call once after login ──────────────────────────────────────────
+  init(token: string): void {
+    // load initial device list via HTTP
+    this.loadDevices();
+
+    // connect admin monitor WS
+    this.wsSvc.connectAdminMonitor(token);
+
+    // subscribe to admin WS events
+    this.wsSvc.adminEvents.subscribe(msg => this.handleAdminEvent(msg));
+
+    this._connected.set(true);
+  }
+
+  // ── Tear down — call on logout ────────────────────────────────────────────
+  destroy(): void {
+    this.wsSvc.disconnectAdminMonitor();
+    this._devices.set([]);
+    this._connected.set(false);
+  }
+
+  // ── Load all devices from HTTP ────────────────────────────────────────────
+  loadDevices(): void {
+    this._loading.set(true);
+    this.deviceSvc.getDevices().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this._devices.set(res.data.devices);
+        }
+        this._loading.set(false);
+      },
+      error: () => this._loading.set(false)
+    });
+  }
+
+  // ── Handle incoming WS events from admin monitor ──────────────────────────
+  private handleAdminEvent(msg: WsMessage): void {
+    switch (msg.event) {
+
+      case 'INITIAL_STATE': {
+        // server sends current online device IDs on connect
+        const onlineIds = msg['onlineIds'] as string[] ?? [];
+        this._devices.update(devices =>
+          devices.map(d => ({
+            ...d,
+            connected: onlineIds.includes(d.deviceId)
+          }))
+        );
+        break;
+      }
+
+      case 'DEVICE_CONNECTED': {
+        const deviceId = msg['deviceId'] as string;
+        this._devices.update(devices => {
+          const exists = devices.find(d => d.deviceId === deviceId);
+          if (exists) {
+            // update existing device
+            return devices.map(d =>
+              d.deviceId === deviceId
+                ? { ...d, connected: true, lastSeen: msg['lastSeen'] as string }
+                : d
+            );
+          }
+          // new device — reload full list to get complete data
+          this.loadDevices();
+          return devices;
+        });
+        break;
+      }
+
+      case 'DEVICE_DISCONNECTED': {
+        const deviceId = msg['deviceId'] as string;
+        this._devices.update(devices =>
+          devices.map(d =>
+            d.deviceId === deviceId
+              ? { ...d, connected: false, lastSeen: msg['lastSeen'] as string }
+              : d
+          )
+        );
+        break;
+      }
+
+      case 'DEVICE_REGISTERED': {
+        // device sent REGISTER — update device info
+        const deviceId = msg['deviceId'] as string;
+        this._devices.update(devices =>
+          devices.map(d =>
+            d.deviceId === deviceId
+              ? {
+                  ...d,
+                  connected:      true,
+                  deviceName:     (msg['deviceName'] as string) || d.deviceName,
+                  model:          (msg['model']      as string) || d.model,
+                  batteryLevel:   (msg['batteryLevel'] as number) ?? d.batteryLevel,
+                  androidVersion: (msg['androidVersion'] as string) || d.androidVersion,
+                  lastSeen:       (msg['lastSeen']   as string) || d.lastSeen
+                }
+              : d
+          )
+        );
+        break;
+      }
+
+      case 'LOCATION_UPDATED': {
+        const deviceId = msg['deviceId'] as string;
+        this._devices.update(devices =>
+          devices.map(d =>
+            d.deviceId === deviceId
+              ? {
+                  ...d,
+                  location: {
+                    latitude:   msg['latitude']  as number,
+                    longitude:  msg['longitude'] as number,
+                    accuracy:   msg['accuracy']  as number,
+                    provider:   msg['provider']  as string,
+                    capturedAt: new Date().toISOString()
+                  }
+                }
+              : d
+          )
+        );
+        break;
+      }
+    }
+  }
+}

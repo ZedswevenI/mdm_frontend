@@ -9,11 +9,11 @@
   }
 }
 
+// ── QR card ──────────────────────────────────────────────────────────────────
 .qr-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
 }
 
 .qr-box {
@@ -39,37 +39,18 @@
   }
 }
 
-.qr-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: var(--danger);
-  text-align: center;
-
-  mat-icon {
-    font-size: 36px;
-  }
-
-  p {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-}
-
-.qr-actions {
-  display: flex;
-  gap: 8px;
-}
-
+// ── Right column ──────────────────────────────────────────────────────────────
 .enroll-right {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.steps {
+// ── Steps list ────────────────────────────────────────────────────────────────
+.enroll-steps {
   list-style: none;
+  padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -99,6 +80,7 @@
   flex-shrink: 0;
 }
 
+// ── Payload table ─────────────────────────────────────────────────────────────
 .payload-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -108,7 +90,7 @@
   font-size: 12px;
 
   &:last-child {
-    border: none;
+    border-bottom: none;
   }
 }
 
