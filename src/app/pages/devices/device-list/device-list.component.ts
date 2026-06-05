@@ -18,7 +18,7 @@ export class DeviceListComponent implements OnInit {
   // private deviceSvc  = inject(DeviceService);
   // private studentSvc = inject(StudentService);
   // private toast      = inject(ToastService);
-  private deviceStore = inject(DeviceStoreService);
+  public deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private toast = inject(ToastService);
 

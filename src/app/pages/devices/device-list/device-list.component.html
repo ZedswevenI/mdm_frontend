@@ -1,15 +1,16 @@
 <div class="mdm-page-header">
   <div class="page-title">
     <h1>Devices</h1>
-    <p>{{ filtered().length }} of {{ devices().length }} device(s)</p>
+    <p>{{ filtered().length }} of {{deviceStore.devices().length }} device(s)</p>
   </div>
   <div class="page-actions">
-    <button class="btn btn-sm d-flex align-items-center gap-2"
-      [class]="autoRefresh() ? 'btn-success' : 'btn-outline-secondary'" (click)="toggleAutoRefresh()">
-      <i class="bi bi-arrow-clockwise" [class.spin]="autoRefresh()"></i>
-      {{ autoRefresh() ? 'Auto-refresh On' : 'Auto-refresh' }}
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+      (click)="deviceStore.loadDevices()">
+      <i class="bi bi-arrow-clockwise" [class.spin]="loading()"></i>
+      Refresh
     </button>
-    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+      (click)="deviceStore.loadDevices()">
       <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
   </div>
@@ -19,7 +20,7 @@
 <div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
   <div class="mdm-stat-card">
     <div class="stat-icon total"><i class="bi bi-phone"></i></div>
-    <div class="stat-value">{{ devices().length }}</div>
+    <div class="stat-value">{{ deviceStore.devices().length }}</div>
     <div class="stat-label">Total Devices</div>
   </div>
   <div class="mdm-stat-card">
