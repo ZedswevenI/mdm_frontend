@@ -343,7 +343,7 @@ export class PolicyStepperFormComponent implements OnInit {
 
     const commands = this.buildCommands();
     const body = { name: this.name.trim(), description: this.description.trim(), commands, batches: this.selectedBatches };
-
+    console.log("body ",body)
     this.saving.set(true);
     const op = this.isEdit ? this.policyService.updatePolicy({ policyId: this.policyId, ...body }) : this.policyService.createPolicy(body);
 

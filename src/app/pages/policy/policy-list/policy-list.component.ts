@@ -104,7 +104,9 @@ export class PolicyListComponent implements OnInit {
   }
 
   allowedAppsCount(policy: PolicyGroup): number {
-    const cmd = policy.commands.find(c => c.type === 'SET_APP_ALLOWLIST');
-    return (cmd?.payload?.['packages'] as string[] ?? []).length;
-  }
+  const cmd = policy.commands.find(c => c.type === 'SET_APP_ALLOWLIST');
+  const apps = cmd?.payload?.['apps'] as { packageName: string }[];
+  const pkgs = cmd?.payload?.['packages'] as string[];
+  return apps?.length ?? pkgs?.length ?? 0;
+}
 }

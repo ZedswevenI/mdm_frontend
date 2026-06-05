@@ -19,7 +19,7 @@ export class PolicyService {
     return this.api.post('/api/web/policy/view', { policyId });
   }
 
-  updatePolicy(body: { policyId: string; name?: string; description?: string; commands?: PolicyCommand[]; isActive?: boolean }): Observable<ApiResponse<unknown>> {
+  updatePolicy(body: { policyId: string; name?: string; description?: string; commands?: PolicyCommand[]; isActive?: boolean; batches?: string[] }): Observable<ApiResponse<unknown>> {
     return this.api.post('/api/web/policy/update', body);
   }
 
