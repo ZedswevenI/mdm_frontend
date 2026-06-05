@@ -243,20 +243,12 @@
       <div class="hw-defaults-box mt-3">
         <div class="mdm-section-label">Hardware Defaults</div>
         <div class="row g-3">
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label">Default Volume (0–100)</label>
             <div class="input-group input-group-sm">
               <input type="number" class="form-control" min="0" max="100" [(ngModel)]="volumeLevel"
                 placeholder="e.g. 50">
               <span class="input-group-text"><i class="bi bi-volume-up"></i></span>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Default Brightness (0–100)</label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control" min="0" max="100" [(ngModel)]="brightnessLevel"
-                placeholder="e.g. 80">
-              <span class="input-group-text"><i class="bi bi-brightness-high"></i></span>
             </div>
           </div>
         </div>
@@ -499,13 +491,6 @@
         <i class="bi bi-volume-up preview-status-icon" style="color: var(--success)"></i>
         <span class="preview-status-name">Volume</span>
         <span class="preview-status-val" style="color: var(--text-primary)">{{ volumeLevel }}%</span>
-      </div>
-      }
-      @if (brightnessLevel != null) {
-      <div class="preview-status-row">
-        <i class="bi bi-brightness-high preview-status-icon" style="color: var(--success)"></i>
-        <span class="preview-status-name">Brightness</span>
-        <span class="preview-status-val" style="color: var(--text-primary)">{{ brightnessLevel }}%</span>
       </div>
       }
     </div>

@@ -47,7 +47,6 @@ export class PolicyStepperFormComponent implements OnInit {
   recentAppsEnabled = false;
   volumeButtonsEnabled = false;
   volumeLevel: number | null = null;
-  brightnessLevel: number | null = null;
   kioskLauncherEnabled = false;
   selectedAllowlistPkgs: string[] = [];
   selectedAllowlistApps: { packageName: string; appUrl: string }[] = [];
@@ -129,7 +128,6 @@ export class PolicyStepperFormComponent implements OnInit {
     this.recentAppsEnabled = false;
     this.volumeButtonsEnabled = false;
     this.volumeLevel = null;
-    this.brightnessLevel = null;
     this.kioskLauncherEnabled = false;
     this.selectedAllowlistPkgs = [];
     this.selectedLauncherPkgs = [];
@@ -184,18 +182,12 @@ export class PolicyStepperFormComponent implements OnInit {
         case 'SET_VOLUME':
           this.volumeLevel = cmd.payload?.['level'] as number;
           break;
-        case 'SET_BRIGHTNESS':
-          this.brightnessLevel = cmd.payload?.['level'] as number;
-          break;
         case 'ENABLE_MDM_LAUNCHER':
           this.kioskLauncherEnabled = true;
           break;
         case 'DISABLE_MDM_LAUNCHER':
           this.kioskLauncherEnabled = false;
           break;
-        // case 'SET_APP_ALLOWLIST':
-        //   this.selectedAllowlistPkgs = (cmd.payload?.['packages'] as string[]) ?? [];
-        //   break;
         case 'SET_APP_ALLOWLIST':
           const apps = cmd.payload?.['apps'] as { packageName: string; appUrl: string }[];
           const pkgs = cmd.payload?.['packages'] as string[];
@@ -218,7 +210,6 @@ export class PolicyStepperFormComponent implements OnInit {
     });
   }
 
-  // ── Stepper navigation ────────────────────────────────────────────────────
   goToStep(num: number): void {
     if (num === 1 || this.name.trim()) this.activeStep.set(num);
     else this.toast.warning('Please enter a policy name first');
@@ -236,7 +227,6 @@ export class PolicyStepperFormComponent implements OnInit {
     if (this.activeStep() > 1) this.activeStep.update((s) => s - 1);
   }
 
-  // ── Batch toggle ──────────────────────────────────────────────────────────
   toggleBatch(batchId: string): void {
     const idx = this.selectedBatches.indexOf(batchId);
     if (idx >= 0) this.selectedBatches.splice(idx, 1);
@@ -246,13 +236,6 @@ export class PolicyStepperFormComponent implements OnInit {
   isBatchSelected(id: string): boolean {
     return this.selectedBatches.includes(id);
   }
-
-  // ── App multi-select ──────────────────────────────────────────────────────
-  // toggleAllowlist(pkg: string): void {
-  //   const idx = this.selectedAllowlistPkgs.indexOf(pkg);
-  //   if (idx >= 0) this.selectedAllowlistPkgs.splice(idx, 1);
-  //   else this.selectedAllowlistPkgs.push(pkg);
-  // }
 
   toggleAllowlist(app: CatalogApp): void {
     const idx = this.selectedAllowlistApps.findIndex((a) => a.packageName === app.packageName);
@@ -265,10 +248,6 @@ export class PolicyStepperFormComponent implements OnInit {
       });
     }
   }
-
-  // isAllowlisted(pkg: string): boolean {
-  //   return this.selectedAllowlistPkgs.includes(pkg);
-  // }
 
   isAllowlisted(packageName: string): boolean {
     return this.selectedAllowlistApps.some((a) => a.packageName === packageName);
@@ -284,10 +263,6 @@ export class PolicyStepperFormComponent implements OnInit {
     return this.selectedLauncherPkgs.includes(pkg);
   }
 
-  // selectAllApps(): void {
-  //   this.selectedAllowlistPkgs = this.catalogApps().map((a) => a.packageName);
-  // }
-
   selectAllApps(): void {
     this.selectedAllowlistApps = this.catalogApps().map((a) => ({
       packageName: a.packageName,
@@ -295,20 +270,14 @@ export class PolicyStepperFormComponent implements OnInit {
     }));
   }
 
-  // clearAllApps(): void {
-  //   this.selectedAllowlistPkgs = [];
-  // }
-
   clearAllApps(): void {
     this.selectedAllowlistApps = [];
   }
 
-  // ── Wallpaper ─────────────────────────────────────────────────────────────
   selectWallpaper(url: string): void {
     this.selectedWallpaperUrl = this.selectedWallpaperUrl === url ? '' : url;
   }
 
-  // ── Build commands ────────────────────────────────────────────────────────
   private buildCommands(): PolicyCommand[] {
     const cmds: PolicyCommand[] = [
       { type: this.wifiEnabled ? 'ENABLE_WIFI' : 'DISABLE_WIFI', payload: {} },
@@ -322,8 +291,6 @@ export class PolicyStepperFormComponent implements OnInit {
     ];
 
     if (this.volumeLevel != null && String(this.volumeLevel).trim() !== '') cmds.push({ type: 'SET_VOLUME', payload: { level: Number(this.volumeLevel) } });
-    if (this.brightnessLevel != null && String(this.brightnessLevel).trim() !== '') cmds.push({ type: 'SET_BRIGHTNESS', payload: { level: Number(this.brightnessLevel) } });
-    // if (this.selectedAllowlistPkgs.length > 0) cmds.push({ type: 'SET_APP_ALLOWLIST', payload: { packages: [...this.selectedAllowlistPkgs] } });
     if (this.selectedAllowlistApps.length > 0)
       cmds.push({
         type: 'SET_APP_ALLOWLIST',
@@ -334,19 +301,16 @@ export class PolicyStepperFormComponent implements OnInit {
     return cmds;
   }
 
-  // ── Save ──────────────────────────────────────────────────────────────────
   save(): void {
     if (!this.name.trim()) {
       this.toast.error('Policy name is required');
       return;
     }
-
     const commands = this.buildCommands();
     const body = { name: this.name.trim(), description: this.description.trim(), commands, batches: this.selectedBatches };
-    console.log("body ",body)
+    console.log('body ', body);
     this.saving.set(true);
     const op = this.isEdit ? this.policyService.updatePolicy({ policyId: this.policyId, ...body }) : this.policyService.createPolicy(body);
-
     op.subscribe({
       next: (res) => {
         if (res.success) {
@@ -364,7 +328,6 @@ export class PolicyStepperFormComponent implements OnInit {
     });
   }
 
-  // ── Preview helpers ───────────────────────────────────────────────────────
   previewItems = computed(() => [
     { label: 'Wi-Fi', on: this.wifiEnabled, icon: 'bi-wifi' },
     { label: 'Mobile Data', on: this.mobileDataEnabled, icon: 'bi-reception-4' },

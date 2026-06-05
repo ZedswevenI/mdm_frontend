@@ -113,7 +113,8 @@ export interface StudentViewData { student: Student; device: Device | null; }
 // ── Batch ─────────────────────────────────────────────────────────────────────
 export interface Batch {
   _id:       string;
-  batchId:   string;
+  batchId: string;
+  batchCode:   string;
   batchName: string;
   isActive:  boolean;
 }

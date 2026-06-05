@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { ApiResponse, PolicyListData, PolicyViewData, PolicyApplyResult, PolicyCommand } from '../models';
+import { Batch } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class PolicyService {
@@ -33,5 +34,9 @@ export class PolicyService {
 
   duplicatePolicy(policyId: string): Observable<ApiResponse<unknown>> {
     return this.api.post('/api/web/policy/duplicate', { policyId });
+  }
+
+  getUnmappedBatches(policyId?: string): Observable<ApiResponse<{ total: number; batches: Batch[] }>> {
+    return this.api.post('/api/web/policy/unmapped-batches', policyId ? { policyId } : {});
   }
 }

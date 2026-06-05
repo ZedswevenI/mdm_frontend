@@ -5,23 +5,29 @@ import { PolicyService } from '../../../core/services/policy.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { PolicyGroup } from '../../../core/models';
+import { Batch } from '../../../core/models';
 
 @Component({
   selector: 'app-policy-list',
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './policy-list.component.html',
-  styleUrl: './policy-list.component.scss',
+  styleUrl: './policy-list.component.scss'
 })
 export class PolicyListComponent implements OnInit {
   private policyService = inject(PolicyService);
-  private toast         = inject(ToastService);
-  private confirmSvc    = inject(ConfirmService);
-  policies  = signal<PolicyGroup[]>([]);
-  loading   = signal(true);
-  applying  = signal<string | null>(null);
+  private toast = inject(ToastService);
+  private confirmSvc = inject(ConfirmService);
+  policies = signal<PolicyGroup[]>([]);
+  loading = signal(true);
+  applying = signal<string | null>(null);
   duplicating = signal<string | null>(null);
-  viewMode  = signal<'grid' | 'list'>('grid');
+  viewMode = signal<'grid' | 'list'>('grid');
+  mappingPolicy = signal<PolicyGroup | null>(null);
+  unmappedBatches = signal<Batch[]>([]);
+  selectedMapping = signal<string[]>([]);
+  mappingLoading = signal(false);
+  mappingSaving = signal(false);
 
   ngOnInit(): void {
     const saved = localStorage.getItem('policy_view_mode');
@@ -42,7 +48,7 @@ export class PolicyListComponent implements OnInit {
         if (res.success && res.data) this.policies.set(res.data.policies);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => this.loading.set(false)
     });
   }
 
@@ -58,7 +64,7 @@ export class PolicyListComponent implements OnInit {
       error: (e) => {
         this.toast.error(e.error?.message || 'Apply failed');
         this.applying.set(null);
-      },
+      }
     });
   }
 
@@ -77,36 +83,94 @@ export class PolicyListComponent implements OnInit {
       error: (e) => {
         this.toast.error(e.error?.message || 'Duplicate failed');
         this.duplicating.set(null);
-      },
+      }
     });
   }
 
   async deactivate(policy: PolicyGroup): Promise<void> {
-    const confirmed = await this.confirmSvc.confirm({
-      title: 'Deactivate Policy',
-      message: `Deactivate "${policy.name}"? It will no longer be applicable to devices.`,
-      confirmLabel: 'Deactivate',
-      cancelLabel: 'Cancel',
-      type: 'warning'
-    }).toPromise();
+    const confirmed = await this.confirmSvc
+      .confirm({
+        title: 'Deactivate Policy',
+        message: `Deactivate "${policy.name}"? It will no longer be applicable to devices.`,
+        confirmLabel: 'Deactivate',
+        cancelLabel: 'Cancel',
+        type: 'warning'
+      })
+      .toPromise();
     if (!confirmed) return;
     this.policyService.updatePolicy({ policyId: policy.policyId, isActive: false }).subscribe({
       next: (res) => {
-        if (res.success) { this.toast.success('Policy deactivated'); this.load(); }
-        else this.toast.error('Failed to deactivate');
+        if (res.success) {
+          this.toast.success('Policy deactivated');
+          this.load();
+        } else this.toast.error('Failed to deactivate');
       },
-      error: () => this.toast.error('Failed to deactivate'),
+      error: () => this.toast.error('Failed to deactivate')
     });
   }
 
   wallpaperUrl(policy: PolicyGroup): string | null {
-    return policy.commands.find(c => c.type === 'SET_WALLPAPER')?.payload?.['url'] as string ?? null;
+    return (policy.commands.find((c) => c.type === 'SET_WALLPAPER')?.payload?.['url'] as string) ?? null;
   }
 
   allowedAppsCount(policy: PolicyGroup): number {
-  const cmd = policy.commands.find(c => c.type === 'SET_APP_ALLOWLIST');
-  const apps = cmd?.payload?.['apps'] as { packageName: string }[];
-  const pkgs = cmd?.payload?.['packages'] as string[];
-  return apps?.length ?? pkgs?.length ?? 0;
-}
+    const cmd = policy.commands.find((c) => c.type === 'SET_APP_ALLOWLIST');
+    const apps = cmd?.payload?.['apps'] as { packageName: string }[];
+    const pkgs = cmd?.payload?.['packages'] as string[];
+    return apps?.length ?? pkgs?.length ?? 0;
+  }
+
+  openMapBatches(policy: PolicyGroup): void {
+    this.mappingPolicy.set(policy);
+    this.selectedMapping.set([...policy.batches]);
+    this.mappingLoading.set(true);
+    this.policyService.getUnmappedBatches(policy.policyId).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.unmappedBatches.set(res.data.batches);
+        }
+        this.mappingLoading.set(false);
+      },
+      error: () => this.mappingLoading.set(false)
+    });
+  }
+
+  closeMapBatches(): void {
+    this.mappingPolicy.set(null);
+    this.unmappedBatches.set([]);
+    this.selectedMapping.set([]);
+  }
+
+  toggleMappingBatch(batchId: string): void {
+    const current = this.selectedMapping();
+    const idx = current.indexOf(batchId);
+    if (idx >= 0) this.selectedMapping.set(current.filter((b) => b !== batchId));
+    else this.selectedMapping.set([...current, batchId]);
+  }
+
+  isMappingSelected(batchId: string): boolean {
+    return this.selectedMapping().includes(batchId);
+  }
+
+  saveMapping(): void {
+    const policy = this.mappingPolicy();
+    if (!policy) return;
+    this.mappingSaving.set(true);
+    this.policyService.assignBatch(policy.policyId, this.selectedMapping()).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.toast.success('Batches mapped successfully');
+          this.closeMapBatches();
+          this.load();
+        } else {
+          this.toast.error(res.message || 'Mapping failed');
+        }
+        this.mappingSaving.set(false);
+      },
+      error: (e) => {
+        this.toast.error(e.error?.message || 'Mapping failed');
+        this.mappingSaving.set(false);
+      }
+    });
+  }
 }

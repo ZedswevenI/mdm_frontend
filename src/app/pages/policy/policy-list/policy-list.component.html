@@ -109,6 +109,11 @@
         }
         Copy
       </button>
+      <!-- In grid view policy-actions div, add before Apply button -->
+      <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="openMapBatches(p)"
+        title="Map Batches">
+        <i class="bi bi-diagram-3"></i> Batches
+      </button>
       <button class="btn btn-primary btn-sm d-flex align-items-center gap-1 ms-auto" (click)="apply(p.policyId)"
         [disabled]="applying() === p.policyId || !p.isActive">
         @if (applying() === p.policyId) {
@@ -182,6 +187,10 @@
                 [disabled]="duplicating() === p.policyId" title="Duplicate">
                 <i class="bi bi-copy"></i>
               </button>
+              <!-- In list view actions div, add before Apply button -->
+              <button class="btn btn-outline-secondary btn-sm" (click)="openMapBatches(p)" title="Map Batches">
+                <i class="bi bi-diagram-3"></i>
+              </button>
               <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" (click)="apply(p.policyId)"
                 [disabled]="applying() === p.policyId || !p.isActive">
                 @if (applying() === p.policyId) {
@@ -197,6 +206,71 @@
       </tbody>
     </table>
   </div>
+</div>
+}
+<!-- ── Map Batches Modal ───────────────────────────────────────────────────── -->
+@if (mappingPolicy()) {
+<div class="modal-backdrop-custom" (click)="closeMapBatches()"></div>
+<div class="modal-panel">
+
+  <div class="modal-panel-header">
+    <div>
+      <div class="modal-panel-title">Map Batches</div>
+      <div class="modal-panel-sub">{{ mappingPolicy()!.name }}</div>
+    </div>
+    <button class="btn-icon" (click)="closeMapBatches()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="modal-panel-body">
+    @if (mappingLoading()) {
+    <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 13px;">
+      <span class="spinner-border spinner-border-sm"></span> Loading batches…
+    </div>
+    } @else if (unmappedBatches().length === 0) {
+    <div class="mdm-empty-state" style="padding: 24px 0;">
+      <i class="bi bi-diagram-3 empty-icon" style="font-size: 28px;"></i>
+      <p class="text-muted mt-2" style="font-size: 13px;">All batches are already mapped to other policies.</p>
+    </div>
+    } @else {
+    <p class="text-muted mb-3" style="font-size: 12px;">
+      Only unmapped batches are shown. Each batch can be assigned to one policy only.
+    </p>
+    <div class="batch-map-list">
+      @for (b of unmappedBatches(); track b.batchId) {
+      <div class="batch-map-row" [class.selected]="isMappingSelected(b.batchId)"
+        (click)="toggleMappingBatch(b.batchId)">
+        <div class="batch-map-check">
+          <i class="bi"
+            [class]="isMappingSelected(b.batchId) ? 'bi-check-square-fill text-primary' : 'bi-square text-muted'"></i>
+        </div>
+        <div class="batch-map-info">
+          <div class="batch-map-name">{{ b.batchName }}</div>
+          @if (b.batchCode) {
+          <div class="batch-map-code">{{ b.batchCode }}</div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="modal-panel-footer">
+    <span class="text-muted" style="font-size: 12px;">{{ selectedMapping().length }} selected</span>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm" (click)="closeMapBatches()">Cancel</button>
+      <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="saveMapping()"
+        [disabled]="mappingSaving()">
+        @if (mappingSaving()) {
+        <span class="spinner-border spinner-border-sm"></span>
+        }
+        Save Mapping
+      </button>
+    </div>
+  </div>
+
 </div>
 }
 
