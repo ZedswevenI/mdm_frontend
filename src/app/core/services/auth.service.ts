@@ -16,7 +16,10 @@ export class AuthService {
   constructor() {
     const token = localStorage.getItem('mdm_token');
     if (token) {
-      this.deviceStore.init(token);
+      // Defer until construction finishes — calling deviceStore.init() here
+      // fires an HTTP request through authInterceptor, which injects AuthService
+      // and triggers NG0200 (circular dependency) while we're still constructing.
+      queueMicrotask(() => this.deviceStore.init(token));
     }
   }
 
