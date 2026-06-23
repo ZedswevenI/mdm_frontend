@@ -184,6 +184,19 @@
             </div>
           </div>
         </div>
+        <div class="toggle-row" [class.row-on]="safeBootAllowed">
+          <div class="toggle-icon"><i class="bi bi-shield-exclamation"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow Safe Mode</div>
+            <div class="toggle-desc">Permit rebooting into Safe Mode. Safe Mode disables this app and all restrictions — disable for students.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="safeBootAllowed"
+                id="sw-safeboot">
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     }

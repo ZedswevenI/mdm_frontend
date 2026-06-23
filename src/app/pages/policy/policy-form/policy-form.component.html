@@ -103,6 +103,17 @@
                 <mat-slide-toggle [(ngModel)]="factoryResetAllowed" color="primary"></mat-slide-toggle>
               </td>
             </tr>
+            <tr [class.enabled]="safeBootAllowed">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>gpp_bad</mat-icon></div>
+                <span>Allow Safe Mode</span>
+              </td>
+              <td class="setting-desc-cell">Let users reboot into Safe Mode. Safe Mode disables this app along with all restrictions, so disabling this is recommended.
+              </td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="safeBootAllowed" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
 
             <!-- Interface -->
             <tr class="category-header-row">

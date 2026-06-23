@@ -43,6 +43,7 @@ export class PolicyStepperFormComponent implements OnInit {
   mobileDataEnabled = false;
   usbDebuggingEnabled = false;
   factoryResetAllowed = false;
+  safeBootAllowed = false;
   statusBarEnabled = false;
   recentAppsEnabled = false;
   volumeButtonsEnabled = false;
@@ -124,6 +125,7 @@ export class PolicyStepperFormComponent implements OnInit {
     this.mobileDataEnabled = false;
     this.usbDebuggingEnabled = false;
     this.factoryResetAllowed = false;
+    this.safeBootAllowed = false;
     this.statusBarEnabled = false;
     this.recentAppsEnabled = false;
     this.volumeButtonsEnabled = false;
@@ -160,6 +162,12 @@ export class PolicyStepperFormComponent implements OnInit {
           break;
         case 'BLOCK_FACTORY_RESET':
           this.factoryResetAllowed = false;
+          break;
+        case 'ALLOW_SAFE_BOOT':
+          this.safeBootAllowed = true;
+          break;
+        case 'BLOCK_SAFE_BOOT':
+          this.safeBootAllowed = false;
           break;
         case 'ENABLE_STATUS_BAR':
           this.statusBarEnabled = true;
@@ -284,6 +292,7 @@ export class PolicyStepperFormComponent implements OnInit {
       { type: this.mobileDataEnabled ? 'ENABLE_MOBILE_DATA' : 'DISABLE_MOBILE_DATA', payload: {} },
       { type: this.usbDebuggingEnabled ? 'ALLOW_USB_DEBUGGING' : 'BLOCK_USB_DEBUGGING', payload: {} },
       { type: this.factoryResetAllowed ? 'ALLOW_FACTORY_RESET' : 'BLOCK_FACTORY_RESET', payload: {} },
+      { type: this.safeBootAllowed ? 'ALLOW_SAFE_BOOT' : 'BLOCK_SAFE_BOOT', payload: {} },
       { type: this.statusBarEnabled ? 'ENABLE_STATUS_BAR' : 'DISABLE_STATUS_BAR', payload: {} },
       { type: this.recentAppsEnabled ? 'ENABLE_RECENT_APPS' : 'DISABLE_RECENT_APPS', payload: {} },
       { type: this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS', payload: {} },
@@ -333,6 +342,7 @@ export class PolicyStepperFormComponent implements OnInit {
     { label: 'Mobile Data', on: this.mobileDataEnabled, icon: 'bi-reception-4' },
     { label: 'USB Debugging', on: this.usbDebuggingEnabled, icon: 'bi-usb-symbol' },
     { label: 'Factory Reset', on: this.factoryResetAllowed, icon: 'bi-arrow-counterclockwise' },
+    { label: 'Safe Mode', on: this.safeBootAllowed, icon: 'bi-shield-exclamation' },
     { label: 'Status Bar', on: this.statusBarEnabled, icon: 'bi-layout-text-window-reverse' },
     { label: 'Task Switcher', on: this.recentAppsEnabled, icon: 'bi-grid-3x3' },
     { label: 'Volume Keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' },
