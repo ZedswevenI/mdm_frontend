@@ -197,6 +197,19 @@
             </div>
           </div>
         </div>
+        <div class="toggle-row" [class.row-on]="appStoresAllowed">
+          <div class="toggle-icon"><i class="bi bi-shop"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow App Stores</div>
+            <div class="toggle-desc">Permit Play Store and Galaxy Store. Disabling hides both so apps can only come from the managed catalog.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="appStoresAllowed"
+                id="sw-appstores">
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     }

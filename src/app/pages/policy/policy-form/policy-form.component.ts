@@ -45,6 +45,7 @@ export class PolicyFormComponent implements OnInit {
   usbDebuggingEnabled = false;
   factoryResetAllowed = false;
   safeBootAllowed = false;
+  appStoresAllowed = false;
   kioskLauncherEnabled = false;
   recentAppsEnabled = false;
   volumeButtonsEnabled = false;
@@ -84,6 +85,7 @@ export class PolicyFormComponent implements OnInit {
           this.usbDebuggingEnabled = false;
           this.factoryResetAllowed = false;
           this.safeBootAllowed = false;
+          this.appStoresAllowed = false;
           this.kioskLauncherEnabled = false;
           this.recentAppsEnabled = true;
           this.volumeButtonsEnabled = true;
@@ -104,6 +106,8 @@ export class PolicyFormComponent implements OnInit {
             if (cmd.type === 'BLOCK_FACTORY_RESET') this.factoryResetAllowed = false;
             if (cmd.type === 'ALLOW_SAFE_BOOT') this.safeBootAllowed = true;
             if (cmd.type === 'BLOCK_SAFE_BOOT') this.safeBootAllowed = false;
+            if (cmd.type === 'ALLOW_APP_STORES') this.appStoresAllowed = true;
+            if (cmd.type === 'BLOCK_APP_STORES') this.appStoresAllowed = false;
             if (cmd.type === 'ENABLE_MDM_LAUNCHER') this.kioskLauncherEnabled = true;
             if (cmd.type === 'DISABLE_MDM_LAUNCHER') this.kioskLauncherEnabled = false;
             if (cmd.type === 'ENABLE_RECENT_APPS') this.recentAppsEnabled = true;
@@ -148,6 +152,7 @@ export class PolicyFormComponent implements OnInit {
       { type: this.usbDebuggingEnabled ? 'ALLOW_USB_DEBUGGING' : 'BLOCK_USB_DEBUGGING', payload: {} },
       { type: this.factoryResetAllowed ? 'ALLOW_FACTORY_RESET' : 'BLOCK_FACTORY_RESET', payload: {} },
       { type: this.safeBootAllowed ? 'ALLOW_SAFE_BOOT' : 'BLOCK_SAFE_BOOT', payload: {} },
+      { type: this.appStoresAllowed ? 'ALLOW_APP_STORES' : 'BLOCK_APP_STORES', payload: {} },
       { type: this.kioskLauncherEnabled ? 'ENABLE_MDM_LAUNCHER' : 'DISABLE_MDM_LAUNCHER', payload: {} },
       { type: this.recentAppsEnabled ? 'ENABLE_RECENT_APPS' : 'DISABLE_RECENT_APPS', payload: {} },
       { type: this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS', payload: {} },

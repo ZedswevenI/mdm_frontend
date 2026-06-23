@@ -6,6 +6,10 @@ import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Student } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
+import { CommandService } from '../../../core/services/command.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
+
+const MDM_APK_URL = 'https://z7imobileapps.s3.ap-south-1.amazonaws.com/mdm.apk';
 
 @Component({
   selector: 'app-device-list',
@@ -21,6 +25,10 @@ export class DeviceListComponent implements OnInit {
   public deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private toast = inject(ToastService);
+  private commandSvc = inject(CommandService);
+  private confirmSvc = inject(ConfirmService);
+
+  mdmUpdateLoading = signal(false);
 
   // devices = signal<Device[]>([]);
   // students = signal<Student[]>([]);
@@ -104,5 +112,31 @@ export class DeviceListComponent implements OnInit {
     if (!status || status === 'UNLOCKED') return '';
     if (status === 'HARD_LOCK') return 'Hard Locked';
     return 'Soft Locked';
+  }
+
+  async updateMdmAppAll(): Promise<void> {
+    const confirmed = await this.confirmSvc.confirm({
+      title: 'Update MDM App — All Devices',
+      message: `This will silently install the latest MDM build (${MDM_APK_URL}) on every currently connected device.`,
+      confirmLabel: 'Broadcast Update',
+      type: 'warning'
+    }).toPromise();
+    if (!confirmed) return;
+
+    this.mdmUpdateLoading.set(true);
+    this.commandSvc.broadcastCommand({
+      type: 'INSTALL_APP',
+      payload: { url: MDM_APK_URL }
+    }).subscribe({
+      next: (res) => {
+        this.mdmUpdateLoading.set(false);
+        const count = res.data?.count ?? 0;
+        this.toast.success(`Update broadcast to ${count} online device(s)`);
+      },
+      error: (e) => {
+        this.mdmUpdateLoading.set(false);
+        this.toast.error(e.error?.message || 'Broadcast failed');
+      }
+    });
   }
 }

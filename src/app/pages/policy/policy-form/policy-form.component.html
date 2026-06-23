@@ -114,6 +114,17 @@
                 <mat-slide-toggle [(ngModel)]="safeBootAllowed" color="primary"></mat-slide-toggle>
               </td>
             </tr>
+            <tr [class.enabled]="appStoresAllowed">
+              <td class="setting-name-cell">
+                <div class="icon-wrap"><mat-icon>storefront</mat-icon></div>
+                <span>Allow App Stores</span>
+              </td>
+              <td class="setting-desc-cell">Let users open Play Store / Galaxy Store. Disabling hides both so apps can only come from the managed catalog.
+              </td>
+              <td class="setting-control-cell text-right">
+                <mat-slide-toggle [(ngModel)]="appStoresAllowed" color="primary"></mat-slide-toggle>
+              </td>
+            </tr>
 
             <!-- Interface -->
             <tr class="category-header-row">

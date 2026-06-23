@@ -130,6 +130,8 @@ export class PolicyDetailComponent implements OnInit {
       BLOCK_FACTORY_RESET: { label: 'Factory Reset Blocked', description: 'Factory reset is prevented.', icon: 'bi-arrow-counterclockwise', color: 'success' },
       ALLOW_SAFE_BOOT: { label: 'Safe Mode Allowed', description: 'Device can be rebooted into Safe Mode, which disables this app.', icon: 'bi-shield-exclamation', color: 'warning' },
       BLOCK_SAFE_BOOT: { label: 'Safe Mode Blocked', description: 'Safe Mode option is removed from the power menu.', icon: 'bi-shield-check', color: 'success' },
+      ALLOW_APP_STORES: { label: 'App Stores Visible', description: 'Play Store and Galaxy Store are visible and usable.', icon: 'bi-shop', color: 'warning' },
+      BLOCK_APP_STORES: { label: 'App Stores Hidden', description: 'Play Store and Galaxy Store are hidden — no sideloading outside the catalog.', icon: 'bi-shop-window', color: 'success' },
       ENABLE_MDM_LAUNCHER: { label: 'Kiosk Launcher Enabled', description: 'Device locked into MDM kiosk home screen.', icon: 'bi-tv', color: 'info' },
       DISABLE_MDM_LAUNCHER: { label: 'Kiosk Launcher Disabled', description: 'Default system launcher is used.', icon: 'bi-tv', color: 'muted' },
       ENABLE_RECENT_APPS: { label: 'Task Switcher Enabled', description: 'Users can switch between recent apps.', icon: 'bi-grid-3x3', color: 'success' },
