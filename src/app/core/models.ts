@@ -40,6 +40,7 @@ export interface Device {
   connected:      boolean;
   lastSeen:       string;
   registeredAt:   string;
+  updatedAt?:     string;
   location?:      DeviceLocation;
   lockStatus?:    'UNLOCKED' | 'SOFT_LOCK' | 'HARD_LOCK';
   lockReason?:    string | null;

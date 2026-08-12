@@ -4,8 +4,7 @@
     <p>{{ filtered().length }} of {{deviceStore.devices().length }} device(s)</p>
   </div>
   <div class="page-actions">
-    <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2"
-      [disabled]="mdmUpdateLoading()"
+    <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" [disabled]="mdmUpdateLoading()"
       (click)="updateMdmAppAll()">
       <i class="bi bi-arrow-repeat" [class.spin]="mdmUpdateLoading()"></i>
       Update MDM App
@@ -15,9 +14,10 @@
       <i class="bi bi-arrow-clockwise" [class.spin]="loading()"></i>
       Refresh
     </button>
-    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
-      (click)="deviceStore.loadDevices()">
-      <i class="bi bi-arrow-clockwise"></i> Refresh
+    <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-2"
+      [disabled]="exporting() || filtered().length === 0" (click)="exportExcel()">
+      <i class="bi bi-file-earmark-excel"></i>
+      Export Excel
     </button>
   </div>
 </div>
@@ -71,6 +71,15 @@
       <option value="unlocked">Unlocked</option>
     </select>
   </div>
+  <div class="filter-select">
+    <select class="form-select" [ngModel]="mdmVersionFilter()" (ngModelChange)="mdmVersionFilter.set($event)">
+      <option value="all">All MDM Versions</option>
+      @for (v of mdmVersions(); track v) {
+      <option [value]="v">{{ v }}</option>
+      }
+      <option [value]="NO_VERSION">No Version Updated</option>
+    </select>
+  </div>
 </div>
 
 <!-- States -->
@@ -91,19 +100,24 @@
     <table class="mdm-table">
       <thead>
         <tr>
+          <th>S.No</th>
           <th>Device</th>
           <th>Model</th>
           <th>Android</th>
+          <th>MDM Version</th>
           <th>Battery</th>
           <th>Assigned Student</th>
           <th>Status</th>
           <th>Last Seen</th>
+          <th>Updated At</th>
+          <th>Actions</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
-        @for (device of filtered(); track device.deviceId) {
+        @for (device of filtered(); track device.deviceId; let i = $index) {
         <tr>
+          <td>{{ i + 1 }}</td>
           <td>
             <div class="td-primary">{{ device.deviceName }}</div>
             <div class="td-mono text-muted" style="font-size: 0.75rem;">
@@ -112,6 +126,7 @@
           </td>
           <td>{{ device.manufacturer }} {{ device.model }}</td>
           <td>{{ device.androidVersion }}</td>
+          <td>{{ device.mdmVersion || '—' }}</td>
           <td>
             @if (device.batteryLevel !== null) {
             <span class="battery-val" [style.color]="batteryColor(device.batteryLevel)">
@@ -146,6 +161,16 @@
           </td>
           <td class="text-muted" style="font-size: 0.875rem;">
             {{ device.lastSeen | date:'MMM d, HH:mm' }}
+          </td>
+          <td class="text-muted" style="font-size: 0.875rem;">
+            {{ device.updatedAt | date:'MMM d, HH:mm' }}
+          </td>
+          <td>
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1"
+              [disabled]="mdmUpdatingDeviceId() === device.deviceId" (click)="updateMdmApp(device)">
+              <i class="bi bi-arrow-repeat" [class.spin]="mdmUpdatingDeviceId() === device.deviceId"></i>
+              Update MDM
+            </button>
           </td>
           <td>
             <a [routerLink]="['/devices', device.deviceId]"

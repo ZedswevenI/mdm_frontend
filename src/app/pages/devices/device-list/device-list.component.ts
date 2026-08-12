@@ -2,14 +2,16 @@ import { Component, OnInit, OnDestroy, signal, inject, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import * as XLSX from 'xlsx';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Student } from '../../../core/models';
+import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { CommandService } from '../../../core/services/command.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 
 const MDM_APK_URL = 'https://z7imobileapps.s3.ap-south-1.amazonaws.com/mdm.apk';
+const NO_VERSION = '__none__';
 
 @Component({
   selector: 'app-device-list',
@@ -29,6 +31,7 @@ export class DeviceListComponent implements OnInit {
   private confirmSvc = inject(ConfirmService);
 
   mdmUpdateLoading = signal(false);
+  readonly NO_VERSION = NO_VERSION;
 
   // devices = signal<Device[]>([]);
   // students = signal<Student[]>([]);
@@ -62,19 +65,31 @@ export class DeviceListComponent implements OnInit {
     const s = this.search().toLowerCase();
     const sf = this.statusFilter();
     const lf = this.lockFilter();
+    const mf = this.mdmVersionFilter();
     return devices.filter((d) => {
       const matchSearch = !s || d.deviceName.toLowerCase().includes(s) || d.model.toLowerCase().includes(s) || d.deviceId.toLowerCase().includes(s);
       const matchStatus = sf === 'all' || (sf === 'online' && d.connected) || (sf === 'offline' && !d.connected);
       const matchLock = lf === 'all' || (lf === 'locked' && d.lockStatus && d.lockStatus !== 'UNLOCKED') || (lf === 'unlocked' && (!d.lockStatus || d.lockStatus === 'UNLOCKED'));
-      return matchSearch && matchStatus && matchLock;
+      const matchMdmVersion = mf === 'all' || (mf === NO_VERSION ? !d.mdmVersion : d.mdmVersion === mf);
+      return matchSearch && matchStatus && matchLock && matchMdmVersion;
     });
   });
   search = signal('');
   statusFilter = signal<'all' | 'online' | 'offline'>('all');
   lockFilter = signal<'all' | 'locked' | 'unlocked'>('all');
+  mdmVersionFilter = signal<string>('all');
   onlineStat = this.deviceStore.onlineCount;
   offlineStat = this.deviceStore.offlineCount;
   lockedStat = computed(() => this.deviceStore.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED').length);
+
+  mdmVersions = computed(() => {
+    const versions = new Set(
+      this.deviceStore.devices()
+        .map((d) => d.mdmVersion)
+        .filter((v): v is string => !!v)
+    );
+    return Array.from(versions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  });
 
   ngOnInit(): void {
     this.loadStudents();
@@ -114,6 +129,55 @@ export class DeviceListComponent implements OnInit {
     return 'Soft Locked';
   }
 
+  exporting = signal(false);
+
+  exportExcel(): void {
+    const devices = this.filtered();
+    if (!devices.length) {
+      this.toast.error('No devices to export');
+      return;
+    }
+
+    this.exporting.set(true);
+
+    const rows = devices.map((d, i) => {
+      const student = this.studentForDevice(d.deviceId);
+      return {
+        '#':              i + 1,
+        'Device Name':    d.deviceName,
+        'Device ID':      d.deviceId,
+        'Manufacturer':   d.manufacturer,
+        'Model':          d.model,
+        'Android':        d.androidVersion,
+        'MDM Version':    d.mdmVersion || '—',
+        'Battery (%)':    d.batteryLevel ?? '—',
+        'Assigned Student': student?.name ?? '—',
+        'Enrollment No':  student?.enrollmentNumber ?? '—',
+        'Status':         d.connected ? 'Online' : 'Offline',
+        'Lock Status':    this.lockLabel(d.lockStatus) || 'Unlocked',
+        'Last Seen':      d.lastSeen ? new Date(d.lastSeen).toLocaleString() : '—',
+        'Updated At':     d.updatedAt ? new Date(d.updatedAt).toLocaleString() : '—',
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Devices');
+
+    ws['!cols'] = [
+      { wch: 5 }, { wch: 22 }, { wch: 20 }, { wch: 14 }, { wch: 16 },
+      { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 22 }, { wch: 16 },
+      { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 20 },
+    ];
+
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `devices-${date}.xlsx`;
+    XLSX.writeFile(wb, filename);
+
+    this.toast.success(`Exported ${rows.length} device(s) to ${filename}`);
+    this.exporting.set(false);
+  }
+
   async updateMdmAppAll(): Promise<void> {
     const confirmed = await this.confirmSvc.confirm({
       title: 'Update MDM App — All Devices',
@@ -136,6 +200,33 @@ export class DeviceListComponent implements OnInit {
       error: (e) => {
         this.mdmUpdateLoading.set(false);
         this.toast.error(e.error?.message || 'Broadcast failed');
+      }
+    });
+  }
+
+  mdmUpdatingDeviceId = signal<string | null>(null);
+
+  async updateMdmApp(device: Device): Promise<void> {
+    const confirmed = await this.confirmSvc.confirm({
+      title: 'Update MDM App',
+      message: `This will silently install the latest MDM build on "${device.deviceName}".`,
+      confirmLabel: 'Update',
+      type: 'warning'
+    }).toPromise();
+    if (!confirmed) return;
+
+    this.mdmUpdatingDeviceId.set(device.deviceId);
+    this.commandSvc.sendCommand(device.deviceId, {
+      type: 'INSTALL_APP',
+      payload: { url: MDM_APK_URL }
+    }).subscribe({
+      next: () => {
+        this.mdmUpdatingDeviceId.set(null);
+        this.toast.success(`Update sent to ${device.deviceName}`);
+      },
+      error: (e) => {
+        this.mdmUpdatingDeviceId.set(null);
+        this.toast.error(e.error?.message || 'Update failed');
       }
     });
   }
