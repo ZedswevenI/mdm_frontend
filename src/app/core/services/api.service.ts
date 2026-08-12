@@ -5,7 +5,7 @@ import { SettingsService } from './settings.service';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private http     = inject(HttpClient);
+  private http = inject(HttpClient);
   private settings = inject(SettingsService);
 
   private get base(): string { return this.settings.baseUrl(); }
@@ -19,6 +19,7 @@ export class ApiService {
   }
 
   put<T>(path: string, body: unknown = {}): Observable<T> {
+
     return this.http.put<T>(`${this.base}${path}`, body);
   }
 

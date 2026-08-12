@@ -102,6 +102,8 @@
               device()!.sdkVersion || '—' }}</span></div>
           <div class="info-row"><span class="info-label">Serial</span><span class="info-val td-mono">{{
               device()!.serialNumber || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">MDM Version</span><span class="info-val td-mono">{{
+              device()!.mdmVersion || '—' }}</span></div>
           <div class="info-row">
             <span class="info-label">Battery</span>
             <span class="info-val" [style.color]="batteryColor(device()!.batteryLevel)">

@@ -36,6 +36,7 @@ export interface Device {
   sdkVersion:     string;
   serialNumber:   string;
   batteryLevel:   number | null;
+  mdmVersion:     string;
   connected:      boolean;
   lastSeen:       string;
   registeredAt:   string;
