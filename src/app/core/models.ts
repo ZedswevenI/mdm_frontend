@@ -46,6 +46,8 @@ export interface Device {
   lockReason?:    string | null;
   lockedAt?:      string | null;
   lockedBy?:      string | null;
+  isVerified?:    boolean;
+  verifiedAt?:    string | null;
 }
 export interface DeviceListData { total: number; connected: number; devices: Device[]; }
 

@@ -125,6 +125,18 @@ export class DeviceStoreService {
         break;
       }
 
+      case 'DEVICE_VERIFIED': {
+        const deviceId = msg['deviceId'] as string;
+        this._devices.update(devices =>
+          devices.map(d =>
+            d.deviceId === deviceId
+              ? { ...d, isVerified: true, verifiedAt: msg['verifiedAt'] as string }
+              : d
+          )
+        );
+        break;
+      }
+
       case 'LOCATION_UPDATED': {
         const deviceId = msg['deviceId'] as string;
         this._devices.update(devices =>

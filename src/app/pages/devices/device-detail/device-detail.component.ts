@@ -10,7 +10,7 @@ import { ConfirmService } from '../../../core/services/confirm.service';
 import { Device, CommandLog, Student, DevicePolicy, ActivityLog } from '../../../core/models';
 
 const ACTIVITY_LOG_TYPES = [
-  'DEVICE_CONNECTED','DEVICE_DISCONNECTED','DEVICE_REGISTERED',
+  'DEVICE_CONNECTED','DEVICE_DISCONNECTED','DEVICE_REGISTERED','DEVICE_VERIFIED',
   'COMMAND_RESULT','SCREENSHOT_CAPTURED','LOCATION_UPDATED',
   'POLICY_APPLIED','POLICY_FETCHED','STUDENT_MAPPED','STUDENT_UNMAPPED',
   'TAB_ACCESS_ENABLED','TAB_ACCESS_DISABLED','STUDENT_VERIFY_ATTEMPT',
@@ -300,6 +300,7 @@ export class DeviceDetailComponent implements OnInit {
       DEVICE_CONNECTED:            'bi-plug-fill',
       DEVICE_DISCONNECTED:         'bi-plug',
       DEVICE_REGISTERED:           'bi-phone-fill',
+      DEVICE_VERIFIED:             'bi-patch-check-fill',
       COMMAND_RESULT:              'bi-terminal-fill',
       SCREENSHOT_CAPTURED:         'bi-camera-fill',
       LOCATION_UPDATED:            'bi-geo-alt-fill',

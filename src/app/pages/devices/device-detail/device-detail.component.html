@@ -28,6 +28,13 @@
           {{ device()!.lockStatus === 'HARD_LOCK' ? 'Hard Locked' : 'Soft Locked' }}
         </span>
         }
+        @if (device()!.isVerified) {
+        <span class="mdm-badge status-success">
+          <i class="bi bi-patch-check-fill"></i> Verified
+        </span>
+        } @else {
+        <span class="mdm-badge status-muted">Not verified</span>
+        }
       </div>
       <div class="device-header-meta">
         <span><i class="bi bi-cpu"></i> {{ device()!.manufacturer }} {{ device()!.model }}</span>
@@ -110,6 +117,8 @@
               {{ device()!.batteryLevel !== null ? device()!.batteryLevel + '%' : '—' }}
             </span>
           </div>
+          <div class="info-row"><span class="info-label">Verified</span><span class="info-val">{{
+              device()!.isVerified ? (device()!.verifiedAt | date:'MMM d, y HH:mm') : 'Not verified' }}</span></div>
           <div class="info-row"><span class="info-label">Registered</span><span class="info-val">{{
               device()!.registeredAt | date:'MMM d, y HH:mm' }}</span></div>
           <div class="info-row"><span class="info-label">Last Seen</span><span class="info-val">{{ device()!.lastSeen |
