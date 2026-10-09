@@ -60,21 +60,42 @@ export class DeviceListComponent implements OnInit {
 
   students = signal<Student[]>([]);
 
+  private studentByDevice = computed(() => {
+    const map = new Map<string, Student>();
+    for (const s of this.students()) if (s.deviceId) map.set(s.deviceId, s);
+    return map;
+  });
+
+  // One lowercase string per device covering every searchable column (dates excluded).
+  private searchIndex = computed(() => {
+    const students = this.studentByDevice();
+    return this.deviceStore.devices().map((d) => {
+      const st = students.get(d.deviceId);
+      const lock = d.lockStatus && d.lockStatus !== 'UNLOCKED' ? this.lockLabel(d.lockStatus) : 'unlocked';
+      const text = [
+        d.deviceName, d.deviceId, d.manufacturer, d.model, `${d.manufacturer ?? ''} ${d.model ?? ''}`,
+        d.androidVersion, d.mdmVersion, st?.name, st?.enrollmentNumber,
+        d.connected ? 'online' : 'offline', lock, d.isVerified ? 'verified' : 'not verified'
+      ].filter(Boolean).join(' ').toLowerCase();
+      const battery = d.batteryLevel !== null && d.batteryLevel !== undefined ? `${d.batteryLevel}%` : '';
+      return { device: d, text, battery };
+    });
+  });
+
   filtered = computed(() => {
-    const devices = this.deviceStore.devices();
-    const s = this.search().toLowerCase();
+    const terms = this.search().toLowerCase().split(/\s+/).filter(Boolean);
     const sf = this.statusFilter();
     const lf = this.lockFilter();
     const mf = this.mdmVersionFilter();
     const vf = this.verifyFilter();
-    return devices.filter((d) => {
-      const matchSearch = !s || d.deviceName.toLowerCase().includes(s) || d.model.toLowerCase().includes(s) || d.deviceId.toLowerCase().includes(s);
+    return this.searchIndex().filter(({ device: d, text, battery }) => {
+      const matchSearch = terms.every((t) => t.endsWith('%') ? battery.startsWith(t) : text.includes(t));
       const matchStatus = sf === 'all' || (sf === 'online' && d.connected) || (sf === 'offline' && !d.connected);
       const matchLock = lf === 'all' || (lf === 'locked' && d.lockStatus && d.lockStatus !== 'UNLOCKED') || (lf === 'unlocked' && (!d.lockStatus || d.lockStatus === 'UNLOCKED'));
       const matchMdmVersion = mf === 'all' || (mf === NO_VERSION ? !d.mdmVersion : d.mdmVersion === mf);
       const matchVerify = vf === 'all' || (vf === 'verified' && !!d.isVerified) || (vf === 'unverified' && !d.isVerified);
       return matchSearch && matchStatus && matchLock && matchMdmVersion && matchVerify;
-    });
+    }).map((x) => x.device);
   });
   search = signal('');
   statusFilter = signal<'all' | 'online' | 'offline'>('all');
@@ -112,7 +133,7 @@ export class DeviceListComponent implements OnInit {
   }
 
   studentForDevice(deviceId: string): Student | null {
-    return this.students().find((s) => s.deviceId === deviceId) ?? null;
+    return this.studentByDevice().get(deviceId) ?? null;
   }
 
   batteryColor(level: number | null): string {
