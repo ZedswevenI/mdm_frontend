@@ -77,19 +77,19 @@
     </select>
   </div>
   <div class="filter-select">
-<<<<<<< Updated upstream
     <select class="form-select" [ngModel]="mdmVersionFilter()" (ngModelChange)="mdmVersionFilter.set($event)">
       <option value="all">All MDM Versions</option>
       @for (v of mdmVersions(); track v) {
       <option [value]="v">{{ v }}</option>
       }
       <option [value]="NO_VERSION">No Version Updated</option>
-=======
+    </select>
+  </div>
+  <div class="filter-select">
     <select class="form-select" [ngModel]="verifyFilter()" (ngModelChange)="verifyFilter.set($event)">
       <option value="all">All Verification</option>
       <option value="verified">Verified</option>
       <option value="unverified">Not Verified</option>
->>>>>>> Stashed changes
     </select>
   </div>
 </div>

@@ -65,37 +65,26 @@ export class DeviceListComponent implements OnInit {
     const s = this.search().toLowerCase();
     const sf = this.statusFilter();
     const lf = this.lockFilter();
-<<<<<<< Updated upstream
     const mf = this.mdmVersionFilter();
-=======
     const vf = this.verifyFilter();
->>>>>>> Stashed changes
     return devices.filter((d) => {
       const matchSearch = !s || d.deviceName.toLowerCase().includes(s) || d.model.toLowerCase().includes(s) || d.deviceId.toLowerCase().includes(s);
       const matchStatus = sf === 'all' || (sf === 'online' && d.connected) || (sf === 'offline' && !d.connected);
       const matchLock = lf === 'all' || (lf === 'locked' && d.lockStatus && d.lockStatus !== 'UNLOCKED') || (lf === 'unlocked' && (!d.lockStatus || d.lockStatus === 'UNLOCKED'));
-<<<<<<< Updated upstream
       const matchMdmVersion = mf === 'all' || (mf === NO_VERSION ? !d.mdmVersion : d.mdmVersion === mf);
-      return matchSearch && matchStatus && matchLock && matchMdmVersion;
-=======
       const matchVerify = vf === 'all' || (vf === 'verified' && !!d.isVerified) || (vf === 'unverified' && !d.isVerified);
-      return matchSearch && matchStatus && matchLock && matchVerify;
->>>>>>> Stashed changes
+      return matchSearch && matchStatus && matchLock && matchMdmVersion && matchVerify;
     });
   });
   search = signal('');
   statusFilter = signal<'all' | 'online' | 'offline'>('all');
   lockFilter = signal<'all' | 'locked' | 'unlocked'>('all');
-<<<<<<< Updated upstream
   mdmVersionFilter = signal<string>('all');
-=======
   verifyFilter = signal<'all' | 'verified' | 'unverified'>('all');
->>>>>>> Stashed changes
   onlineStat = this.deviceStore.onlineCount;
   offlineStat = this.deviceStore.offlineCount;
   lockedStat = computed(() => this.deviceStore.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED').length);
 
-<<<<<<< Updated upstream
   mdmVersions = computed(() => {
     const versions = new Set(
       this.deviceStore.devices()
@@ -104,9 +93,8 @@ export class DeviceListComponent implements OnInit {
     );
     return Array.from(versions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   });
-=======
+
   verifiedStat = computed(() => this.deviceStore.devices().filter((d) => d.isVerified).length);
->>>>>>> Stashed changes
 
   ngOnInit(): void {
     this.loadStudents();
