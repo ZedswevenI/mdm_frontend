@@ -48,9 +48,20 @@
       </div>
     </div>
   </div>
-  <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadDevice()">
-    <i class="bi bi-arrow-clockwise"></i> Refresh
-  </button>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadDevice()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+    <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2"
+      (click)="deleteDevice()" [disabled]="deleting()">
+      @if (deleting()) {
+      <span class="spinner-border spinner-border-sm"></span>
+      } @else {
+      <i class="bi bi-trash"></i>
+      }
+      Delete Device
+    </button>
+  </div>
 </div>
 
 <!-- ── Tabs ───────────────────────────────────────────────────────────────── -->

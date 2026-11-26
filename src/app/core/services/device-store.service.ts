@@ -57,6 +57,10 @@ export class DeviceStoreService {
     });
   }
 
+  removeDevice(deviceId: string): void {
+    this._devices.update(devices => devices.filter(d => d.deviceId !== deviceId));
+  }
+
   // ── Handle incoming WS events from admin monitor ──────────────────────────
   private handleAdminEvent(msg: WsMessage): void {
     switch (msg.event) {
@@ -122,6 +126,11 @@ export class DeviceStoreService {
               : d
           )
         );
+        break;
+      }
+
+      case 'DEVICE_DELETED': {
+        this.removeDevice(msg['deviceId'] as string);
         break;
       }
 

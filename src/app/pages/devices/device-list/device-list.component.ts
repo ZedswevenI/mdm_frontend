@@ -9,6 +9,7 @@ import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { CommandService } from '../../../core/services/command.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
+import { DeviceService } from '../../../core/services/device.service';
 
 const MDM_APK_URL = 'https://z7imobileapps.s3.ap-south-1.amazonaws.com/mdm.apk';
 const NO_VERSION = '__none__';
@@ -29,6 +30,9 @@ export class DeviceListComponent implements OnInit {
   private toast = inject(ToastService);
   private commandSvc = inject(CommandService);
   private confirmSvc = inject(ConfirmService);
+  private deviceSvc = inject(DeviceService);
+
+  deletingId = signal<string | null>(null);
 
   mdmUpdateLoading = signal(false);
   readonly NO_VERSION = NO_VERSION;
@@ -88,14 +92,23 @@ export class DeviceListComponent implements OnInit {
     const lf = this.lockFilter();
     const mf = this.mdmVersionFilter();
     const vf = this.verifyFilter();
+<<<<<<< Updated upstream
     return this.searchIndex().filter(({ device: d, text, battery }) => {
       const matchSearch = terms.every((t) => t.endsWith('%') ? battery.startsWith(t) : text.includes(t));
+=======
+    return devices.filter((d) => {
+      const matchSearch = !s || d.deviceName.toLowerCase().includes(s) || d.model.toLowerCase().includes(s) || d.deviceId.toLowerCase().includes(s);
+>>>>>>> Stashed changes
       const matchStatus = sf === 'all' || (sf === 'online' && d.connected) || (sf === 'offline' && !d.connected);
       const matchLock = lf === 'all' || (lf === 'locked' && d.lockStatus && d.lockStatus !== 'UNLOCKED') || (lf === 'unlocked' && (!d.lockStatus || d.lockStatus === 'UNLOCKED'));
       const matchMdmVersion = mf === 'all' || (mf === NO_VERSION ? !d.mdmVersion : d.mdmVersion === mf);
       const matchVerify = vf === 'all' || (vf === 'verified' && !!d.isVerified) || (vf === 'unverified' && !d.isVerified);
       return matchSearch && matchStatus && matchLock && matchMdmVersion && matchVerify;
+<<<<<<< Updated upstream
     }).map((x) => x.device);
+=======
+    });
+>>>>>>> Stashed changes
   });
   search = signal('');
   statusFilter = signal<'all' | 'online' | 'offline'>('all');
@@ -114,7 +127,10 @@ export class DeviceListComponent implements OnInit {
     );
     return Array.from(versions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   });
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
   verifiedStat = computed(() => this.deviceStore.devices().filter((d) => d.isVerified).length);
 
   ngOnInit(): void {
@@ -202,6 +218,33 @@ export class DeviceListComponent implements OnInit {
 
     this.toast.success(`Exported ${rows.length} device(s) to ${filename}`);
     this.exporting.set(false);
+  }
+
+  async deleteDevice(device: Device): Promise<void> {
+    const student = this.studentForDevice(device.deviceId);
+    const confirmed = await this.confirmSvc.confirm({
+      title: 'Delete Device',
+      message: `Remove ${device.deviceName} (${device.deviceId}) from the portal?` +
+               (student ? ` It will be unassigned from ${student.name}.` : '') +
+               ' Its history is kept, but the device will no longer appear or receive commands.',
+      confirmLabel: 'Delete',
+      type: 'danger'
+    }).toPromise();
+    if (!confirmed) return;
+
+    this.deletingId.set(device.deviceId);
+    this.deviceSvc.deleteDevice(device.deviceId).subscribe({
+      next: (res) => {
+        this.deletingId.set(null);
+        if (res.success) {
+          this.deviceStore.removeDevice(device.deviceId);
+          this.toast.success('Device deleted');
+        } else {
+          this.toast.error(res.message || 'Delete failed');
+        }
+      },
+      error: (e) => { this.toast.error(e.error?.message || 'Delete failed'); this.deletingId.set(null); }
+    });
   }
 
   async updateMdmAppAll(): Promise<void> {

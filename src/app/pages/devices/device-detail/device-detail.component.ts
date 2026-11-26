@@ -1,16 +1,17 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DeviceService } from '../../../core/services/device.service';
 import { CommandService } from '../../../core/services/command.service';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
+import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { Device, CommandLog, Student, DevicePolicy, ActivityLog } from '../../../core/models';
 
 const ACTIVITY_LOG_TYPES = [
-  'DEVICE_CONNECTED','DEVICE_DISCONNECTED','DEVICE_REGISTERED','DEVICE_VERIFIED',
+  'DEVICE_CONNECTED','DEVICE_DISCONNECTED','DEVICE_REGISTERED','DEVICE_VERIFIED','DEVICE_DELETED',
   'COMMAND_RESULT','SCREENSHOT_CAPTURED','LOCATION_UPDATED',
   'POLICY_APPLIED','POLICY_FETCHED','STUDENT_MAPPED','STUDENT_UNMAPPED',
   'TAB_ACCESS_ENABLED','TAB_ACCESS_DISABLED','STUDENT_VERIFY_ATTEMPT',
@@ -37,6 +38,8 @@ export class DeviceDetailComponent implements OnInit {
   private studentSvc    = inject(StudentService);
   private toast         = inject(ToastService);
   private confirmSvc    = inject(ConfirmService);
+  private router        = inject(Router);
+  private deviceStore   = inject(DeviceStoreService);
 
   // ── Signals ────────────────────────────────────────────────────────────────
   device          = signal<Device | null>(null);
@@ -52,6 +55,7 @@ export class DeviceDetailComponent implements OnInit {
   locationLoading = signal(false);
   tabAccessSaving = signal(false);
   unassigning     = signal(false);
+  deleting        = signal(false);
 
   activeTab       = signal<'info' | 'commands' | 'activity' | 'history'>('info');
 
@@ -276,6 +280,36 @@ export class DeviceDetailComponent implements OnInit {
     });
   }
 
+  async deleteDevice(): Promise<void> {
+    const d = this.device();
+    if (!d) return;
+    const s = this.student();
+    const confirmed = await this.confirmSvc.confirm({
+      title:        'Delete Device',
+      message:      `Remove ${d.deviceName} (${d.deviceId}) from the portal?` +
+                    (s ? ` It will be unassigned from ${s.name}.` : '') +
+                    ' Its history is kept, but the device will no longer appear or receive commands.',
+      confirmLabel: 'Delete',
+      type:         'danger'
+    }).toPromise();
+    if (!confirmed) return;
+
+    this.deleting.set(true);
+    this.deviceSvc.deleteDevice(d.deviceId).subscribe({
+      next: (res) => {
+        this.deleting.set(false);
+        if (res.success) {
+          this.deviceStore.removeDevice(d.deviceId);
+          this.toast.success('Device deleted');
+          this.router.navigate(['/devices']);
+        } else {
+          this.toast.error(res.message || 'Delete failed');
+        }
+      },
+      error: (e) => { this.toast.error(e.error?.message || 'Delete failed'); this.deleting.set(false); }
+    });
+  }
+
   // ── History helpers ────────────────────────────────────────────────────────
   toggleRow(id: string): void {
     this.expandedRows.has(id) ? this.expandedRows.delete(id) : this.expandedRows.add(id);
@@ -301,6 +335,7 @@ export class DeviceDetailComponent implements OnInit {
       DEVICE_DISCONNECTED:         'bi-plug',
       DEVICE_REGISTERED:           'bi-phone-fill',
       DEVICE_VERIFIED:             'bi-patch-check-fill',
+      DEVICE_DELETED:              'bi-trash-fill',
       COMMAND_RESULT:              'bi-terminal-fill',
       SCREENSHOT_CAPTURED:         'bi-camera-fill',
       LOCATION_UPDATED:            'bi-geo-alt-fill',
