@@ -92,23 +92,14 @@ export class DeviceListComponent implements OnInit {
     const lf = this.lockFilter();
     const mf = this.mdmVersionFilter();
     const vf = this.verifyFilter();
-<<<<<<< Updated upstream
     return this.searchIndex().filter(({ device: d, text, battery }) => {
       const matchSearch = terms.every((t) => t.endsWith('%') ? battery.startsWith(t) : text.includes(t));
-=======
-    return devices.filter((d) => {
-      const matchSearch = !s || d.deviceName.toLowerCase().includes(s) || d.model.toLowerCase().includes(s) || d.deviceId.toLowerCase().includes(s);
->>>>>>> Stashed changes
       const matchStatus = sf === 'all' || (sf === 'online' && d.connected) || (sf === 'offline' && !d.connected);
       const matchLock = lf === 'all' || (lf === 'locked' && d.lockStatus && d.lockStatus !== 'UNLOCKED') || (lf === 'unlocked' && (!d.lockStatus || d.lockStatus === 'UNLOCKED'));
       const matchMdmVersion = mf === 'all' || (mf === NO_VERSION ? !d.mdmVersion : d.mdmVersion === mf);
       const matchVerify = vf === 'all' || (vf === 'verified' && !!d.isVerified) || (vf === 'unverified' && !d.isVerified);
       return matchSearch && matchStatus && matchLock && matchMdmVersion && matchVerify;
-<<<<<<< Updated upstream
     }).map((x) => x.device);
-=======
-    });
->>>>>>> Stashed changes
   });
   search = signal('');
   statusFilter = signal<'all' | 'online' | 'offline'>('all');
@@ -127,10 +118,7 @@ export class DeviceListComponent implements OnInit {
     );
     return Array.from(versions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   });
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
   verifiedStat = computed(() => this.deviceStore.devices().filter((d) => d.isVerified).length);
 
   ngOnInit(): void {
