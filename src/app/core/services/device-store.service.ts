@@ -40,12 +40,16 @@ export class DeviceStoreService {
   destroy(): void {
     this.wsSvc.disconnectAdminMonitor();
     this._devices.set([]);
+    this.unknownTried.clear();
     this._connected.set(false);
   }
 
   // ── Load all devices from HTTP ────────────────────────────────────────────
-  loadDevices(): void {
-    this._loading.set(true);
+  loadDevices(silent = false): void {
+    if (!silent) {
+      this._loading.set(true);
+      this.unknownTried.clear();
+    }
     this.deviceSvc.getDevices().subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -55,6 +59,17 @@ export class DeviceStoreService {
       },
       error: () => this._loading.set(false)
     });
+  }
+
+  // Devices the server reports but the list doesn't contain (e.g. deleted ones that
+  // still reconnect). Refresh in the background once per event+device, not every time.
+  private unknownTried = new Set<string>();
+
+  private refreshForUnknown(event: string, deviceId: string): void {
+    const key = `${event}:${deviceId}`;
+    if (this.unknownTried.has(key)) return;
+    this.unknownTried.add(key);
+    this.loadDevices(true);
   }
 
   removeDevice(deviceId: string): void {
@@ -79,20 +94,17 @@ export class DeviceStoreService {
 
       case 'DEVICE_CONNECTED': {
         const deviceId = msg['deviceId'] as string;
-        this._devices.update(devices => {
-          const exists = devices.find(d => d.deviceId === deviceId);
-          if (exists) {
-            // update existing device
-            return devices.map(d =>
-              d.deviceId === deviceId
-                ? { ...d, connected: true, lastSeen: msg['lastSeen'] as string }
-                : d
-            );
-          }
-          // new device — reload full list to get complete data
-          this.loadDevices();
-          return devices;
-        });
+        if (!this._devices().some(d => d.deviceId === deviceId)) {
+          this.refreshForUnknown(msg.event, deviceId);
+          break;
+        }
+        this._devices.update(devices =>
+          devices.map(d =>
+            d.deviceId === deviceId
+              ? { ...d, connected: true, lastSeen: msg['lastSeen'] as string }
+              : d
+          )
+        );
         break;
       }
 
@@ -111,6 +123,11 @@ export class DeviceStoreService {
       case 'DEVICE_REGISTERED': {
         // device sent REGISTER — update device info
         const deviceId = msg['deviceId'] as string;
+        if (!this._devices().some(d => d.deviceId === deviceId)) {
+          // a newly enrolled device only gets its record at REGISTER
+          this.refreshForUnknown(msg.event, deviceId);
+          break;
+        }
         this._devices.update(devices =>
           devices.map(d =>
             d.deviceId === deviceId
