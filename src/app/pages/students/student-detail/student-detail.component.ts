@@ -100,7 +100,7 @@ export class StudentDetailComponent implements OnInit {
       title:        newVal ? 'Enable Tab Access' : 'Disable Tab Access',
       message:      newVal
         ? `Enable MDM tab access for ${s.name}? The device will become fully operational.`
-        : `Disable MDM tab access for ${s.name}? This will lock the device screen immediately.`,
+        : `Disable MDM tab access for ${s.name}? This removes all apps from the tablet until access is enabled again.`,
       confirmLabel: newVal ? 'Enable' : 'Disable',
       type:         newVal ? 'primary' : 'warning',
     }).toPromise();
@@ -157,7 +157,7 @@ export class StudentDetailComponent implements OnInit {
 
     const confirmed = await this.confirmSvc.confirm({
       title:        'Unassign Device',
-      message:      `Unassign "${d.deviceName}" from ${s.name}? A REMOVE_MDM command will be sent to the device.`,
+      message:      `Unassign "${d.deviceName}" from ${s.name}? The device stays managed and can be given to another student.`,
       confirmLabel: 'Unassign',
       type:         'danger',
     }).toPromise();

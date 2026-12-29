@@ -112,7 +112,7 @@ export class BatchesComponent implements OnInit {
 
   loadStudents(): void {
     this.loadingStudents.set(true);
-    this.studentSvc.listStudents({ limit: 1000 }).subscribe({
+    this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => {
         if (res.success && res.data) this.students.set(res.data.students);
         this.loadingStudents.set(false);

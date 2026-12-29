@@ -67,12 +67,13 @@
       <div class="form-fields d-flex flex-column gap-3 mb-4">
         <!-- Email Field -->
         <div class="form-group-custom">
-          <label class="form-label mb-1">Email address</label>
+          <label class="form-label mb-1" for="login-email">Email address</label>
           <div class="input-group-custom">
             <span class="input-icon">
               <i class="bi bi-envelope-fill"></i>
             </span>
             <input 
+              id="login-email" autocomplete="username"
               type="email" 
               class="form-input" 
               [(ngModel)]="email" 
@@ -83,19 +84,20 @@
 
         <!-- Password Field -->
         <div class="form-group-custom">
-          <label class="form-label mb-1">Password</label>
+          <label class="form-label mb-1" for="login-password">Password</label>
           <div class="input-group-custom">
             <span class="input-icon">
               <i class="bi bi-lock-fill"></i>
             </span>
             <input 
+              id="login-password" autocomplete="current-password"
               [type]="showPass() ? 'text' : 'password'" 
               class="form-input" 
               [(ngModel)]="password" 
               placeholder="••••••••"
               (keyup.enter)="submit()">
             <button 
-              class="btn-toggle-pass" 
+              class="btn-toggle-pass" [attr.aria-label]="showPass() ? 'Hide password' : 'Show password'"
               type="button" 
               (click)="showPass.set(!showPass())">
               <i class="bi" [class]="showPass() ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>

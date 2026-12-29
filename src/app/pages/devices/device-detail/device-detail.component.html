@@ -52,6 +52,7 @@
     <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="loadDevice()">
       <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
+    @if (isAdmin) {
     <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2"
       (click)="deleteDevice()" [disabled]="deleting()">
       @if (deleting()) {
@@ -61,6 +62,7 @@
       }
       Delete Device
     </button>
+    }
   </div>
 </div>
 
@@ -260,6 +262,12 @@
             {{ devicePolicy()!.applyStatus }}
           </span>
         </div>
+        @for (r of failedSettings(); track r.type) {
+        <div class="info-row">
+          <span class="info-label">Failed</span>
+          <span class="info-val td-mono" [title]="r.message || ''">{{ r.type }}</span>
+        </div>
+        }
         <div class="info-row">
           <span class="info-label">Commands</span>
           <span class="info-val">{{ devicePolicy()!.commands.length }} configured</span>
@@ -312,6 +320,7 @@
           </div>
         </div>
 
+@if (isAdmin) {
         <!-- GET_LOCATION -->
         <div class="cmd-card" [class.loading]="locationLoading()" (click)="!locationLoading() && getLocation()">
           <div class="cmd-icon info">
@@ -344,6 +353,7 @@
           </div>
         </div>
 
+}
       </div>
 
       <!-- Screenshot result -->
@@ -380,6 +390,7 @@
       </div>
     </div>
 
+    @if (isAdmin) {
     <!-- Destructive Commands -->
     <div class="cmd-group">
       <div class="mdm-section-label">Destructive Actions</div>
@@ -391,11 +402,11 @@
 
         <!-- REMOVE_MDM -->
         <div class="cmd-card danger"
-          (click)="confirmSend('REMOVE_MDM', 'Remove MDM', 'This will uninstall the MDM app from the device. The device will no longer be manageable.', true)">
+          (click)="confirmSend('REMOVE_MDM', 'Remove MDM', 'This frees the tablet: all restrictions are removed and it can no longer be managed from here.', true)">
           <div class="cmd-icon danger"><i class="bi bi-shield-x"></i></div>
           <div class="cmd-body">
             <div class="cmd-name">Remove MDM</div>
-            <div class="cmd-desc">Uninstall MDM app — device becomes unmanageable</div>
+            <div class="cmd-desc">Frees the tablet — it can no longer be managed</div>
             <div class="cmd-tag">REMOVE_MDM</div>
           </div>
         </div>
@@ -413,6 +424,7 @@
 
       </div>
     </div>
+    }
 
   </div>
   }

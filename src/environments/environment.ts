@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  // apiBaseUrl: 'http://localhost:3000'
-  apiBaseUrl: 'https://mdmapi.z7i.in'
+  // Local backend only. The production address lives in environment.prod.ts.
+  apiBaseUrl: 'http://localhost:3000'
 };

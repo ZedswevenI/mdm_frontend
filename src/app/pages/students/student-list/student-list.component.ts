@@ -145,8 +145,12 @@ export class StudentListComponent implements OnInit {
 
     if (!confirmed) return;
 
+    this.runSync(false);
+  }
+
+  private runSync(confirmLargeChange: boolean): void {
     this.syncing.set(true);
-    this.studentSvc.syncStudents(this.batchFilter() || undefined).subscribe({
+    this.studentSvc.syncStudents(this.batchFilter() || undefined, confirmLargeChange).subscribe({
       next: (res) => {
         this.toast.success(`Synced: ${res.data?.studentsUpserted ?? 0} students, ${res.data?.batchesUpserted ?? 0} batches`);
         this.syncing.set(false);
@@ -154,9 +158,18 @@ export class StudentListComponent implements OnInit {
         this.load();
         this.loadBatches();
       },
-      error: () => {
-        this.toast.error('Sync failed — check IMS connection');
+      error: (e) => {
         this.syncing.set(false);
+        if (e.error?.code !== 'LARGE_CHANGE') {
+          this.toast.error(e.error?.message || 'Sync failed — check IMS connection');
+          return;
+        }
+        this.confirmSvc.confirm({
+          title:        'Many students would be deactivated',
+          message:      `${e.error.message} Continue only if this is expected, for example at the end of a school year.`,
+          confirmLabel: 'Deactivate them',
+          type:         'danger',
+        }).subscribe((ok) => { if (ok) this.runSync(true); });
       },
     });
   }

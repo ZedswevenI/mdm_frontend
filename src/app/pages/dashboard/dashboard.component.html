@@ -10,6 +10,7 @@
     <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="refresh()">
       <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
+    @if (isAdmin) {
     <button class="btn btn-warning btn-sm d-flex align-items-center gap-2" (click)="broadcastLock()"
       [disabled]="broadcasting()">
       @if (broadcastingAction() === 'lock') {
@@ -19,6 +20,7 @@
       }
       Lock All
     </button>
+    }
   </div>
 </div>
 
@@ -161,10 +163,13 @@
         <i class="bi bi-lightning-charge-fill text-warning"></i>
         <h3>Quick Actions</h3>
       </div>
+      @if (isAdmin) {
       <p class="text-muted mb-3" style="font-size:0.875rem;">
         Broadcast commands to all {{ onlineCount() }} online device(s).
       </p>
+      }
       <div class="quick-actions-list">
+        @if (isAdmin) {
         <button class="quick-action-btn warning" (click)="broadcastLock()"
           [disabled]="broadcasting() || onlineCount() === 0">
           <div class="qa-icon warning">
@@ -207,6 +212,7 @@
             <div class="qa-desc">GET_LOCATION → all online devices</div>
           </div>
         </button>
+        }
         <a routerLink="/analytics" class="quick-action-btn success">
           <div class="qa-icon success">
             <i class="bi bi-activity"></i>

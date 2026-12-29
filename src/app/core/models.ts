@@ -61,6 +61,7 @@ export interface DevicePolicy {
   applyStatus:    'PENDING' | 'APPLIED' | 'PARTIAL' | 'FAILED';
   lastAppliedAt:  string | null;
   appliedBy:      string;
+  results?:       { commandId: string; type: string; status: 'SENT' | 'SUCCESS' | 'FAILURE'; message?: string }[];
 }
 export interface DevicePolicyData { device: Device; policy: DevicePolicy | null; }
 
@@ -93,7 +94,7 @@ export interface CommandLog {
 export interface CommandRequest        { type: string; payload?: Record<string, unknown>; }
 export interface SendCommandRequest    { deviceId: string; type: string; payload?: Record<string, unknown>; }
 export interface CommandData           { commandId: string; image?: string; }
-export interface BroadcastData         { commandId: string; sentTo: string[]; count: number; }
+export interface BroadcastData         { commandId: string; sentTo: string[]; sentCount: number; offlineQueued: number; }
 export interface CommandHistoryData    { total: number; logs: CommandLog[]; }
 
 // ── Student ───────────────────────────────────────────────────────────────────

@@ -4,11 +4,13 @@
     <p>{{ filtered().length }} of {{deviceStore.devices().length }} device(s)</p>
   </div>
   <div class="page-actions">
+    @if (isAdmin) {
     <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" [disabled]="mdmUpdateLoading()"
       (click)="updateMdmAppAll()">
       <i class="bi bi-arrow-repeat" [class.spin]="mdmUpdateLoading()"></i>
       Update MDM App
     </button>
+    }
     <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
       (click)="deviceStore.loadDevices()">
       <i class="bi bi-arrow-clockwise" [class.spin]="loading()"></i>
@@ -191,22 +193,26 @@
             {{ device.updatedAt | date:'MMM d, HH:mm' }}
           </td>
           <td>
+            @if (isAdmin) {
             <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1"
               [disabled]="mdmUpdatingDeviceId() === device.deviceId" (click)="updateMdmApp(device)">
               <i class="bi bi-arrow-repeat" [class.spin]="mdmUpdatingDeviceId() === device.deviceId"></i>
               Update MDM
             </button>
+            }
           </td>
           <td>
             <div class="d-flex gap-1">
+              @if (isAdmin) {
               <button class="btn btn-outline-danger btn-sm d-flex align-items-center" title="Delete device"
-                (click)="deleteDevice(device)" [disabled]="deletingId() === device.deviceId">
+                aria-label="Delete device" (click)="deleteDevice(device)" [disabled]="deletingId() === device.deviceId">
                 @if (deletingId() === device.deviceId) {
                 <span class="spinner-border spinner-border-sm"></span>
                 } @else {
                 <i class="bi bi-trash"></i>
                 }
               </button>
+              }
               <a [routerLink]="['/devices', device.deviceId]"
                 class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
                 <i class="bi bi-chevron-right"></i>

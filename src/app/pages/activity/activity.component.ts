@@ -2,7 +2,7 @@ import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import * as XLSX from 'xlsx';
+import { exportExcel } from '../../shared/export-excel';
 import { AnalyticsService, SystemAnalyticsData } from '../../core/services/analytics.service';
 import { DeviceService } from '../../core/services/device.service';
 import { StudentService } from '../../core/services/student.service';
@@ -94,7 +94,7 @@ export class ActivityComponent implements OnInit {
   }
 
   loadStudents(): void {
-    this.studentSvc.listStudents({ limit: 500 }).subscribe({
+    this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => { if (res.success && res.data) this.students.set(res.data.students); }
     });
   }
@@ -216,7 +216,7 @@ export class ActivityComponent implements OnInit {
     if (this.filterTo())       filters['to']           = this.filterTo();
 
     this.analyticsSvc.exportActivityLog(filters).subscribe({
-      next: (res) => {
+      next: async (res) => {
         if (!res.success || !res.data) {
           this.toast.error('Export failed');
           this.exporting.set(false);
@@ -239,19 +239,9 @@ export class ActivityComponent implements OnInit {
           };
         });
 
-        const ws   = XLSX.utils.json_to_sheet(rows);
-        const wb   = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Activity Log');
-
-        // Column widths
-        ws['!cols'] = [
-          { wch: 5 }, { wch: 35 }, { wch: 22 }, { wch: 36 },
-          { wch: 22 }, { wch: 18 }, { wch: 12 }, { wch: 40 }, { wch: 22 },
-        ];
-
         const date     = new Date().toISOString().split('T')[0];
         const filename = `activity-log-${date}.xlsx`;
-        XLSX.writeFile(wb, filename);
+        await exportExcel(rows, 'Activity Log', [5, 35, 22, 36, 22, 18, 12, 40, 22], filename);
 
         this.toast.success(`Exported ${rows.length} records to ${filename}`);
         this.exporting.set(false);

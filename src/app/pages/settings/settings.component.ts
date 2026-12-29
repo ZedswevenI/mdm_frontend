@@ -23,6 +23,13 @@ export class SettingsComponent implements OnInit {
   auth = inject(AuthService);
   private snackBar = inject(MatSnackBar);
 
+  readonly canEditUrl = !environment.production;
+  currentPassword = '';
+  newPassword = '';
+  repeatPassword = '';
+  savingPassword = signal(false);
+  passwordError = signal('');
+
   baseUrl = '';
   defaultUrl = environment.apiBaseUrl;
   testing = signal(false);
@@ -33,6 +40,24 @@ export class SettingsComponent implements OnInit {
   save(): void {
     this.settings.saveUrl(this.baseUrl.trim());
     this.snackBar.open('Settings saved', 'OK', { duration: 2000 });
+  }
+
+  changePassword(): void {
+    if (this.newPassword.length < 12) { this.passwordError.set('Use at least 12 characters'); return; }
+    if (this.newPassword !== this.repeatPassword) { this.passwordError.set('The new passwords do not match'); return; }
+    this.passwordError.set('');
+    this.savingPassword.set(true);
+    this.auth.changePassword(this.currentPassword, this.newPassword).subscribe({
+      next: () => {
+        this.savingPassword.set(false);
+        this.currentPassword = this.newPassword = this.repeatPassword = '';
+        this.snackBar.open('Password changed. Your other sessions were signed out.', 'OK', { duration: 4000 });
+      },
+      error: (e) => {
+        this.savingPassword.set(false);
+        this.passwordError.set(e.error?.message || 'Could not change the password');
+      },
+    });
   }
 
   resetToDefault(): void {

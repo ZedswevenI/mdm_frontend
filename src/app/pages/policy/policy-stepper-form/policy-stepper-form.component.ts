@@ -39,7 +39,6 @@ export class PolicyStepperFormComponent implements OnInit {
   name = '';
   description = '';
   selectedBatches: string[] = [];
-  wifiEnabled = true;
   mobileDataEnabled = false;
   usbDebuggingEnabled = false;
   factoryResetAllowed = false;
@@ -122,7 +121,6 @@ export class PolicyStepperFormComponent implements OnInit {
   }
 
   private resetDefaults(): void {
-    this.wifiEnabled = true;
     this.mobileDataEnabled = false;
     this.usbDebuggingEnabled = false;
     this.factoryResetAllowed = false;
@@ -141,12 +139,6 @@ export class PolicyStepperFormComponent implements OnInit {
   private parseCommands(commands: PolicyCommand[]): void {
     commands.forEach((cmd) => {
       switch (cmd.type) {
-        case 'ENABLE_WIFI':
-          this.wifiEnabled = true;
-          break;
-        case 'DISABLE_WIFI':
-          this.wifiEnabled = false;
-          break;
         case 'ENABLE_MOBILE_DATA':
           this.mobileDataEnabled = true;
           break;
@@ -296,7 +288,7 @@ export class PolicyStepperFormComponent implements OnInit {
 
   private buildCommands(): PolicyCommand[] {
     const cmds: PolicyCommand[] = [
-      { type: this.wifiEnabled ? 'ENABLE_WIFI' : 'DISABLE_WIFI', payload: {} },
+      { type: 'ENABLE_WIFI', payload: {} },
       { type: this.mobileDataEnabled ? 'ENABLE_MOBILE_DATA' : 'DISABLE_MOBILE_DATA', payload: {} },
       { type: this.usbDebuggingEnabled ? 'ALLOW_USB_DEBUGGING' : 'BLOCK_USB_DEBUGGING', payload: {} },
       { type: this.factoryResetAllowed ? 'ALLOW_FACTORY_RESET' : 'BLOCK_FACTORY_RESET', payload: {} },
@@ -326,7 +318,6 @@ export class PolicyStepperFormComponent implements OnInit {
     }
     const commands = this.buildCommands();
     const body = { name: this.name.trim(), description: this.description.trim(), commands, batches: this.selectedBatches };
-    console.log('body ', body);
     this.saving.set(true);
     const op = this.isEdit ? this.policyService.updatePolicy({ policyId: this.policyId, ...body }) : this.policyService.createPolicy(body);
     op.subscribe({
@@ -347,7 +338,6 @@ export class PolicyStepperFormComponent implements OnInit {
   }
 
   previewItems = computed(() => [
-    { label: 'Wi-Fi', on: this.wifiEnabled, icon: 'bi-wifi' },
     { label: 'Mobile Data', on: this.mobileDataEnabled, icon: 'bi-reception-4' },
     { label: 'USB Debugging', on: this.usbDebuggingEnabled, icon: 'bi-usb-symbol' },
     { label: 'Factory Reset', on: this.factoryResetAllowed, icon: 'bi-arrow-counterclockwise' },

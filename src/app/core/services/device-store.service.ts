@@ -1,6 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { DeviceService } from './device.service';
 import { WsService, WsMessage } from './ws.service';
+import { Subscription } from 'rxjs';
 import { Device } from '../models';
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +23,8 @@ export class DeviceStoreService {
   readonly offlineCount = computed(() => this._devices().filter(d => !d.connected).length);
   readonly totalCount   = computed(() => this._devices().length);
 
+  private events?: Subscription;
+
   // ── Init — call once after login ──────────────────────────────────────────
   init(token: string): void {
     // load initial device list via HTTP
@@ -31,13 +34,15 @@ export class DeviceStoreService {
     this.wsSvc.connectAdminMonitor(token);
 
     // subscribe to admin WS events
-    this.wsSvc.adminEvents.subscribe(msg => this.handleAdminEvent(msg));
+    this.events?.unsubscribe();
+    this.events = this.wsSvc.adminEvents.subscribe(msg => this.handleAdminEvent(msg));
 
     this._connected.set(true);
   }
 
   // ── Tear down — call on logout ────────────────────────────────────────────
   destroy(): void {
+    this.events?.unsubscribe();
     this.wsSvc.disconnectAdminMonitor();
     this._devices.set([]);
     this.unknownTried.clear();

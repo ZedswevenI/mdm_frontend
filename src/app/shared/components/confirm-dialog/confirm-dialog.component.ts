@@ -1,24 +1,27 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { ConfirmService } from '../../../core/services/confirm.service';
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, A11yModule],
   template: `
     @if (confirmSvc.activeDialog(); as dialog) {
-      <div class="confirm-backdrop" (click)="confirmSvc.resolve(false)">
-        <div class="confirm-modal-wrapper" (click)="$event.stopPropagation()">
+      <div class="confirm-backdrop" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (click)="confirmSvc.resolve(false)"
+        (keydown.escape)="confirmSvc.resolve(false)">
+        <div class="confirm-modal-wrapper" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
+          aria-describedby="confirm-text" (click)="$event.stopPropagation()">
           <div class="confirm-modal-header" [class]="dialog.type || 'warning'">
             <div class="header-icon-box">
               <i class="bi" [class]="getIconClass(dialog.type)"></i>
             </div>
-            <h3 class="modal-title">{{ dialog.title || 'Confirm Action' }}</h3>
+            <h3 class="modal-title" id="confirm-title">{{ dialog.title || 'Confirm Action' }}</h3>
           </div>
           
           <div class="confirm-modal-body">
-            <p>{{ dialog.message }}</p>
+            <p id="confirm-text">{{ dialog.message }}</p>
           </div>
           
           <div class="confirm-modal-footer">

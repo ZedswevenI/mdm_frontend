@@ -60,6 +60,23 @@ export class AuthService {
     return !!this.token();
   }
 
+  isAdmin(): boolean {
+    return this.hasRole('super_admin', 'admin');
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<{ accessToken: string }>> {
+    return this.api.post<ApiResponse<{ accessToken: string }>>('/api/web/auth/change-password', { currentPassword, newPassword }).pipe(
+      tap((res) => {
+        // Older tokens stop working, so continue with the new one
+        if (!res.success || !res.data) return;
+        localStorage.setItem('mdm_token', res.data.accessToken);
+        this.token.set(res.data.accessToken);
+        this.deviceStore.destroy();
+        this.deviceStore.init(res.data.accessToken);
+      })
+    );
+  }
+
   hasRole(...roles: string[]): boolean {
     const role = this.currentUser()?.role;
     return !!role && roles.includes(role);

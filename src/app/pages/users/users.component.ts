@@ -6,7 +6,12 @@ import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { MdmUser } from '../../core/models';
 
-const DEFAULT_PASSWORD = 'Welcome@123';
+/** A different first password for every user. Letters and digits that are easy to confuse are left out. */
+const newPassword = (): string => {
+  const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const random = crypto.getRandomValues(new Uint32Array(14));
+  return Array.from(random, (n) => chars[n % chars.length]).join('');
+};
 
 @Component({
   selector: 'app-users',
@@ -145,16 +150,23 @@ export class UsersComponent implements OnInit {
         },
       });
     } else {
+      const password = newPassword();
       this.userSvc.createUser({
         full_name: this.formName.trim(),
         email:     this.formEmail.trim(),
         phone:     this.formPhone.trim(),
-        password:  DEFAULT_PASSWORD,
+        password,
         role:      this.formRole,
       }).subscribe({
         next: (res) => {
           if (res.success) {
-            this.toast.success(`User created — default password is "${DEFAULT_PASSWORD}"`);
+            this.confirmSvc.confirm({
+              title:        'User created',
+              message:      `First password for ${this.formEmail.trim()}: ${password}  —  shown only once. Ask them to change it under Settings.`,
+              confirmLabel: 'I have noted it',
+              cancelLabel:  'Close',
+              type:         'primary',
+            });
             this.closeModal();
             this.load();
           } else {

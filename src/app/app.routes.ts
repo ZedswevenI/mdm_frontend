@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -19,15 +20,16 @@ export const routes: Routes = [
       { path: 'students/:studentId', loadComponent: () => import('./pages/students/student-detail/student-detail.component').then(m => m.StudentDetailComponent) },
       { path: 'batches', loadComponent: () => import('./pages/batches/batches.component').then(m => m.BatchesComponent) },
       { path: 'policy', loadComponent: () => import('./pages/policy/policy-list/policy-list.component').then(m => m.PolicyListComponent) },
-      { path: 'policy/new', loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent) },
+      { path: 'policy/new', canActivate: [adminGuard], loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent) },
       { path: 'policy/:policyId/view', loadComponent: () => import('./pages/policy/policy-detail/policy-detail.component').then(m => m.PolicyDetailComponent) },
       {
         path: 'policy/:policyId/edit',
+        canActivate: [adminGuard],
         loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent)
       },
-      { path: 'policy/:policyId', loadComponent: () => import('./pages/policy/policy-form/policy-form.component').then(m => m.PolicyFormComponent) },
-      { path: 'users', loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
-      { path: 'enroll', loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },
+      { path: 'policy/:policyId', redirectTo: 'policy/:policyId/view' },
+      { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
+      { path: 'enroll', canActivate: [adminGuard], loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },
       { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent) },
       { path: 'apps', loadComponent: () => import('./pages/apps/apps.component').then(m => m.AppsComponent) },
       {

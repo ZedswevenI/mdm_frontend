@@ -109,6 +109,7 @@ interface NavItem {
   icon: string;
   label: string;
   badgeKey?: string;
+  adminOnly?: boolean;
 }
 
 interface NavGroup {
@@ -133,7 +134,7 @@ export class AppShellComponent {
   collapsed = signal(localStorage.getItem('mdm_sidebar') === 'collapsed');
   isDark = signal(localStorage.getItem('mdm_theme') === 'dark');
   userMenuOpen = signal(false);
-  onlineCount = signal(0);
+  onlineCount = this.deviceStore.onlineCount;
   securityCount = signal(0);
   pendingPolicies = signal(0);
   noDeviceStudents = signal(0);
@@ -160,11 +161,15 @@ export class AppShellComponent {
         { path: '/policy', icon: 'bi-shield-check', label: 'Policies', badgeKey: 'pending' },
         { path: '/apps', icon: 'bi-grid-3x3-gap-fill', label: 'App Catalog' },
         { path: '/wallpapers', icon: 'bi-images', label: 'Wallpapers' },
-        { path: '/users', icon: 'bi-person-badge-fill', label: 'Users' },
-        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll' }
+        { path: '/users', icon: 'bi-person-badge-fill', label: 'Users', adminOnly: true },
+        { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll', adminOnly: true }
       ]
     }
   ];
+
+  visible(items: NavItem[]): NavItem[] {
+    return items.filter((i) => !i.adminOnly || this.auth.isAdmin());
+  }
 
   constructor() {
     this.applyTheme();
@@ -180,7 +185,7 @@ export class AppShellComponent {
         }
       }
     });
-    this.studentSvc.listStudents({ limit: 500 }).subscribe({
+    this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           const noDevice = res.data.students.filter(s => !s.deviceId).length;

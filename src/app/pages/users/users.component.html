@@ -158,7 +158,7 @@
       <div>
         <h3 class="mb-0">{{ isEdit ? 'Edit User' : 'Add New User' }}</h3>
         @if (!isEdit) {
-        <p class="modal-subtitle">Default password: <strong>Welcome&#64;123</strong> — user can change after login</p>
+        <p class="modal-subtitle">A first password is created and shown once</p>
         }
       </div>
       <button class="btn-icon-close ms-auto" (click)="closeModal()">
@@ -214,9 +214,8 @@
       <div class="default-pwd-notice mt-3">
         <i class="bi bi-key-fill"></i>
         <div>
-          <div class="notice-title">Default Password</div>
-          <div class="notice-val">Welcome&#64;123</div>
-          <div class="notice-hint">The user should change this after first login.</div>
+          <div class="notice-title">First Password</div>
+          <div class="notice-hint">Created automatically and shown once after saving. The user can change it under Settings.</div>
         </div>
       </div>
       }

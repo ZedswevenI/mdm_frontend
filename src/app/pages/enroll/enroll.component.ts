@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { SettingsService } from '../../core/services/settings.service';
 
 interface QrData {
@@ -16,6 +17,7 @@ interface QrData {
 })
 export class EnrollComponent implements OnInit {
   private settings = inject(SettingsService);
+  private http = inject(HttpClient);
 
   qrUrl     = signal<string | null>(null);
   qrData    = signal<QrData | null>(null);
@@ -34,29 +36,28 @@ export class EnrollComponent implements OnInit {
   loadQr(): void {
     this.qrLoading.set(true);
     this.qrError.set(null);
-    fetch(`${this.base}/api/mob/enroll/qr`, { method: 'GET' })
-      .then(r => {
-        if (!r.ok) throw new Error(`Server returned ${r.status}`);
-        return r.blob();
-      })
-      .then(blob => {
+    // Sent with the login token: the code can contain the enrolment Wi-Fi password
+    this.http.get(`${this.base}/api/mob/enroll/qr`, { responseType: 'blob' }).subscribe({
+      next: blob => {
         if (this.qrUrl()) URL.revokeObjectURL(this.qrUrl()!);
         this.qrUrl.set(URL.createObjectURL(blob));
         this.qrLoading.set(false);
-      })
-      .catch(err => {
-        this.qrError.set(err.message || 'Failed to load QR.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.qrError.set(
+          err.status === 403 ? 'Only administrators can enroll devices.' :
+          err.status === 404 ? 'The MDM app file has not been uploaded to the server.' : 'Failed to load QR.'
+        );
         this.qrLoading.set(false);
-      });
+      }
+    });
   }
 
   loadQrData(): void {
-    fetch(`${this.base}/api/mob/enroll/qr-data`, { method: 'GET' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (data?.success) this.qrData.set(data.data);
-      })
-      .catch(() => {});
+    this.http.get<{ success: boolean; data: QrData }>(`${this.base}/api/mob/enroll/qr-data`).subscribe({
+      next: res => { if (res.success) this.qrData.set(res.data); },
+      error: () => {}
+    });
   }
 
   payloadEntries(): { key: string; value: string }[] {

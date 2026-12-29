@@ -1,13 +1,41 @@
 <div class="page-header">
   <div>
     <h1>Settings</h1>
-    <p>Configure the MDM backend connection</p>
+    <p>Your password and the server connection</p>
   </div>
 </div>
 
 <div class="settings-layout">
 
-  <!-- Connection -->
+  <!-- Password -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom:16px">Change Password</div>
+    <form class="field-stack" (ngSubmit)="changePassword()">
+      <mat-form-field appearance="outline">
+        <mat-label>Current password</mat-label>
+        <input matInput type="password" name="current" autocomplete="current-password" [(ngModel)]="currentPassword">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>New password</mat-label>
+        <input matInput type="password" name="new" autocomplete="new-password" [(ngModel)]="newPassword">
+        <mat-hint>At least 12 characters</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Repeat new password</mat-label>
+        <input matInput type="password" name="repeat" autocomplete="new-password" [(ngModel)]="repeatPassword">
+      </mat-form-field>
+      @if (passwordError()) {
+      <div class="test-fail" role="alert">{{ passwordError() }}</div>
+      }
+      <div class="btn-row">
+        <button mat-flat-button color="primary" type="submit"
+          [disabled]="savingPassword() || !currentPassword || !newPassword">Change password</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Connection: development builds only -->
+  @if (canEditUrl) {
   <div class="card">
     <div class="section-title" style="margin-bottom:16px">Backend Connection</div>
     <div class="field-stack">
@@ -39,6 +67,8 @@
       }
     </div>
   </div>
+
+  }
 
   <!-- Current config -->
   <div class="card">

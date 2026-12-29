@@ -2,14 +2,15 @@ import { Component, OnInit, OnDestroy, signal, inject, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import * as XLSX from 'xlsx';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { CommandService } from '../../../core/services/command.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
-import { DeviceService } from '../../../core/services/device.service';
+import { DeviceDeleteService } from '../../../core/services/device-delete.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { exportExcel } from '../../../shared/export-excel';
 
 const MDM_APK_URL = 'https://z7imobileapps.s3.ap-south-1.amazonaws.com/mdm.apk';
 const NO_VERSION = '__none__';
@@ -30,7 +31,8 @@ export class DeviceListComponent implements OnInit {
   private toast = inject(ToastService);
   private commandSvc = inject(CommandService);
   private confirmSvc = inject(ConfirmService);
-  private deviceSvc = inject(DeviceService);
+  private deleter = inject(DeviceDeleteService);
+  isAdmin = inject(AuthService).isAdmin();
 
   deletingId = signal<string | null>(null);
 
@@ -129,7 +131,7 @@ export class DeviceListComponent implements OnInit {
   }
 
   loadStudents(): void {
-    this.studentSvc.listStudents({ limit: 500 }).subscribe({
+    this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => {
         if (res.success && res.data) this.students.set(res.data.students);
       }
@@ -161,7 +163,7 @@ export class DeviceListComponent implements OnInit {
 
   exporting = signal(false);
 
-  exportExcel(): void {
+  async exportExcel(): Promise<void> {
     const devices = this.filtered();
     if (!devices.length) {
       this.toast.error('No devices to export');
@@ -190,55 +192,24 @@ export class DeviceListComponent implements OnInit {
       };
     });
 
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Devices');
-
-    ws['!cols'] = [
-      { wch: 5 }, { wch: 22 }, { wch: 20 }, { wch: 14 }, { wch: 16 },
-      { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 22 }, { wch: 16 },
-      { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 20 },
-    ];
-
     const date = new Date().toISOString().split('T')[0];
     const filename = `devices-${date}.xlsx`;
-    XLSX.writeFile(wb, filename);
+    await exportExcel(rows, 'Devices', [5, 22, 20, 14, 16, 10, 12, 10, 22, 16, 10, 12, 20, 20], filename);
 
     this.toast.success(`Exported ${rows.length} device(s) to ${filename}`);
     this.exporting.set(false);
   }
 
   async deleteDevice(device: Device): Promise<void> {
-    const student = this.studentForDevice(device.deviceId);
-    const confirmed = await this.confirmSvc.confirm({
-      title: 'Delete Device',
-      message: `Remove ${device.deviceName} (${device.deviceId}) from the portal?` +
-               (student ? ` It will be unassigned from ${student.name}.` : '') +
-               ' Its history is kept, but the device will no longer appear or receive commands.',
-      confirmLabel: 'Delete',
-      type: 'danger'
-    }).toPromise();
-    if (!confirmed) return;
-
     this.deletingId.set(device.deviceId);
-    this.deviceSvc.deleteDevice(device.deviceId).subscribe({
-      next: (res) => {
-        this.deletingId.set(null);
-        if (res.success) {
-          this.deviceStore.removeDevice(device.deviceId);
-          this.toast.success('Device deleted');
-        } else {
-          this.toast.error(res.message || 'Delete failed');
-        }
-      },
-      error: (e) => { this.toast.error(e.error?.message || 'Delete failed'); this.deletingId.set(null); }
-    });
+    await this.deleter.delete(device, this.studentForDevice(device.deviceId)?.name);
+    this.deletingId.set(null);
   }
 
   async updateMdmAppAll(): Promise<void> {
     const confirmed = await this.confirmSvc.confirm({
       title: 'Update MDM App — All Devices',
-      message: `This will silently install the latest MDM build (${MDM_APK_URL}) on every currently connected device.`,
+      message: `This will silently install the latest MDM build (${MDM_APK_URL}) on every device. Offline devices get it when they reconnect, within 7 days.`,
       confirmLabel: 'Broadcast Update',
       type: 'warning'
     }).toPromise();
@@ -251,8 +222,9 @@ export class DeviceListComponent implements OnInit {
     }).subscribe({
       next: (res) => {
         this.mdmUpdateLoading.set(false);
-        const count = res.data?.count ?? 0;
-        this.toast.success(`Update broadcast to ${count} online device(s)`);
+        const count = res.data?.sentCount ?? 0;
+        const waiting = res.data?.offlineQueued ?? 0;
+        this.toast.success(`Update broadcast to ${count} online device(s); ${waiting} offline device(s) get it when they reconnect`);
       },
       error: (e) => {
         this.mdmUpdateLoading.set(false);

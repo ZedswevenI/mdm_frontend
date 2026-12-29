@@ -7,7 +7,8 @@ import { CommandService } from '../../../core/services/command.service';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
-import { DeviceStoreService } from '../../../core/services/device-store.service';
+import { DeviceDeleteService } from '../../../core/services/device-delete.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { Device, CommandLog, Student, DevicePolicy, ActivityLog } from '../../../core/models';
 
 const ACTIVITY_LOG_TYPES = [
@@ -39,7 +40,8 @@ export class DeviceDetailComponent implements OnInit {
   private toast         = inject(ToastService);
   private confirmSvc    = inject(ConfirmService);
   private router        = inject(Router);
-  private deviceStore   = inject(DeviceStoreService);
+  private deleter       = inject(DeviceDeleteService);
+  isAdmin               = inject(AuthService).isAdmin();
 
   // ── Signals ────────────────────────────────────────────────────────────────
   device          = signal<Device | null>(null);
@@ -99,10 +101,10 @@ export class DeviceDetailComponent implements OnInit {
   }
 
   loadStudent(): void {
-    this.studentSvc.listStudents({ limit: 500 }).subscribe({
+    this.studentSvc.listStudents({ deviceId: this.deviceId, limit: 1 }).subscribe({
       next: (res) => {
         if (res.success && res.data) {
-          const s = res.data.students.find(st => st.deviceId === this.deviceId) ?? null;
+          const s = res.data.students[0] ?? null;
           this.student.set(s);
         }
       }
@@ -230,7 +232,7 @@ export class DeviceDetailComponent implements OnInit {
       title:        newVal ? 'Enable Tab Access' : 'Disable Tab Access',
       message:      newVal
         ? `Enable MDM tab access for ${s.name}?`
-        : `Disable MDM tab access for ${s.name}? This will lock the device screen.`,
+        : `Disable MDM tab access for ${s.name}? This removes all apps from the tablet until access is enabled again.`,
       confirmLabel: newVal ? 'Enable' : 'Disable',
       type:         newVal ? 'primary' : 'warning'
     }).toPromise();
@@ -257,7 +259,7 @@ export class DeviceDetailComponent implements OnInit {
     if (!s) return;
     const confirmed = await this.confirmSvc.confirm({
       title:        'Unassign Device',
-      message:      `Unassign this device from ${s.name}? The device will receive a REMOVE_MDM command.`,
+      message:      `Unassign this device from ${s.name}? The device stays managed and can be given to another student.`,
       confirmLabel: 'Unassign',
       type:         'danger'
     }).toPromise();
@@ -283,31 +285,14 @@ export class DeviceDetailComponent implements OnInit {
   async deleteDevice(): Promise<void> {
     const d = this.device();
     if (!d) return;
-    const s = this.student();
-    const confirmed = await this.confirmSvc.confirm({
-      title:        'Delete Device',
-      message:      `Remove ${d.deviceName} (${d.deviceId}) from the portal?` +
-                    (s ? ` It will be unassigned from ${s.name}.` : '') +
-                    ' Its history is kept, but the device will no longer appear or receive commands.',
-      confirmLabel: 'Delete',
-      type:         'danger'
-    }).toPromise();
-    if (!confirmed) return;
-
     this.deleting.set(true);
-    this.deviceSvc.deleteDevice(d.deviceId).subscribe({
-      next: (res) => {
-        this.deleting.set(false);
-        if (res.success) {
-          this.deviceStore.removeDevice(d.deviceId);
-          this.toast.success('Device deleted');
-          this.router.navigate(['/devices']);
-        } else {
-          this.toast.error(res.message || 'Delete failed');
-        }
-      },
-      error: (e) => { this.toast.error(e.error?.message || 'Delete failed'); this.deleting.set(false); }
-    });
+    const deleted = await this.deleter.delete(d, this.student()?.name);
+    this.deleting.set(false);
+    if (deleted) this.router.navigate(['/devices']);
+  }
+
+  failedSettings(): { type: string; message?: string }[] {
+    return (this.devicePolicy()?.results ?? []).filter((r) => r.status === 'FAILURE');
   }
 
   // ── History helpers ────────────────────────────────────────────────────────

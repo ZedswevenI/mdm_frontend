@@ -7,11 +7,11 @@ import { ApiResponse, StudentListData, StudentViewData } from '../models';
 export class StudentService {
   private api = inject(ApiService);
 
-  syncStudents(batchId?: string): Observable<ApiResponse<{ batchesUpserted: number; studentsUpserted: number; syncedAt: string }>> {
-    return this.api.post('/api/web/students/sync', batchId ? { batchId } : {});
+  syncStudents(batchId?: string, confirmLargeChange = false): Observable<ApiResponse<{ batchesUpserted: number; studentsUpserted: number; syncedAt: string }>> {
+    return this.api.post('/api/web/students/sync', { ...(batchId ? { batchId } : {}), confirmLargeChange });
   }
 
-  listStudents(filters: { batchId?: string; isActive?: boolean; search?: string; page?: number; limit?: number } = {}): Observable<ApiResponse<StudentListData>> {
+  listStudents(filters: { batchId?: string; deviceId?: string; isActive?: boolean; search?: string; page?: number; limit?: number } = {}): Observable<ApiResponse<StudentListData>> {
     return this.api.post('/api/web/students/list', filters);
   }
 

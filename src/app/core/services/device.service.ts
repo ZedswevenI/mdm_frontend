@@ -15,8 +15,8 @@ export class DeviceService {
     return this.api.post<ApiResponse<Device>>('/api/web/devices/view', { deviceId });
   }
 
-  deleteDevice(deviceId: string): Observable<ApiResponse<unknown>> {
-    return this.api.post<ApiResponse<unknown>>('/api/web/devices/delete', { deviceId });
+  deleteDevice(deviceId: string, force = false): Observable<ApiResponse<unknown>> {
+    return this.api.post<ApiResponse<unknown>>('/api/web/devices/delete', { deviceId, force });
   }
 
   getCommandHistory(deviceId: string, limit = 100): Observable<ApiResponse<CommandHistoryData>> {

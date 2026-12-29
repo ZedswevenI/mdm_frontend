@@ -10,6 +10,7 @@ import { AnalyticsService, SystemAnalyticsData } from '../../core/services/analy
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { Device, Student, ActivityLog, DeviceListData } from '../../core/models';
+import { AuthService } from '../../core/services/auth.service';
 import { DeviceStoreService } from '../../core/services/device-store.service';
 
 @Component({
@@ -46,6 +47,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // assignedStudents = computed(() => this.students().filter((s) => s.deviceId).length);
   // tabEnabledCount = computed(() => this.students().filter((s) => s.tabAccessEnabled).length);
 
+  isAdmin = inject(AuthService).isAdmin();
   private deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private commandSvc = inject(CommandService);
@@ -83,7 +85,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   loadStudents(): void {
-    this.studentSvc.listStudents({ limit: 500 }).subscribe({
+    this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => {
         if (res.success && res.data) this.students.set(res.data.students);
       }
@@ -129,7 +131,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.broadcastingAction.set('lock');
     this.commandSvc.broadcastCommand({ type: 'LOCK_SCREEN' }).subscribe({
       next: (res) => {
-        this.toast.success(`Lock sent to ${res.data?.count ?? 0} device(s)`);
+        this.toast.success(`Lock sent to ${res.data?.sentCount ?? 0} device(s)`);
         this.broadcasting.set(false);
         this.broadcastingAction.set('');
       },
@@ -155,7 +157,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.broadcastingAction.set('reboot');
     this.commandSvc.broadcastCommand({ type: 'REBOOT' }).subscribe({
       next: (res) => {
-        this.toast.success(`Reboot sent to ${res.data?.count ?? 0} device(s)`);
+        this.toast.success(`Reboot sent to ${res.data?.sentCount ?? 0} device(s)`);
         this.broadcasting.set(false);
         this.broadcastingAction.set('');
       },
@@ -172,7 +174,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.broadcastingAction.set('location');
     this.commandSvc.broadcastCommand({ type: 'GET_LOCATION' }).subscribe({
       next: (res) => {
-        this.toast.success(`Location request sent to ${res.data?.count ?? 0} device(s)`);
+        this.toast.success(`Location request sent to ${res.data?.sentCount ?? 0} device(s)`);
         this.broadcasting.set(false);
         this.broadcastingAction.set('');
       },
