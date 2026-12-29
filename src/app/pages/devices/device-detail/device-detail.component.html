@@ -447,7 +447,7 @@
           @case ('pin') { On the tablet: “Forgot PIN?”. }
           @case ('exam') { On the tablet: “End exam with staff code”. }
           }
-          Works until {{ c.until | date:'HH:mm' }}, once. If it was already used, a new one is possible after 15 minutes.
+          Works once, until {{ c.until | date:'HH:mm' }}. Press “Create code” for another one. Using a newer code ends the older ones.
         </p>
         }
       </div>

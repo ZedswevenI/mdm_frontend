@@ -50,7 +50,7 @@ export class DeviceDetailComponent implements OnInit {
   // Codes that work on the tablet without internet
   codePurpose: StaffCodePurpose = 'maintenance';
   codeReason      = '';
-  staffCode       = signal<{ code: string; until: Date; purpose: StaffCodePurpose } | null>(null);
+  staffCode       = signal<{ code: string; until: string; purpose: StaffCodePurpose } | null>(null);
   codeBusy        = signal(false);
   clearPackage    = '';
 
@@ -186,10 +186,8 @@ export class DeviceDetailComponent implements OnInit {
     this.codeBusy.set(true);
     this.staff.createStaffCode(this.deviceId, purpose, this.codeReason.trim()).subscribe({
       next: (res) => {
-        // The tablet accepts the code of this quarter of an hour and of the one before
-        const quarter = 15 * 60000;
-        if (res.data) this.staffCode.set({ code: res.data.code, until: new Date((Math.floor(Date.now() / quarter) + 2) * quarter), purpose });
-        this.codeReason = '';
+        // The reason stays, so another code is one press away
+        if (res.data) this.staffCode.set({ code: res.data.code, until: res.data.validUntil, purpose });
         this.codeBusy.set(false);
       },
       error: (e) => { this.toast.error(e.error?.message || 'Could not create a code'); this.codeBusy.set(false); }

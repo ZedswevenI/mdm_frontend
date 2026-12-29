@@ -18,7 +18,7 @@ export class StaffService {
     return this.api.post('/api/web/v2/enrollment/revoke-all');
   }
 
-  createStaffCode(deviceId: string, purpose: StaffCodePurpose, reason: string): Observable<ApiResponse<{ code: string; validMinutes: number }>> {
+  createStaffCode(deviceId: string, purpose: StaffCodePurpose, reason: string): Observable<ApiResponse<{ code: string; validUntil: string }>> {
     return this.api.post('/api/web/v2/recovery-code', { deviceId, purpose, reason });
   }
 }
