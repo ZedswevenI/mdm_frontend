@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "suguna-mdm-ui": {
+    "z7i-mdm-ui": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -18,7 +18,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/suguna-mdm-ui",
+            "outputPath": "dist/z7i-mdm-ui",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -70,10 +70,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "suguna-mdm-ui:build:production"
+              "buildTarget": "z7i-mdm-ui:build:production"
             },
             "development": {
-              "buildTarget": "suguna-mdm-ui:build:development"
+              "buildTarget": "z7i-mdm-ui:build:development"
             }
           },
           "defaultConfiguration": "development"
