@@ -105,3 +105,13 @@
   word-break: break-all;
   font-family: 'IBM Plex Mono', monospace;
 }
+
+.setup-code {
+  margin: 16px 0 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+  user-select: all;
+}

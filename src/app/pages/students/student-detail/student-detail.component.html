@@ -148,7 +148,7 @@
           </span>
           <button class="btn btn-sm d-flex align-items-center gap-1"
             [class]="student()!.tabAccessEnabled ? 'btn-outline-danger' : 'btn-outline-success'"
-            (click)="toggleTabAccess()" [disabled]="tabAccessSaving()">
+            (click)="toggleTabAccess()" [disabled]="!isAdmin || tabAccessSaving()">
             @if (tabAccessSaving()) {
             <span class="spinner-border spinner-border-sm"></span>
             } @else {
@@ -242,6 +242,7 @@
             class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2">
             <i class="bi bi-phone-fill"></i> View Device
           </a>
+@if (isAdmin) {
           <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2 ms-auto"
             (click)="unassignDevice()" [disabled]="unassigning()">
             @if (unassigning()) {
@@ -251,6 +252,7 @@
             }
             Unassign
           </button>
+}
         </div>
       </div>
       } @else {
@@ -265,7 +267,7 @@
     </div>
 
     <!-- Assign Device Card -->
-    <div class="device-side">
+    <div class="device-side" [hidden]="!isAdmin">
       <div class="mdm-card">
         <div class="info-card-head">
           <i class="bi bi-link-45deg"></i>

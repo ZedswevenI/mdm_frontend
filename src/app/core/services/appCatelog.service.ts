@@ -9,6 +9,10 @@ export interface CatalogApp {
   appName: string;
   packageName: string;
   appUrl: string;
+  sha256: string | null;
+  checkedAt: string | null;
+  clearOnUpdate: boolean;
+  examApp: boolean;
   createdAt: string;
 }
 
@@ -47,6 +51,30 @@ export class AppCatalogService {
         }
       })
     );
+  }
+
+  /** The server downloads the file once and records it. Tablets install nothing that was not checked. */
+  check(appId: string, acceptNewSigner = false): Observable<ApiResponse<{ sha256: string }>> {
+    return this.api.post<ApiResponse<{ sha256: string }>>('/api/web/v2/apps/check', { appId, ...(acceptNewSigner && { acceptNewSigner }) }).pipe(
+      tap(res => {
+        if (res.success && res.data) this.patch(appId, { sha256: res.data.sha256, checkedAt: new Date().toISOString() });
+      })
+    );
+  }
+
+  setOptions(appId: string, options: { clearOnUpdate?: boolean; examApp?: boolean }): Observable<ApiResponse<unknown>> {
+    return this.api.post<ApiResponse<unknown>>('/api/web/v2/apps/options', { appId, ...options }).pipe(
+      tap(res => { if (res.success) this.patch(appId, options); })
+    );
+  }
+
+  /** Deletes the app's data once on the tablets of these classes, or on all tablets. */
+  refresh(packageName: string, batches: string[] | 'all'): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/v2/apps/refresh', batches === 'all' ? { packageName, allTablets: true } : { packageName, batches });
+  }
+
+  private patch(appId: string, changes: Partial<CatalogApp>): void {
+    this._apps.update(list => list.map(a => (a.appId === appId ? { ...a, ...changes } : a)));
   }
 
   delete(appId: string): Observable<ApiResponse<unknown>> {

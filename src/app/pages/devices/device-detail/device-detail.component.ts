@@ -9,6 +9,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { DeviceDeleteService } from '../../../core/services/device-delete.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { StaffService, StaffCodePurpose } from '../../../core/services/staff.service';
+import { AppCatalogService } from '../../../core/services/appCatelog.service';
 import { Device, CommandLog, Student, DevicePolicy, ActivityLog } from '../../../core/models';
 
 const ACTIVITY_LOG_TYPES = [
@@ -42,6 +44,15 @@ export class DeviceDetailComponent implements OnInit {
   private router        = inject(Router);
   private deleter       = inject(DeviceDeleteService);
   isAdmin               = inject(AuthService).isAdmin();
+  private staff         = inject(StaffService);
+  private catalog       = inject(AppCatalogService);
+
+  // Codes that work on the tablet without internet
+  codePurpose: StaffCodePurpose = 'maintenance';
+  codeReason      = '';
+  staffCode       = signal<{ code: string; until: Date; purpose: StaffCodePurpose } | null>(null);
+  codeBusy        = signal(false);
+  clearPackage    = '';
 
   // ── Signals ────────────────────────────────────────────────────────────────
   device          = signal<Device | null>(null);
@@ -82,6 +93,7 @@ export class DeviceDetailComponent implements OnInit {
   ngOnInit(): void {
     this.loadDevice();
     this.loadHistory();
+    if (this.isAdmin && !this.catalog.apps().length) this.catalog.list().subscribe();
   }
 
   // ── Loaders ────────────────────────────────────────────────────────────────
@@ -168,15 +180,51 @@ export class DeviceDetailComponent implements OnInit {
     }
   }
 
+  createStaffCode(): void {
+    if (this.codeReason.trim().length < 5) { this.toast.warning('Please write a short reason. It is kept in the activity log.'); return; }
+    const purpose = this.codePurpose;
+    this.codeBusy.set(true);
+    this.staff.createStaffCode(this.deviceId, purpose, this.codeReason.trim()).subscribe({
+      next: (res) => {
+        // The tablet accepts the code of this quarter of an hour and of the one before
+        const quarter = 15 * 60000;
+        if (res.data) this.staffCode.set({ code: res.data.code, until: new Date((Math.floor(Date.now() / quarter) + 2) * quarter), purpose });
+        this.codeReason = '';
+        this.codeBusy.set(false);
+      },
+      error: (e) => { this.toast.error(e.error?.message || 'Could not create a code'); this.codeBusy.set(false); }
+    });
+  }
+
+  /** The approved apps of this tablet's policy, for clearing one of them. */
+  policyApps(): { packageName: string; name: string }[] {
+    const payload = this.devicePolicy()?.commands.find((c) => c.type === 'SET_APP_ALLOWLIST')?.payload;
+    const list = (payload?.['apps'] ?? payload?.['packages'] ?? []) as (string | { packageName: string })[];
+    return list.map((a) => (typeof a === 'string' ? a : a.packageName)).map((packageName) => ({ packageName, name: this.catalog.apps().find((a) => a.packageName === packageName)?.appName ?? packageName }));
+  }
+
+  async clearAppData(): Promise<void> {
+    const app = this.policyApps().find((a) => a.packageName === this.clearPackage);
+    if (!app) return;
+    const sure = await this.confirmSvc.confirm({ title: 'Clear app data', message: `Delete all data of ${app.name} on this tablet? The student is signed out of it, and work that was not sent yet is lost.`, confirmLabel: 'Clear data', type: 'danger' }).toPromise();
+    if (sure) this.send('CLEAR_APP_DATA', { packageName: app.packageName });
+  }
+
   // ── Commands ───────────────────────────────────────────────────────────────
   send(type: string, payload: Record<string, unknown> = {}): void {
     this.commandSvc.sendCommand(this.deviceId, { type, payload }).subscribe({
       next: (res) => {
-        this.toast.success(res.success ? `${type} sent` : 'Device offline — logged');
+        this.sentMessage(type, res.data?.waitsMinutes);
         this.loadHistory();
       },
       error: (e) => this.toast.error(e.error?.message || 'Command failed'),
     });
+  }
+
+  private sentMessage(what: string, waitsMinutes?: number): void {
+    if (!waitsMinutes) { this.toast.success(`${what} sent`); return; }
+    const time = waitsMinutes >= 1440 ? '24 hours' : waitsMinutes >= 60 ? '1 hour' : `${waitsMinutes} minutes`;
+    this.toast.warning(`The tablet is offline. It does this if it connects within ${time}.`);
   }
 
   async confirmSend(type: string, title: string, message: string, danger = false): Promise<void> {
@@ -194,7 +242,7 @@ export class DeviceDetailComponent implements OnInit {
     this.commandSvc.sendCommand(this.deviceId, { type: 'GET_LOCATION' }).subscribe({
       next: (res) => {
         this.locationLoading.set(false);
-        this.toast.success(res.success ? 'Location request sent' : 'Device offline — logged');
+        this.sentMessage('Location request', res.data?.waitsMinutes);
         setTimeout(() => this.loadDevice(), 3000);
         this.loadHistory();
       },

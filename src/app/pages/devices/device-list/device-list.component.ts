@@ -1,18 +1,17 @@
 import { Component, OnInit, OnDestroy, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
-import { CommandService } from '../../../core/services/command.service';
+import { AppCatalogService } from '../../../core/services/appCatelog.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { DeviceDeleteService } from '../../../core/services/device-delete.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { exportExcel } from '../../../shared/export-excel';
 
-const MDM_APK_URL = 'https://z7imobileapps.s3.ap-south-1.amazonaws.com/mdm.apk';
 const NO_VERSION = '__none__';
 
 @Component({
@@ -29,7 +28,8 @@ export class DeviceListComponent implements OnInit {
   public deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private toast = inject(ToastService);
-  private commandSvc = inject(CommandService);
+  private catalog = inject(AppCatalogService);
+  private router = inject(Router);
   private confirmSvc = inject(ConfirmService);
   private deleter = inject(DeviceDeleteService);
   isAdmin = inject(AuthService).isAdmin();
@@ -206,57 +206,32 @@ export class DeviceListComponent implements OnInit {
     this.deletingId.set(null);
   }
 
-  async updateMdmAppAll(): Promise<void> {
-    const confirmed = await this.confirmSvc.confirm({
-      title: 'Update MDM App — All Devices',
-      message: `This will silently install the latest MDM build (${MDM_APK_URL}) on every device. Offline devices get it when they reconnect, within 7 days.`,
-      confirmLabel: 'Broadcast Update',
-      type: 'warning'
-    }).toPromise();
-    if (!confirmed) return;
-
+  /** Tablets install the MDM app from the catalog, like every other app: checked once by the server, then by each tablet. */
+  updateMdmAppAll(): void {
     this.mdmUpdateLoading.set(true);
-    this.commandSvc.broadcastCommand({
-      type: 'INSTALL_APP',
-      payload: { url: MDM_APK_URL }
-    }).subscribe({
-      next: (res) => {
+    this.catalog.list().subscribe({
+      next: async () => {
         this.mdmUpdateLoading.set(false);
-        const count = res.data?.sentCount ?? 0;
-        const waiting = res.data?.offlineQueued ?? 0;
-        this.toast.success(`Update broadcast to ${count} online device(s); ${waiting} offline device(s) get it when they reconnect`);
+        const app = this.catalog.apps().find((a) => a.packageName === 'com.z7i.mdm');
+        if (!app?.appUrl) {
+          this.toast.warning('Add the MDM app (com.z7i.mdm) with its APK address to the App Catalog first');
+          this.router.navigate(['/apps']);
+          return;
+        }
+        const confirmed = await this.confirmSvc.confirm({
+          title: 'Update MDM App',
+          message: `All tablets install the file at ${app.appUrl}. Tablets that are off do it when they are online again. Tablets in an exam wait until it is over.`,
+          confirmLabel: 'Update all',
+          type: 'warning'
+        }).toPromise();
+        if (!confirmed) return;
+        this.mdmUpdateLoading.set(true);
+        this.catalog.check(app.appId).subscribe({
+          next: () => { this.mdmUpdateLoading.set(false); this.toast.success('File checked. Tablets update by themselves now.'); },
+          error: (e) => { this.mdmUpdateLoading.set(false); this.toast.error(e.error?.message || 'The file could not be checked'); }
+        });
       },
-      error: (e) => {
-        this.mdmUpdateLoading.set(false);
-        this.toast.error(e.error?.message || 'Broadcast failed');
-      }
-    });
-  }
-
-  mdmUpdatingDeviceId = signal<string | null>(null);
-
-  async updateMdmApp(device: Device): Promise<void> {
-    const confirmed = await this.confirmSvc.confirm({
-      title: 'Update MDM App',
-      message: `This will silently install the latest MDM build on "${device.deviceName}".`,
-      confirmLabel: 'Update',
-      type: 'warning'
-    }).toPromise();
-    if (!confirmed) return;
-
-    this.mdmUpdatingDeviceId.set(device.deviceId);
-    this.commandSvc.sendCommand(device.deviceId, {
-      type: 'INSTALL_APP',
-      payload: { url: MDM_APK_URL }
-    }).subscribe({
-      next: () => {
-        this.mdmUpdatingDeviceId.set(null);
-        this.toast.success(`Update sent to ${device.deviceName}`);
-      },
-      error: (e) => {
-        this.mdmUpdatingDeviceId.set(null);
-        this.toast.error(e.error?.message || 'Update failed');
-      }
+      error: () => { this.mdmUpdateLoading.set(false); this.toast.error('Could not read the App Catalog'); }
     });
   }
 }

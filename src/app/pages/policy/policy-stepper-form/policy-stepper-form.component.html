@@ -5,7 +5,7 @@
 <div class="mdm-page-header">
   <div class="page-title">
     <h1>{{ isEdit ? 'Edit Policy Group' : 'New Policy Group' }}</h1>
-    <p>Configure device restrictions, kiosk mode and wallpaper step by step</p>
+    <p>Choose the apps, tablet settings and wallpaper for these classes</p>
   </div>
 </div>
 
@@ -109,281 +109,164 @@
     </div>
     }
 
-    <!-- ── STEP 2: Connectivity ───────────────────────────────────────── -->
+    <!-- ── STEP 2: Apps ───────────────────────────────────────────────── -->
     @if (activeStep() === 2) {
     <div class="step-view animate-fade">
       <div class="section-head mb-1">
-        <i class="bi bi-wifi text-accent"></i>
-        <h3>Step 2: Connectivity</h3>
+        <i class="bi bi-grid-3x3-gap text-accent"></i>
+        <h3>Step 2: Apps</h3>
       </div>
-      <p class="section-sub mb-3">Wi-Fi is always on, so students can join any network and the tablet stays reachable.</p>
+      <p class="section-sub mb-3">Students see and open only these apps. Browsers are always blocked, also when chosen here.</p>
 
-      <div class="toggle-table">
-        <div class="toggle-row" [class.row-on]="mobileDataEnabled">
-          <div class="toggle-icon"><i class="bi bi-reception-4"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Enable Cellular Data</div>
-            <div class="toggle-desc">Most tablets do not let an MDM app change this.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="mobileDataEnabled"
-                id="sw-data">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    }
-
-    <!-- ── STEP 3: Security ───────────────────────────────────────────── -->
-    @if (activeStep() === 3) {
-    <div class="step-view animate-fade">
-      <div class="section-head mb-1">
-        <i class="bi bi-shield-lock text-accent"></i>
-        <h3>Step 3: Security & Control</h3>
-      </div>
-      <p class="section-sub mb-3">Configure security permissions for student devices.</p>
-
-      <div class="toggle-table">
-        <div class="toggle-row" [class.row-on]="usbDebuggingEnabled">
-          <div class="toggle-icon"><i class="bi bi-usb-symbol"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Allow USB Debugging</div>
-            <div class="toggle-desc">Enable developer connection via USB. Keep off for students.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="usbDebuggingEnabled"
-                id="sw-usb">
-            </div>
-          </div>
-        </div>
-        <div class="toggle-row" [class.row-on]="factoryResetAllowed">
-          <div class="toggle-icon"><i class="bi bi-arrow-counterclockwise"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Allow Factory Reset</div>
-            <div class="toggle-desc">Permit users to erase and format device. Disable for students.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="factoryResetAllowed"
-                id="sw-factory">
-            </div>
-          </div>
-        </div>
-        <div class="toggle-row" [class.row-on]="safeBootAllowed">
-          <div class="toggle-icon"><i class="bi bi-shield-exclamation"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Allow Safe Mode</div>
-            <div class="toggle-desc">Permit rebooting into Safe Mode. Safe Mode disables this app and all restrictions — disable for students.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="safeBootAllowed"
-                id="sw-safeboot">
-            </div>
-          </div>
-        </div>
-        <div class="toggle-row" [class.row-on]="appStoresAllowed">
-          <div class="toggle-icon"><i class="bi bi-shop"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Allow App Stores</div>
-            <div class="toggle-desc">Permit Play Store and Galaxy Store. Disabling hides both so apps can only come from the managed catalog.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="appStoresAllowed"
-                id="sw-appstores">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    }
-
-    <!-- ── STEP 4: Interface ──────────────────────────────────────────── -->
-    @if (activeStep() === 4) {
-    <div class="step-view animate-fade">
-      <div class="section-head mb-1">
-        <i class="bi bi-layout-sidebar text-accent"></i>
-        <h3>Step 4: User Interface & Hardware</h3>
-      </div>
-      <p class="section-sub mb-3">Manage system UI locks and hardware defaults.</p>
-
-      <div class="toggle-table">
-        <div class="toggle-row" [class.row-on]="statusBarEnabled">
-          <div class="toggle-icon"><i class="bi bi-layout-text-window-reverse"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Enable Status Bar</div>
-            <div class="toggle-desc">Allow pulling down notifications and status panel.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="statusBarEnabled"
-                id="sw-statusbar">
-            </div>
-          </div>
-        </div>
-        <div class="toggle-row" [class.row-on]="recentAppsEnabled">
-          <div class="toggle-icon"><i class="bi bi-grid-3x3"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Enable Task Switcher</div>
-            <div class="toggle-desc">Permit access to recent apps and task manager.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="recentAppsEnabled"
-                id="sw-recent">
-            </div>
-          </div>
-        </div>
-        <div class="toggle-row" [class.row-on]="volumeButtonsEnabled">
-          <div class="toggle-icon"><i class="bi bi-volume-up"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Enable Volume Keys</div>
-            <div class="toggle-desc">Allow users to adjust volume with hardware buttons.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="volumeButtonsEnabled"
-                id="sw-vol">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardware defaults -->
-      <div class="hw-defaults-box mt-3">
-        <div class="mdm-section-label">Hardware Defaults</div>
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label">Default Volume (0–100)</label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control" min="0" max="100" [(ngModel)]="volumeLevel"
-                placeholder="e.g. 50">
-              <span class="input-group-text"><i class="bi bi-volume-up"></i></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    }
-
-    <!-- ── STEP 5: Kiosk ──────────────────────────────────────────────── -->
-    @if (activeStep() === 5) {
-    <div class="step-view animate-fade">
-      <div class="section-head mb-1">
-        <i class="bi bi-tv text-accent"></i>
-        <h3>Step 5: Kiosk Launcher</h3>
-      </div>
-      <p class="section-sub mb-3">Enable kiosk mode and select allowed apps from your catalog.</p>
-
-      <!-- Kiosk toggle -->
       <div class="toggle-table mb-3">
         <div class="toggle-row" [class.row-on]="kioskLauncherEnabled">
           <div class="toggle-icon"><i class="bi bi-tv"></i></div>
           <div class="toggle-info">
-            <div class="toggle-name">Enable MDM Kiosk Launcher</div>
-            <div class="toggle-desc">Lock device into kiosk home screen showing only allowed apps.</div>
+            <div class="toggle-name">Kiosk lock</div>
+            <div class="toggle-desc">Keeps students on the Z7i MDM home screen with the approved apps.</div>
           </div>
           <div class="toggle-control">
             <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="kioskLauncherEnabled"
-                id="sw-kiosk">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="kioskLauncherEnabled" aria-label="Kiosk lock">
             </div>
           </div>
         </div>
       </div>
 
       @if (!kioskLauncherEnabled) {
-      <div class="empty-catalog-hint" role="alert">
+      <div class="empty-catalog-hint mb-3" role="alert">
         <i class="bi bi-exclamation-triangle-fill text-warning"></i>
-        <span><strong>Kiosk is off.</strong> Students can open any installed app, and USB debugging and app installs are not
-          blocked. Turn it on for student tablets.</span>
+        <span><strong>Kiosk is off.</strong> Students can open any installed app. Turn it on for student tablets.</span>
       </div>
       }
 
-      @if (kioskLauncherEnabled) {
-      <div class="kiosk-config animate-fade">
-
-        <!-- App Allowlist -->
-        <div class="mdm-section-label">App Allowlist (SET_APP_ALLOWLIST)</div>
-        <p class="section-sub mb-2" style="font-size: 12px;">Select apps that can run in kiosk mode. Selected packages
-          go into the allowlist payload.</p>
-
-        @if (catalogApps().length === 0) {
-        <div class="empty-catalog-hint">
-          <i class="bi bi-info-circle"></i>
-          <span>No apps in catalog. <a routerLink="/apps" class="text-accent">Add apps</a> to the App Catalog
-            first.</span>
-        </div>
-        } @else {
-        <div class="d-flex gap-2 mb-2">
-          <button class="btn btn-outline-secondary btn-sm" (click)="selectAllApps()">
-            <i class="bi bi-check-all"></i> Select All
-          </button>
-          <button class="btn btn-outline-secondary btn-sm" (click)="clearAllApps()">
-            <i class="bi bi-x-circle"></i> Clear
-          </button>
-          <span class="text-muted ms-auto" style="font-size: 12px; align-self: center;">
-            {{ selectedAllowlistApps.length }} selected
-          </span>
-        </div>
-        <div class="app-select-grid">
-          @for (app of catalogApps(); track app.appId) {
-          <div class="app-select-item" [class]="isAllowlisted(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"
-            (click)="toggleAllowlist(app)">
-            <div class="app-select-check">
-              <i class="bi" [class]="isAllowlisted(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"></i>
-            </div>
-            <div class="app-select-info">
-              <div class="app-select-name">{{ app.appName }}</div>
-              <div class="app-select-pkg">{{ app.packageName }}</div>
-            </div>
+      @if (catalogApps().length === 0) {
+      <div class="empty-catalog-hint">
+        <i class="bi bi-info-circle"></i>
+        <span>No apps in catalog. <a routerLink="/apps" class="text-accent">Add apps</a> to the App Catalog first.</span>
+      </div>
+      } @else {
+      <div class="d-flex gap-2 mb-2">
+        <button class="btn btn-outline-secondary btn-sm" (click)="selectAllApps()"><i class="bi bi-check-all"></i> Select All</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="clearAllApps()"><i class="bi bi-x-circle"></i> Clear</button>
+        <span class="text-muted ms-auto" style="font-size: 12px; align-self: center;">{{ selectedAllowlistApps.length }} selected</span>
+      </div>
+      <div class="app-select-grid">
+        @for (app of catalogApps(); track app.appId) {
+        <div class="app-select-item" [class.selected]="isAllowlisted(app.packageName)" (click)="toggleAllowlist(app)">
+          <div class="app-select-check"><i class="bi" [class]="isAllowlisted(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"></i></div>
+          <div class="app-select-info">
+            <div class="app-select-name">{{ app.appName }}</div>
+            <div class="app-select-pkg">{{ app.packageName }}</div>
           </div>
-          }
-        </div>
-        }
-
-        <!-- Launcher Apps -->
-        <div class="mdm-section-label mt-4">Launcher Display Apps (SET_LAUNCHER_APPS)</div>
-        <p class="section-sub mb-2" style="font-size: 12px;">Select apps to show as shortcuts on the kiosk home screen.
-        </p>
-
-        @if (catalogApps().length === 0) {
-        <p class="text-muted" style="font-size: 12px;">Add apps to catalog first.</p>
-        } @else {
-        <div class="app-select-grid">
-          @for (app of catalogApps(); track app.appId) {
-          <div class="app-select-item" [class.selected]="isLauncher(app.packageName)"
-            (click)="toggleLauncher(app.packageName)">
-            <div class="app-select-check">
-              <i class="bi" [class]="isLauncher(app.packageName) ? 'bi-check-square-fill' : 'bi-square'"></i>
-            </div>
-            <div class="app-select-info">
-              <div class="app-select-name">{{ app.appName }}</div>
-              <div class="app-select-pkg">{{ app.packageName }}</div>
-            </div>
-          </div>
-          }
         </div>
         }
       </div>
+      }
+      @if (missingApps().length) {
+      <div class="mdm-section-label mt-3">Approved, but no longer in the catalog</div>
+      @for (p of missingApps(); track p) {
+      <div class="d-flex align-items-center gap-2 mb-1"><span class="pkg-pill">{{ p }}</span>
+        <button class="btn btn-outline-danger btn-sm" (click)="removeApp(p)">Remove</button></div>
+      }
       }
     </div>
     }
 
-    <!-- ── STEP 6: Wallpaper ───────────────────────────────────────────── -->
-    @if (activeStep() === 6) {
+    <!-- ── STEP 3: Tablet ─────────────────────────────────────────────── -->
+    @if (activeStep() === 3) {
+    <div class="step-view animate-fade">
+      <div class="section-head mb-1">
+        <i class="bi bi-tablet text-accent"></i>
+        <h3>Step 3: Tablet settings</h3>
+      </div>
+      <p class="section-sub mb-3">For normal school days. In an exam the tablet uses its own, stricter rules.</p>
+
+      <div class="toggle-table">
+        <div class="toggle-row" [class.row-on]="studentPin">
+          <div class="toggle-icon"><i class="bi bi-key"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Student PIN</div>
+            <div class="toggle-desc">Each student chooses a PIN, so nobody else can use the tablet.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="studentPin" aria-label="Student PIN">
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row" [class.row-on]="screenshotsAllowed">
+          <div class="toggle-icon"><i class="bi bi-camera"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow screenshots</div>
+            <div class="toggle-desc">Off: students cannot take a picture or video of the screen.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="screenshotsAllowed" aria-label="Allow screenshots">
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row" [class.row-on]="cameraAllowed">
+          <div class="toggle-icon"><i class="bi bi-camera-video"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow camera</div>
+            <div class="toggle-desc">Off: no app can use the camera, also not live classes.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="cameraAllowed" aria-label="Allow camera">
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row" [class.row-on]="bluetoothAllowed">
+          <div class="toggle-icon"><i class="bi bi-bluetooth"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow Bluetooth</div>
+            <div class="toggle-desc">Off: no wireless headphones or keyboards.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="bluetoothAllowed" aria-label="Allow Bluetooth">
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row" [class.row-on]="volumeButtonsEnabled">
+          <div class="toggle-icon"><i class="bi bi-volume-up"></i></div>
+          <div class="toggle-info">
+            <div class="toggle-name">Allow volume keys</div>
+            <div class="toggle-desc">Off: students cannot change the volume.</div>
+          </div>
+          <div class="toggle-control">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="volumeButtonsEnabled" aria-label="Allow volume keys">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hw-defaults-box mt-3">
+        <label class="form-label" for="volume">Volume (0–100, empty: leave as it is)</label>
+        <input id="volume" type="number" class="form-control form-control-sm" style="max-width: 140px;" min="0" max="100" [(ngModel)]="volumeLevel" placeholder="e.g. 50">
+      </div>
+
+      <div class="step-hint-box mt-3">
+        <i class="bi bi-shield-lock"></i>
+        <span>Always blocked for students: factory reset, safe mode, USB files and debugging, app stores, browsers, the notification panel and recent apps. Wi-Fi always stays on.</span>
+      </div>
+    </div>
+    }
+
+    <!-- ── STEP 4: Wallpaper ───────────────────────────────────────────── -->
+    @if (activeStep() === 4) {
     <div class="step-view animate-fade">
       <div class="section-head mb-1">
         <i class="bi bi-image text-accent"></i>
-        <h3>Step 6: Device Wallpaper</h3>
+        <h3>Step 4: Wallpaper</h3>
       </div>
       <p class="section-sub mb-3">
         Select a wallpaper from uploaded images. The device will download and apply it.
-        Upload new wallpapers from <a routerLink="/settings" class="text-accent">Settings</a>.
+        Upload new ones on the <a routerLink="/wallpapers" class="text-accent">Wallpapers</a> page.
       </p>
 
       @if (selectedWallpaperUrl) {
@@ -405,7 +288,7 @@
       @if (wallpapers.length === 0) {
       <div class="empty-catalog-hint">
         <i class="bi bi-image"></i>
-        <span>No wallpapers uploaded yet. Go to Settings → Wallpapers to upload images.</span>
+        <span>No wallpapers uploaded yet. Upload them on the Wallpapers page.</span>
       </div>
       } @else {
       <div class="mdm-section-label">Choose from Uploaded Wallpapers</div>
@@ -498,7 +381,7 @@
     <!-- Settings -->
     <div class="preview-section">
       <div class="mdm-section-label">Settings</div>
-      @for (item of previewItems(); track item.label) {
+      @for (item of previewItems; track item.label) {
       <div class="preview-status-row">
         <i class="bi preview-status-icon" [class]="item.icon"
           [style.color]="item.on ? 'var(--success)' : 'var(--text-placeholder)'"></i>
@@ -518,12 +401,12 @@
     </div>
 
     <!-- Apps -->
-    @if (selectedAllowlistPkgs.length > 0) {
+    @if (selectedAllowlistApps.length > 0) {
     <div class="preview-section">
-      <div class="mdm-section-label">Allowlist ({{ selectedAllowlistPkgs.length }})</div>
+      <div class="mdm-section-label">Apps ({{ selectedAllowlistApps.length }})</div>
       <div class="d-flex flex-wrap gap-1">
         @for (app of selectedAllowlistApps; track app.packageName) {
-        <span class="pkg-pill">{{ app.packageName }}</span>
+        <span class="pkg-pill">{{ appName(app.packageName) }}</span>
         }
       </div>
     </div>

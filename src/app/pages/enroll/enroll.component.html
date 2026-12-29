@@ -1,7 +1,7 @@
 <div class="mdm-page-header">
   <div class="page-title">
     <h1>Enroll Device</h1>
-    <p>Scan the QR code on a factory-reset Android device to begin provisioning</p>
+    <p>Scan the QR code on a tablet that was just reset, or type a setup code</p>
   </div>
 </div>
 
@@ -29,6 +29,8 @@
       </div>
       }
     </div>
+
+    <p class="text-muted text-center mt-2 mb-0" style="font-size: 12px;">Works for 50 tablets within 2 hours. Opening this page again makes a new code and ends the old one.</p>
 
     <!-- Actions -->
     <div class="d-flex gap-2 mt-3">
@@ -83,6 +85,26 @@
           <span>Once provisioned, the device appears in the <strong>Devices</strong> list.</span>
         </li>
       </ol>
+    </div>
+
+    <!-- Setup code -->
+    <div class="mdm-card">
+      <div class="mdm-section-label mb-3">Setup Code</div>
+      <p class="text-muted" style="font-size: 13px;">For tablets where the MDM app is already installed and asks for an enrolment code.</p>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label" for="code-label">Note (optional)</label>
+          <input id="code-label" type="text" class="form-control form-control-sm" maxlength="100" [(ngModel)]="codeLabel" placeholder="e.g. Class 11 A"></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="code-uses">Tablets</label>
+          <input id="code-uses" type="number" min="1" max="500" class="form-control form-control-sm" [(ngModel)]="codeUses"></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="code-hours">Hours</label>
+          <input id="code-hours" type="number" min="1" max="168" class="form-control form-control-sm" [(ngModel)]="codeHours"></div>
+        <div class="col-md-3"><button class="btn btn-primary btn-sm w-100" (click)="createCode()" [disabled]="codeBusy()">Create code</button></div>
+      </div>
+      @if (code(); as c) {
+      <div class="setup-code" role="status">{{ c.token }}</div>
+      <p class="text-muted mb-0" style="font-size: 12px;">Works until {{ c.expiresAt | date:'MMM d, HH:mm' }}. It is shown only once.</p>
+      }
+      <button class="btn btn-outline-danger btn-sm mt-3" (click)="withdrawCodes()">Withdraw all codes</button>
     </div>
 
     <!-- Payload Preview -->

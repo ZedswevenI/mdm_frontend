@@ -227,13 +227,14 @@
             <span class="text-muted" style="font-size: 0.875rem;">Tab Access</span>
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" type="checkbox" role="switch" [checked]="student()!.tabAccessEnabled"
-                [disabled]="tabAccessSaving()" (change)="toggleTabAccess()">
+                [disabled]="!isAdmin || tabAccessSaving()" (change)="toggleTabAccess()">
             </div>
             <span class="mdm-badge" [class]="student()!.tabAccessEnabled ? 'status-success' : 'status-muted'">
               {{ student()!.tabAccessEnabled ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
         </div>
+@if (isAdmin) {
         <button class="btn btn-outline-danger btn-sm mt-3 d-flex align-items-center gap-2 w-100"
           (click)="unassignDevice()" [disabled]="unassigning()">
           @if (unassigning()) {
@@ -243,6 +244,7 @@
           }
           Unassign Device
         </button>
+}
         } @else {
         <p class="text-muted mb-0" style="font-size: 0.9375rem;">No student assigned to this device.</p>
         }
@@ -300,8 +302,7 @@
     @if (!device()!.connected) {
     <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
       <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
-      <span>Device is <strong>offline</strong> — commands will be logged but not delivered until device
-        reconnects.</span>
+      <span>The tablet is <strong>offline</strong>. It carries out a command only if it connects soon: 5 minutes for lock and restart, 1 hour for most others, 24 hours for removing or erasing.</span>
     </div>
     }
 
@@ -391,6 +392,67 @@
     </div>
 
     @if (isAdmin) {
+    <!-- Help for the student or staff at the tablet -->
+    <div class="cmd-group mb-4">
+      <div class="mdm-section-label">Student Help</div>
+      <div class="cmd-grid">
+        <div class="cmd-card"
+          (click)="confirmSend('RESET_STUDENT_PIN', 'Reset Student PIN', 'The student chooses a new PIN on the tablet. Do this only when you know the right student has the tablet.')">
+          <div class="cmd-icon info"><i class="bi bi-key-fill"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">Reset Student PIN</div>
+            <div class="cmd-desc">For a forgotten PIN. The student chooses a new one</div>
+            <div class="cmd-tag">RESET_STUDENT_PIN</div>
+          </div>
+        </div>
+        <div class="cmd-card warning"
+          (click)="confirmSend('END_EXAM', 'End Exam', 'This ends the exam lock on this tablet. The exam itself is not handed in: the student does that in the exam app first.')">
+          <div class="cmd-icon warning"><i class="bi bi-stop-circle-fill"></i></div>
+          <div class="cmd-body">
+            <div class="cmd-name">End Exam</div>
+            <div class="cmd-desc">Opens a tablet that is still in exam mode</div>
+            <div class="cmd-tag">END_EXAM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mdm-card mt-3">
+        <div class="info-section-head"><i class="bi bi-eraser-fill"></i><h3>Clear app data</h3></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select form-select-sm" style="max-width: 280px;" aria-label="App" [(ngModel)]="clearPackage">
+            <option value="">Choose an app</option>
+            @for (a of policyApps(); track a.packageName) { <option [value]="a.packageName">{{ a.name }}</option> }
+          </select>
+          <button class="btn btn-outline-danger btn-sm" (click)="clearAppData()" [disabled]="!clearPackage">Clear data</button>
+        </div>
+      </div>
+
+      <div class="mdm-card mt-3">
+        <div class="info-section-head"><i class="bi bi-123"></i><h3>Staff code</h3></div>
+        <p class="text-muted" style="font-size: 13px;">A code to type on this tablet. It works without internet, only on this tablet and only once.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select form-select-sm" style="max-width: 280px;" aria-label="What the code is for" [(ngModel)]="codePurpose">
+            <option value="maintenance">Open the tablet for staff (15 minutes)</option>
+            <option value="pin">Reset the student's PIN</option>
+            <option value="exam">End the exam</option>
+          </select>
+          <input type="text" class="form-control form-control-sm" style="max-width: 280px;" maxlength="500" placeholder="Reason (kept in the log)" aria-label="Reason" [(ngModel)]="codeReason" (keyup.enter)="createStaffCode()">
+          <button class="btn btn-primary btn-sm" (click)="createStaffCode()" [disabled]="codeBusy()">Create code</button>
+        </div>
+        @if (staffCode(); as c) {
+        <div class="staff-code" role="status">{{ c.code }}</div>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+          @switch (c.purpose) {
+          @case ('maintenance') { On the tablet: information button, then “Staff access”. }
+          @case ('pin') { On the tablet: “Forgot PIN?”. }
+          @case ('exam') { On the tablet: “End exam with staff code”. }
+          }
+          Works until {{ c.until | date:'HH:mm' }}, once. If it was already used, a new one is possible after 15 minutes.
+        </p>
+        }
+      </div>
+    </div>
+
     <!-- Destructive Commands -->
     <div class="cmd-group">
       <div class="mdm-section-label">Destructive Actions</div>

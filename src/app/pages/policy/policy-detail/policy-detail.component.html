@@ -41,6 +41,7 @@
     </div>
 
     <div class="header-actions">
+      @if (isAdmin) {
       <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="duplicate()"
         [disabled]="duplicating()">
         @if (duplicating()) {
@@ -53,6 +54,7 @@
         [disabled]="!policy()?.isActive"><i class="bi bi-slash-circle"></i> Deactivate</button>
       <a [routerLink]="['/policy', policyId, 'edit']"
         class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"> <i class="bi bi-pencil"></i> Edit </a>
+      }
       <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="applyPolicy()"
         [disabled]="applying() || !policy()?.isActive">
         @if (applying()) {
@@ -105,12 +107,12 @@
           <h3>App Allowlist ({{ allowlistApps().length }} apps)</h3>
         </div>
         <div class="app-pills">
-          @for (pkg of allowlistApps(); track pkg) {
+          @for (pkg of allowlistApps(); track pkg.packageName) {
           <div class="app-pill">
             <div class="app-pill-icon"><i class="bi bi-android2"></i></div>
             <div>
               <div class="app-pill-name">{{ appNameForPkg(pkg.packageName) }}</div>
-              <div class="app-pill-pkg">{{ pkg }}</div>
+              <div class="app-pill-pkg">{{ pkg.packageName }}</div>
             </div>
           </div>
           }

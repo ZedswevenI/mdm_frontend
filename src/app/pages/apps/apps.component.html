@@ -1,15 +1,17 @@
 <div class="mdm-page-header">
     <div class="page-title">
         <h1>App Catalog</h1>
-        <p>{{ catalog.apps().length }} app(s) — used in policy kiosk allowlist</p>
+        <p>{{ catalog.apps().length }} app(s). Choose in a policy which class gets which app.</p>
     </div>
     <div class="page-actions">
         <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </button>
+        @if (isAdmin) {
         <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="openAdd()">
             <i class="bi bi-plus-lg"></i> Add App
         </button>
+        }
     </div>
 </div>
 
@@ -33,19 +35,20 @@
     <div class="row g-3">
         <div class="col-md-4">
             <label class="form-label">App Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Google Chrome"
+            <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Z Exam"
                 (keyup.enter)="save()">
         </div>
         <div class="col-md-4">
             <label class="form-label">Package Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control font-mono" [(ngModel)]="formPackage"
-                placeholder="e.g. com.android.chrome" (keyup.enter)="save()">
+                placeholder="e.g. com.z7i.student" (keyup.enter)="save()">
             <div class="form-text">Android package identifier</div>
         </div>
         <div class="col-md-4">
-            <label class="form-label">Play Store URL <span class="text-muted fw-normal">(optional)</span></label>
-            <input type="url" class="form-control" [(ngModel)]="formUrl" placeholder="https://play.google.com/..."
+            <label class="form-label">APK address <span class="text-muted fw-normal">(https)</span></label>
+            <input type="url" class="form-control" [(ngModel)]="formUrl" placeholder="https://…/app.apk"
                 (keyup.enter)="save()">
+            <div class="form-text">Leave empty for apps that are already on the tablet</div>
         </div>
     </div>
 
@@ -62,6 +65,32 @@
             Cancel
         </button>
     </div>
+</div>
+}
+
+<!-- Refresh an app -->
+@if (refreshing(); as app) {
+<div class="mdm-card form-card mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h3 class="mb-0">Refresh {{ app.appName }}</h3>
+        <button class="btn-icon-close" title="Close" (click)="refreshing.set(null)"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <p class="text-muted" style="font-size: 13px;">Deletes the app's data on the tablets and starts it fresh. Students are signed out of it, and work that was not sent yet is lost. It waits until the student has left the app.</p>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="refresh-all" [(ngModel)]="refreshAll">
+        <label class="form-check-label" for="refresh-all">All tablets</label>
+    </div>
+    @if (!refreshAll) {
+    <div class="d-flex flex-wrap gap-3 mb-2">
+        @for (b of batches(); track b.batchId) {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" [id]="'refresh-' + b.batchId" [checked]="refreshBatches.includes(b.batchId)" (change)="toggleBatch(b.batchId)">
+            <label class="form-check-label" [for]="'refresh-' + b.batchId">{{ b.batchName }}</label>
+        </div>
+        } @empty { <span class="text-muted">No batches found.</span> }
+    </div>
+    }
+    <button class="btn btn-danger btn-sm" (click)="sendRefresh()" [disabled]="busy() === app.appId || (!refreshAll && !refreshBatches.length)">Delete data and refresh</button>
 </div>
 }
 
@@ -87,9 +116,11 @@
     <div class="empty-icon"><i class="bi bi-grid-3x3-gap"></i></div>
     <h3>No apps in catalog</h3>
     <p>Add apps here to use them in policy kiosk allowlists.</p>
+    @if (isAdmin) {
     <button class="btn btn-primary btn-sm mt-3 d-flex align-items-center gap-2" (click)="openAdd()">
         <i class="bi bi-plus-lg"></i> Add First App
     </button>
+    }
 </div>
 } @else if (filtered().length === 0) {
 <div class="mdm-empty-state">
@@ -106,9 +137,10 @@
                     <th style="width: 40px;">#</th>
                     <th>App Name</th>
                     <th>Package Name</th>
-                    <th>Play Store</th>
-                    <th>Added</th>
-                    <th style="width: 100px;"></th>
+                    <th>App file</th>
+                    <th title="This app may lock the tablet while a student writes a paper">Exam app</th>
+                    <th title="Delete the app's old data after a new version was installed">Clean after update</th>
+                    <th style="width: 150px;"></th>
                 </tr>
             </thead>
             <tbody>
@@ -123,17 +155,35 @@
                     </td>
                     <td class="td-mono">{{ app.packageName }}</td>
                     <td>
-                        @if (app.appUrl) {
-                        <a [href]="app.appUrl" target="_blank" class="link-accent d-flex align-items-center gap-1">
-                            <i class="bi bi-box-arrow-up-right"></i> View
-                        </a>
-                        } @else {
-                        <span class="text-muted">—</span>
+                        @switch (fileState(app)) {
+                        @case ('ready') { <span class="mdm-badge status-success" [title]="'Checked ' + (app.checkedAt | date:'MMM d, HH:mm')">Ready</span> }
+                        @case ('unchecked') { <span class="mdm-badge status-warning" title="Tablets do not install it until it was checked">Not checked</span> }
+                        @default { <span class="text-muted">On the tablet</span> }
                         }
                     </td>
-                    <td class="text-muted text-xs">{{ app.createdAt | date:'MMM d, y' }}</td>
                     <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" [checked]="app.examApp" [disabled]="!isAdmin || busy() === app.appId"
+                                [attr.aria-label]="'Exam app: ' + app.appName" (change)="setOption(app, 'examApp')">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" [checked]="app.clearOnUpdate" [disabled]="!isAdmin || busy() === app.appId"
+                                [attr.aria-label]="'Clean after update: ' + app.appName" (change)="setOption(app, 'clearOnUpdate')">
+                        </div>
+                    </td>
+                    <td>
+                        @if (isAdmin) {
                         <div class="d-flex gap-1 justify-content-end">
+                            @if (app.appUrl) {
+                            <button class="btn-row-action" title="Check file" (click)="checkFile(app)" [disabled]="busy() === app.appId">
+                                @if (busy() === app.appId) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-shield-check"></i> }
+                            </button>
+                            }
+                            <button class="btn-row-action" title="Refresh on tablets" (click)="openRefresh(app)">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </button>
                             <button class="btn-row-action" title="Edit" (click)="openEdit(app)">
                                 <i class="bi bi-pencil"></i>
                             </button>
@@ -141,6 +191,7 @@
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </div>
+                        }
                     </td>
                 </tr>
                 }

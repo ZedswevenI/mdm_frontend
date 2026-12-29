@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { AppCatalogService, CatalogApp } from '../../core/services/appCatelog.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
+import { AuthService } from '../../core/services/auth.service';
+import { BatchService } from '../../core/services/batch.service';
+import { Batch } from '../../core/models';
 
 @Component({
   selector: 'app-apps',
@@ -16,6 +19,8 @@ export class AppsComponent implements OnInit {
   catalog    = inject(AppCatalogService);
   toast      = inject(ToastService);
   confirmSvc = inject(ConfirmService);
+  private batchSvc = inject(BatchService);
+  isAdmin    = inject(AuthService).isAdmin();
 
   loading    = signal(true);
   saving     = signal(false);
@@ -27,6 +32,12 @@ export class AppsComponent implements OnInit {
   formPackage = '';
   formUrl     = '';
   formError   = signal('');
+
+  busy        = signal<string | null>(null);
+  refreshing  = signal<CatalogApp | null>(null);
+  batches     = signal<Batch[]>([]);
+  refreshAll  = false;
+  refreshBatches: string[] = [];
 
   filtered = computed(() => {
     const s = this.search().toLowerCase();
@@ -100,6 +111,57 @@ export class AppsComponent implements OnInit {
         this.formError.set(e.error?.message || 'Save failed');
         this.saving.set(false);
       }
+    });
+  }
+
+  /** ready: tablets install it. unchecked: they wait. preinstalled: nothing to install */
+  fileState(app: CatalogApp): 'ready' | 'unchecked' | 'preinstalled' {
+    return !app.appUrl ? 'preinstalled' : app.sha256 ? 'ready' : 'unchecked';
+  }
+
+  checkFile(app: CatalogApp, acceptNewSigner = false): void {
+    this.busy.set(app.appId);
+    this.catalog.check(app.appId, acceptNewSigner).subscribe({
+      next: () => { this.busy.set(null); this.toast.success(`${app.appName}: file checked. Tablets install it now.`); },
+      error: async (e) => {
+        this.busy.set(null);
+        if (e.status !== 409) { this.toast.error(e.error?.message || 'The file could not be checked'); return; }
+        const sure = await this.confirmSvc.confirm({
+          title: 'Different signing key',
+          message: `The new file of ${app.appName} is signed with a different key than before. Android will not update the app where it is installed. Continue only if you know why the key changed.`,
+          confirmLabel: 'Accept new key', type: 'danger'
+        }).toPromise();
+        if (sure) this.checkFile(app, true);
+      }
+    });
+  }
+
+  setOption(app: CatalogApp, option: 'clearOnUpdate' | 'examApp'): void {
+    this.busy.set(app.appId);
+    this.catalog.setOptions(app.appId, { [option]: !app[option] }).subscribe({
+      next: () => { this.busy.set(null); this.toast.success(`${app.appName} updated`); },
+      error: (e) => { this.busy.set(null); this.load(); this.toast.error(e.error?.message || 'Failed'); }
+    });
+  }
+
+  openRefresh(app: CatalogApp): void {
+    this.refreshAll = false;
+    this.refreshBatches = [];
+    this.refreshing.set(app);
+    if (!this.batches().length) this.batchSvc.listBatches().subscribe({ next: (res) => this.batches.set(res.data?.batches ?? []) });
+  }
+
+  toggleBatch(id: string): void {
+    this.refreshBatches = this.refreshBatches.includes(id) ? this.refreshBatches.filter(b => b !== id) : [...this.refreshBatches, id];
+  }
+
+  sendRefresh(): void {
+    const app = this.refreshing();
+    if (!app || (!this.refreshAll && !this.refreshBatches.length)) return;
+    this.busy.set(app.appId);
+    this.catalog.refresh(app.packageName, this.refreshAll ? 'all' : this.refreshBatches).subscribe({
+      next: () => { this.busy.set(null); this.refreshing.set(null); this.toast.success(`${app.appName} is being refreshed. Tablets that are off do it when they are online again.`); },
+      error: (e) => { this.busy.set(null); this.toast.error(e.error?.message || 'Failed'); }
     });
   }
 

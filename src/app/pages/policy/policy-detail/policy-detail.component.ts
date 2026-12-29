@@ -5,6 +5,7 @@ import { PolicyService } from '../../../core/services/policy.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { AppCatalogService } from '../../../core/services/appCatelog.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PolicyGroup, Batch, PolicyCommand } from '../../../core/models';
 
 interface CommandMeta {
@@ -28,6 +29,7 @@ export class PolicyDetailComponent implements OnInit {
   private toast = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
   private catalogSvc = inject(AppCatalogService);
+  isAdmin = inject(AuthService).isAdmin();
 
   policy = signal<PolicyGroup | null>(null);
   batches = signal<Batch[]>([]);
@@ -41,6 +43,7 @@ export class PolicyDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDetails();
+    if (!this.catalogSvc.apps().length) this.catalogSvc.list().subscribe();
   }
 
   loadDetails(): void {
@@ -140,6 +143,15 @@ export class PolicyDetailComponent implements OnInit {
       DISABLE_VOLUME_BUTTONS: { label: 'Volume Keys Disabled', description: 'Physical volume buttons are locked.', icon: 'bi-volume-mute', color: 'danger' },
       SET_VOLUME: { label: 'Default Volume Set', description: 'Volume level configured.', icon: 'bi-volume-up', color: 'info' },
       SET_BRIGHTNESS: { label: 'Default Brightness Set', description: 'Screen brightness configured.', icon: 'bi-brightness-high', color: 'info' },
+      ENABLE_STUDENT_PIN: { label: 'Student PIN On', description: 'Each student protects the tablet with a PIN.', icon: 'bi-key', color: 'success' },
+      DISABLE_STUDENT_PIN: { label: 'Student PIN Off', description: 'Anyone who holds the tablet can use it.', icon: 'bi-key', color: 'warning' },
+      ALLOW_SCREEN_CAPTURE: { label: 'Screenshots Allowed', description: 'Students can take pictures of the screen. Never in exams.', icon: 'bi-camera', color: 'warning' },
+      BLOCK_SCREEN_CAPTURE: { label: 'Screenshots Blocked', description: 'No pictures or videos of the screen.', icon: 'bi-camera', color: 'success' },
+      ALLOW_CAMERA: { label: 'Camera Allowed', description: 'Apps can use the camera.', icon: 'bi-camera-video', color: 'success' },
+      BLOCK_CAMERA: { label: 'Camera Blocked', description: 'No app can use the camera.', icon: 'bi-camera-video-off', color: 'danger' },
+      ALLOW_BLUETOOTH: { label: 'Bluetooth Allowed', description: 'Wireless headphones and keyboards work.', icon: 'bi-bluetooth', color: 'success' },
+      BLOCK_BLUETOOTH: { label: 'Bluetooth Blocked', description: 'No wireless accessories.', icon: 'bi-bluetooth', color: 'danger' },
+      SET_SCHEDULE: { label: 'School Hours Set', description: 'Other apps are available after school.', icon: 'bi-clock', color: 'info' },
       SET_APP_ALLOWLIST: { label: 'App Allowlist Configured', description: 'Only these apps can run on device.', icon: 'bi-grid-3x3-gap', color: 'info' },
       SET_LAUNCHER_APPS: { label: 'Launcher Apps Set', description: 'These apps appear on kiosk home screen.', icon: 'bi-app-indicator', color: 'info' },
       SET_WALLPAPER: { label: 'Wallpaper Configured', description: 'Custom wallpaper will be applied to device.', icon: 'bi-image', color: 'info' }

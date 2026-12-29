@@ -93,7 +93,8 @@ export interface CommandLog {
 }
 export interface CommandRequest        { type: string; payload?: Record<string, unknown>; }
 export interface SendCommandRequest    { deviceId: string; type: string; payload?: Record<string, unknown>; }
-export interface CommandData           { commandId: string; image?: string; }
+/** waitsMinutes: the tablet is offline and does it only if it connects within this time */
+export interface CommandData           { commandId: string; image?: string; waitsMinutes?: number; }
 export interface BroadcastData         { commandId: string; sentTo: string[]; sentCount: number; offlineQueued: number; }
 export interface CommandHistoryData    { total: number; logs: CommandLog[]; }
 

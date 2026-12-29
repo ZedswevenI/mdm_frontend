@@ -39,19 +39,15 @@ export class PolicyStepperFormComponent implements OnInit {
   name = '';
   description = '';
   selectedBatches: string[] = [];
-  mobileDataEnabled = false;
-  usbDebuggingEnabled = false;
-  factoryResetAllowed = false;
-  safeBootAllowed = false;
-  appStoresAllowed = false;
-  statusBarEnabled = false;
-  recentAppsEnabled = false;
-  volumeButtonsEnabled = false;
+  // Student tablets are locked unless someone deliberately opens them
+  kioskLauncherEnabled = true;
+  screenshotsAllowed = false;
+  cameraAllowed = true;
+  bluetoothAllowed = true;
+  studentPin = true;
+  volumeButtonsEnabled = true;
   volumeLevel: number | null = null;
-  kioskLauncherEnabled = false;
-  selectedAllowlistPkgs: string[] = [];
   selectedAllowlistApps: { packageName: string; appUrl: string }[] = [];
-  selectedLauncherPkgs: string[] = [];
   selectedWallpaperUrl = '';
   readonly catalogApps = computed(() => this.catalogSvc.apps());
   private wallpaperSvc = inject(WallpaperService);
@@ -71,11 +67,9 @@ export class PolicyStepperFormComponent implements OnInit {
 
   steps = [
     { num: 1, label: 'Details', icon: 'bi-file-text' },
-    { num: 2, label: 'Connectivity', icon: 'bi-wifi' },
-    { num: 3, label: 'Security', icon: 'bi-shield-lock' },
-    { num: 4, label: 'Interface', icon: 'bi-layout-sidebar' },
-    { num: 5, label: 'Kiosk', icon: 'bi-tv' },
-    { num: 6, label: 'Wallpaper', icon: 'bi-image' }
+    { num: 2, label: 'Apps', icon: 'bi-grid-3x3-gap' },
+    { num: 3, label: 'Tablet', icon: 'bi-tablet' },
+    { num: 4, label: 'Wallpaper', icon: 'bi-image' }
   ];
 
   ngOnInit(): void {
@@ -111,7 +105,6 @@ export class PolicyStepperFormComponent implements OnInit {
           this.name = p.name;
           this.description = p.description;
           this.selectedBatches = [...p.batches];
-          this.resetDefaults();
           this.parseCommands(p.commands);
         }
         this.loading.set(false);
@@ -120,102 +113,24 @@ export class PolicyStepperFormComponent implements OnInit {
     });
   }
 
-  private resetDefaults(): void {
-    this.mobileDataEnabled = false;
-    this.usbDebuggingEnabled = false;
-    this.factoryResetAllowed = false;
-    this.safeBootAllowed = false;
-    this.appStoresAllowed = false;
-    this.statusBarEnabled = false;
-    this.recentAppsEnabled = false;
-    this.volumeButtonsEnabled = false;
-    this.volumeLevel = null;
-    this.kioskLauncherEnabled = false;
-    this.selectedAllowlistPkgs = [];
-    this.selectedLauncherPkgs = [];
-    this.selectedWallpaperUrl = '';
-  }
-
+  /** What a policy does not mention stays as the tablet has it, so the form must show exactly that. */
   private parseCommands(commands: PolicyCommand[]): void {
-    commands.forEach((cmd) => {
-      switch (cmd.type) {
-        case 'ENABLE_MOBILE_DATA':
-          this.mobileDataEnabled = true;
-          break;
-        case 'DISABLE_MOBILE_DATA':
-          this.mobileDataEnabled = false;
-          break;
-        case 'ALLOW_USB_DEBUGGING':
-          this.usbDebuggingEnabled = true;
-          break;
-        case 'BLOCK_USB_DEBUGGING':
-          this.usbDebuggingEnabled = false;
-          break;
-        case 'ALLOW_FACTORY_RESET':
-          this.factoryResetAllowed = true;
-          break;
-        case 'BLOCK_FACTORY_RESET':
-          this.factoryResetAllowed = false;
-          break;
-        case 'ALLOW_SAFE_BOOT':
-          this.safeBootAllowed = true;
-          break;
-        case 'BLOCK_SAFE_BOOT':
-          this.safeBootAllowed = false;
-          break;
-        case 'ALLOW_APP_STORES':
-          this.appStoresAllowed = true;
-          break;
-        case 'BLOCK_APP_STORES':
-          this.appStoresAllowed = false;
-          break;
-        case 'ENABLE_STATUS_BAR':
-          this.statusBarEnabled = true;
-          break;
-        case 'DISABLE_STATUS_BAR':
-          this.statusBarEnabled = false;
-          break;
-        case 'ENABLE_RECENT_APPS':
-          this.recentAppsEnabled = true;
-          break;
-        case 'DISABLE_RECENT_APPS':
-          this.recentAppsEnabled = false;
-          break;
-        case 'ENABLE_VOLUME_BUTTONS':
-          this.volumeButtonsEnabled = true;
-          break;
-        case 'DISABLE_VOLUME_BUTTONS':
-          this.volumeButtonsEnabled = false;
-          break;
-        case 'SET_VOLUME':
-          this.volumeLevel = cmd.payload?.['level'] as number;
-          break;
-        case 'ENABLE_MDM_LAUNCHER':
-          this.kioskLauncherEnabled = true;
-          break;
-        case 'DISABLE_MDM_LAUNCHER':
-          this.kioskLauncherEnabled = false;
-          break;
-        case 'SET_APP_ALLOWLIST':
-          const apps = cmd.payload?.['apps'] as { packageName: string; appUrl: string }[];
-          const pkgs = cmd.payload?.['packages'] as string[];
-          if (apps?.length) {
-            this.selectedAllowlistApps = apps;
-          } else if (pkgs?.length) {
-            this.selectedAllowlistApps = pkgs.map((p) => {
-              const found = this.catalogSvc.apps().find((a) => a.packageName === p);
-              return { packageName: p, appUrl: found?.appUrl || '' };
-            });
-          }
-          break;
-        case 'SET_LAUNCHER_APPS':
-          this.selectedLauncherPkgs = (cmd.payload?.['packages'] as string[]) ?? [];
-          break;
-        case 'SET_WALLPAPER':
-          this.selectedWallpaperUrl = (cmd.payload?.['url'] as string) ?? '';
-          break;
-      }
-    });
+    const isOn = (yes: string, no: string, fallback: boolean) => {
+      const found = commands.filter((c) => c.type === yes || c.type === no).at(-1);
+      return found ? found.type === yes : fallback;
+    };
+    const last = (type: string) => commands.filter((c) => c.type === type).at(-1)?.payload;
+    this.kioskLauncherEnabled = isOn('ENABLE_MDM_LAUNCHER', 'DISABLE_MDM_LAUNCHER', true);
+    this.screenshotsAllowed = isOn('ALLOW_SCREEN_CAPTURE', 'BLOCK_SCREEN_CAPTURE', true);
+    this.cameraAllowed = isOn('ALLOW_CAMERA', 'BLOCK_CAMERA', true);
+    this.bluetoothAllowed = isOn('ALLOW_BLUETOOTH', 'BLOCK_BLUETOOTH', true);
+    this.studentPin = isOn('ENABLE_STUDENT_PIN', 'DISABLE_STUDENT_PIN', true);
+    this.volumeButtonsEnabled = isOn('ENABLE_VOLUME_BUTTONS', 'DISABLE_VOLUME_BUTTONS', true);
+    this.volumeLevel = (last('SET_VOLUME')?.['level'] as number) ?? null;
+    this.selectedWallpaperUrl = (last('SET_WALLPAPER')?.['url'] as string) ?? '';
+    const allowlist = last('SET_APP_ALLOWLIST');
+    const apps = (allowlist?.['apps'] ?? allowlist?.['packages'] ?? []) as (string | { packageName: string; appUrl?: string })[];
+    this.selectedAllowlistApps = apps.map((a) => (typeof a === 'string' ? { packageName: a, appUrl: '' } : { packageName: a.packageName, appUrl: a.appUrl ?? '' }));
   }
 
   goToStep(num: number): void {
@@ -261,14 +176,17 @@ export class PolicyStepperFormComponent implements OnInit {
     return this.selectedAllowlistApps.some((a) => a.packageName === packageName);
   }
 
-  toggleLauncher(pkg: string): void {
-    const idx = this.selectedLauncherPkgs.indexOf(pkg);
-    if (idx >= 0) this.selectedLauncherPkgs.splice(idx, 1);
-    else this.selectedLauncherPkgs.push(pkg);
+  /** Chosen earlier but no longer in the catalog. Shown, so nobody approves an app without seeing it. */
+  missingApps(): string[] {
+    return this.selectedAllowlistApps.map((a) => a.packageName).filter((p) => !this.catalogApps().some((c) => c.packageName === p));
   }
 
-  isLauncher(pkg: string): boolean {
-    return this.selectedLauncherPkgs.includes(pkg);
+  removeApp(packageName: string): void {
+    this.selectedAllowlistApps = this.selectedAllowlistApps.filter((a) => a.packageName !== packageName);
+  }
+
+  appName(packageName: string): string {
+    return this.catalogApps().find((a) => a.packageName === packageName)?.appName ?? packageName;
   }
 
   selectAllApps(): void {
@@ -287,26 +205,20 @@ export class PolicyStepperFormComponent implements OnInit {
   }
 
   private buildCommands(): PolicyCommand[] {
+    // Always blocked for students. The current tablet app does it by itself; older versions need to be told
+    const fixed = ['ENABLE_WIFI', 'BLOCK_USB_DEBUGGING', 'BLOCK_FACTORY_RESET', 'BLOCK_SAFE_BOOT', 'BLOCK_APP_STORES', 'DISABLE_STATUS_BAR', 'DISABLE_RECENT_APPS'];
     const cmds: PolicyCommand[] = [
-      { type: 'ENABLE_WIFI', payload: {} },
-      { type: this.mobileDataEnabled ? 'ENABLE_MOBILE_DATA' : 'DISABLE_MOBILE_DATA', payload: {} },
-      { type: this.usbDebuggingEnabled ? 'ALLOW_USB_DEBUGGING' : 'BLOCK_USB_DEBUGGING', payload: {} },
-      { type: this.factoryResetAllowed ? 'ALLOW_FACTORY_RESET' : 'BLOCK_FACTORY_RESET', payload: {} },
-      { type: this.safeBootAllowed ? 'ALLOW_SAFE_BOOT' : 'BLOCK_SAFE_BOOT', payload: {} },
-      { type: this.appStoresAllowed ? 'ALLOW_APP_STORES' : 'BLOCK_APP_STORES', payload: {} },
-      { type: this.statusBarEnabled ? 'ENABLE_STATUS_BAR' : 'DISABLE_STATUS_BAR', payload: {} },
-      { type: this.recentAppsEnabled ? 'ENABLE_RECENT_APPS' : 'DISABLE_RECENT_APPS', payload: {} },
-      { type: this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS', payload: {} },
-      { type: this.kioskLauncherEnabled ? 'ENABLE_MDM_LAUNCHER' : 'DISABLE_MDM_LAUNCHER', payload: {} }
-    ];
-
-    if (this.volumeLevel != null && String(this.volumeLevel).trim() !== '') cmds.push({ type: 'SET_VOLUME', payload: { level: Number(this.volumeLevel) } });
-    if (this.selectedAllowlistApps.length > 0)
-      cmds.push({
-        type: 'SET_APP_ALLOWLIST',
-        payload: { apps: [...this.selectedAllowlistApps] }
-      });
-    if (this.selectedLauncherPkgs.length > 0) cmds.push({ type: 'SET_LAUNCHER_APPS', payload: { packages: [...this.selectedLauncherPkgs] } });
+      ...fixed,
+      this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS',
+      this.screenshotsAllowed ? 'ALLOW_SCREEN_CAPTURE' : 'BLOCK_SCREEN_CAPTURE',
+      this.cameraAllowed ? 'ALLOW_CAMERA' : 'BLOCK_CAMERA',
+      this.bluetoothAllowed ? 'ALLOW_BLUETOOTH' : 'BLOCK_BLUETOOTH',
+      this.studentPin ? 'ENABLE_STUDENT_PIN' : 'DISABLE_STUDENT_PIN',
+      this.kioskLauncherEnabled ? 'ENABLE_MDM_LAUNCHER' : 'DISABLE_MDM_LAUNCHER'
+    ].map((type) => ({ type, payload: {} }));
+    if (this.volumeLevel != null && String(this.volumeLevel).trim() !== '') cmds.push({ type: 'SET_VOLUME', payload: { level: Math.min(100, Math.max(0, Math.round(Number(this.volumeLevel)))) } });
+    // Also when empty, or older tablets would keep the last list
+    cmds.push({ type: 'SET_APP_ALLOWLIST', payload: { apps: [...this.selectedAllowlistApps] } });
     if (this.selectedWallpaperUrl.trim()) cmds.push({ type: 'SET_WALLPAPER', payload: { url: this.selectedWallpaperUrl.trim() } });
     return cmds;
   }
@@ -337,17 +249,16 @@ export class PolicyStepperFormComponent implements OnInit {
     });
   }
 
-  previewItems = computed(() => [
-    { label: 'Mobile Data', on: this.mobileDataEnabled, icon: 'bi-reception-4' },
-    { label: 'USB Debugging', on: this.usbDebuggingEnabled, icon: 'bi-usb-symbol' },
-    { label: 'Factory Reset', on: this.factoryResetAllowed, icon: 'bi-arrow-counterclockwise' },
-    { label: 'Safe Mode', on: this.safeBootAllowed, icon: 'bi-shield-exclamation' },
-    { label: 'App Stores', on: this.appStoresAllowed, icon: 'bi-shop' },
-    { label: 'Status Bar', on: this.statusBarEnabled, icon: 'bi-layout-text-window-reverse' },
-    { label: 'Task Switcher', on: this.recentAppsEnabled, icon: 'bi-grid-3x3' },
-    { label: 'Volume Keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' },
-    { label: 'Kiosk Launcher', on: this.kioskLauncherEnabled, icon: 'bi-tv' }
-  ]);
+  get previewItems() {
+    return [
+      { label: 'Kiosk lock', on: this.kioskLauncherEnabled, icon: 'bi-tv' },
+      { label: 'Student PIN', on: this.studentPin, icon: 'bi-key' },
+      { label: 'Screenshots', on: this.screenshotsAllowed, icon: 'bi-camera' },
+      { label: 'Camera', on: this.cameraAllowed, icon: 'bi-camera-video' },
+      { label: 'Bluetooth', on: this.bluetoothAllowed, icon: 'bi-bluetooth' },
+      { label: 'Volume keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' }
+    ];
+  }
 
   get wallpapers() {
     return this.wallpaperSvc.wallpapers();

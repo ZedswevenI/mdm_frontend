@@ -11,6 +11,7 @@
 </div>
 
 <!-- Upload Card -->
+@if (isAdmin) {
 <div class="mdm-card upload-card mb-4">
     <div class="section-head mb-3">
         <i class="bi bi-cloud-upload"></i>
@@ -79,9 +80,8 @@
                 <div class="mdm-section-label">Requirements</div>
                 <div class="req-item"><i class="bi bi-check-circle text-success"></i> JPEG, PNG or WebP only</div>
                 <div class="req-item"><i class="bi bi-check-circle text-success"></i> Maximum file size: 2 MB</div>
-                <div class="req-item"><i class="bi bi-check-circle text-success"></i> Recommended: 1080 × 1920 px
-                    (portrait)</div>
-                <div class="req-item"><i class="bi bi-info-circle text-accent"></i> Device downloads image via HTTP URL
+                <div class="req-item"><i class="bi bi-check-circle text-success"></i> Best: about 2000 × 1250 px (landscape)</div>
+                <div class="req-item"><i class="bi bi-info-circle text-accent"></i> Choose it in a policy to show it on the tablets of a class
                 </div>
             </div>
         </div>
@@ -96,6 +96,7 @@
     </div>
     }
 </div>
+}
 
 <!-- Search -->
 @if (wallpapers().length > 0) {
@@ -159,7 +160,7 @@
             <button class="btn-wp-action" title="Copy URL" (click)="copyUrl(w.wallpaperUrl)">
                 <i class="bi bi-clipboard"></i> Copy URL
             </button>
-            <button class="btn-wp-action danger" title="Delete" (click)="deleteWallpaper(w)"
+            <button class="btn-wp-action danger" title="Delete" [hidden]="!isAdmin" (click)="deleteWallpaper(w)"
                 [disabled]="deleting() === w.filename">
                 @if (deleting() === w.filename) {
                 <span class="spinner-border spinner-border-sm"></span>
@@ -204,7 +205,7 @@
                     <i class="bi bi-clipboard"></i> Copy
                 </button>
             </div>
-            <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2"
+            <button class="btn btn-outline-danger btn-sm" [hidden]="!isAdmin"
                 (click)="deleteWallpaper(previewWallpaper()!); closePreview()">
                 <i class="bi bi-trash3"></i> Delete
             </button>

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { StudentService } from '../../../core/services/student.service';
 import { DeviceService } from '../../../core/services/device.service';
 import { BatchService } from '../../../core/services/batch.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { Student, Device, Batch } from '../../../core/models';
@@ -17,6 +18,7 @@ import { Student, Device, Batch } from '../../../core/models';
   styleUrl: './student-detail.component.scss',
 })
 export class StudentDetailComponent implements OnInit {
+  isAdmin = inject(AuthService).isAdmin();
   private route      = inject(ActivatedRoute);
   private studentSvc = inject(StudentService);
   private deviceSvc  = inject(DeviceService);

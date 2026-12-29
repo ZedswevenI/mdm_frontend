@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { StudentService } from '../../../core/services/student.service';
 import { BatchService } from '../../../core/services/batch.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { Student, Batch } from '../../../core/models';
@@ -16,6 +17,7 @@ import { Student, Batch } from '../../../core/models';
   styleUrl: './student-list.component.scss',
 })
 export class StudentListComponent implements OnInit {
+  isAdmin = inject(AuthService).isAdmin();
   private studentSvc = inject(StudentService);
   private batchSvc   = inject(BatchService);
   private toast      = inject(ToastService);

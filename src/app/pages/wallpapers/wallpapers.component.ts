@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WallpaperService, WallpaperItem } from '../../core/services/wallpaper.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 
 const MAX_SIZE_MB   = 2;
@@ -19,6 +20,7 @@ export class WallpapersComponent implements OnInit {
   private svc        = inject(WallpaperService);
   private toast      = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
+  isAdmin = inject(AuthService).isAdmin();
 
   @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
 
@@ -64,13 +66,13 @@ export class WallpapersComponent implements OnInit {
     this.uploadError.set('');
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      this.uploadError.set('Invalid file type — only JPEG, PNG, WebP allowed');
+      this.toast.error('Only JPEG, PNG and WebP pictures are possible');
       input.value = '';
       return;
     }
 
     if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-      this.uploadError.set(`File too large — max ${MAX_SIZE_MB}MB`);
+      this.toast.error(`The picture is too large. At most ${MAX_SIZE_MB} MB`);
       input.value = '';
       return;
     }

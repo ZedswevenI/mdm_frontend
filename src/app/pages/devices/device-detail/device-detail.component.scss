@@ -398,3 +398,13 @@
 .overflow-x-auto {
   overflow-x: auto;
 }
+
+.staff-code {
+  margin: 14px 0 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--text-primary);
+  user-select: all;
+}

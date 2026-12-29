@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { PolicyService } from '../../../core/services/policy.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PolicyGroup } from '../../../core/models';
 import { Batch } from '../../../core/models';
 
@@ -18,6 +19,7 @@ export class PolicyListComponent implements OnInit {
   private policyService = inject(PolicyService);
   private toast = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
+  isAdmin = inject(AuthService).isAdmin();
   policies = signal<PolicyGroup[]>([]);
   loading = signal(true);
   applying = signal<string | null>(null);
