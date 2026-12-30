@@ -6,6 +6,10 @@ import { BatchService } from '../../core/services/batch.service';
 import { StudentService } from '../../core/services/student.service';
 import { PolicyService } from '../../core/services/policy.service';
 import { DeviceService } from '../../core/services/device.service';
+import { AuthService } from '../../core/services/auth.service';
+import { ConfirmService } from '../../core/services/confirm.service';
+import { ToastService } from '../../core/services/toast.service';
+import { ClassAction, OverviewService, describe } from '../../core/services/overview.service';
 import { Batch, Student, PolicyGroup, Device } from '../../core/models';
 
 @Component({
@@ -20,6 +24,35 @@ export class BatchesComponent implements OnInit {
   private studentSvc = inject(StudentService);
   private policySvc  = inject(PolicyService);
   private deviceSvc  = inject(DeviceService);
+  private overview   = inject(OverviewService);
+  private confirm    = inject(ConfirmService);
+  private toast      = inject(ToastService);
+  readonly isAdmin   = inject(AuthService).isAdmin();
+
+  // ── Something for the whole class ─────────────────────────────────────────
+  classMessage = '';
+  sending = signal(false);
+
+  act(action: ClassAction): void {
+    const batch = this.activeBatch();
+    if (!batch || this.sending()) return;
+    const name = batch.batchName;
+    const ask: Record<ClassAction, [string, string]> = {
+      LOCK: ['Lock class', `Lock all tablets of ${name}? The students cannot use them until you unlock the class.`],
+      UNLOCK: ['Unlock class', `Unlock all tablets of ${name}? Also tablets that were locked one by one are opened.`],
+      LOCK_SCREEN: ['Screens off', `Switch off the screens of all tablets of ${name}? The students can switch them on again.`],
+      MESSAGE: ['Send message', `Show this message on all tablets of ${name}? “${this.classMessage.trim()}”`],
+    };
+    const [title, message] = ask[action];
+    this.confirm.confirm({ title, message, confirmLabel: title, type: action === 'LOCK' ? 'danger' : 'warning' }).subscribe((yes) => {
+      if (!yes) return;
+      this.sending.set(true);
+      this.overview.classAction(batch.batchId, action, action === 'MESSAGE' ? this.classMessage.trim() : undefined).subscribe({
+        next: (r) => { this.sending.set(false); if (action === 'MESSAGE') this.classMessage = ''; this.toast.success(r.data ? describe(r.data) : 'Sent'); this.loadDevices(); },
+        error: (e) => { this.sending.set(false); this.toast.error(e.error?.message || 'Could not be sent'); },
+      });
+    });
+  }
 
   // ── Data ──────────────────────────────────────────────────────────────────
   batches  = signal<Batch[]>([]);

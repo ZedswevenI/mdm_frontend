@@ -1,0 +1,40 @@
+<div class="mdm-page-header">
+  <div class="page-title"><h1>Exams</h1><p>Today’s exams, renewed every 10 seconds. The lock starts and ends in Z Exam itself.</p></div>
+  @if (data(); as d) { <div class="page-actions text-muted" style="font-size: 0.875rem;">As of {{ d.at | date:'h:mm:ss a' }}</div> }
+</div>
+
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+  <div><label class="form-label mb-1" for="exam-class">Class</label>
+    <select id="exam-class" class="form-select" [(ngModel)]="batchId" (ngModelChange)="load()"><option value="">All classes</option>@for (b of batches(); track b.batchId) { <option [value]="b.batchId">{{ b.batchName }}</option> }</select></div>
+  @if (isAdmin && batchId) {
+  <div class="flex-grow-1" style="max-width: 460px;"><label class="form-label mb-1" for="exam-message">Message to this class</label>
+    <div class="d-flex gap-2"><input id="exam-message" class="form-control" maxlength="300" placeholder="e.g. 10 minutes left" [(ngModel)]="message"><button class="btn btn-primary" (click)="sendMessage()" [disabled]="sending() || !message.trim()">Send</button></div></div>
+  }
+</div>
+
+@if (error()) { <div class="alert alert-warning">{{ error() }}</div> }
+@if (data(); as d) {
+<div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter">
+  <button class="btn btn-sm" [class]="state() === '' ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set('')">All {{ d.rows.length }}</button>
+  @for (s of states; track s[0]) { @if (d.counts[s[0]]) { <button class="btn btn-sm" [class]="state() === s[0] ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set(s[0])">{{ s[1][0] }} {{ d.counts[s[0]] }}</button> } }
+</div>
+@if (!rows().length) {
+<div class="mdm-empty-state"><div class="empty-icon"><i class="bi bi-pencil-square"></i></div><h3>No students</h3><p>Nobody matches this selection.</p></div>
+} @else {
+<div class="mdm-table-container"><div class="overflow-x-auto"><table class="mdm-table">
+  <thead><tr><th>Student</th><th>State</th><th>Exam</th><th>Left the exam</th><th>Tablet</th><th></th></tr></thead>
+  <tbody>
+    @for (r of rows(); track r.studentId) {
+    <tr>
+      <td><div class="td-primary">{{ r.name }}</div><div class="text-muted" style="font-size: 0.8125rem;">{{ r.enrollmentNumber }} · {{ r.className }}</div></td>
+      <td><span class="mdm-badge" [class]="look(r.state)">{{ label(r.state) }}</span>@if (r.endedBy === 'staff') { <div class="text-muted" style="font-size: 0.8125rem;">ended by staff</div> }</td>
+      <td>{{ r.title || '—' }}@if (r.startedAt) { <div class="text-muted" style="font-size: 0.8125rem;">{{ r.startedAt | date:'h:mm a' }}@if (r.completedAt) { – {{ r.completedAt | date:'h:mm a' }} }</div> }@if (r.missing) { <div class="text-danger" style="font-size: 0.8125rem;">Not protected: {{ r.missing }}</div> }</td>
+      <td>@if (r.interruptions) { <span class="mdm-badge status-danger">{{ r.interruptions }}×</span> } @else { <span class="text-muted">—</span> }</td>
+      <td>@if (r.deviceId) { <span [class]="r.online ? 'text-success' : 'text-danger'">{{ r.online ? 'Online' : 'Offline' }}</span>@if (r.battery !== null) { <span [class.text-danger]="r.battery <= 20"> · {{ r.battery }}%</span> } } @else { — }</td>
+      <td class="text-nowrap">@if (r.deviceId) { <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/devices', r.deviceId]">Open</a> }@if (isAdmin && r.state === 'writing') { <button class="btn btn-outline-danger btn-sm ms-1" (click)="end(r)">End exam</button> }</td>
+    </tr>
+    }
+  </tbody>
+</table></div></div>
+}
+} @else if (!error()) { <div class="mdm-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading…</div> }

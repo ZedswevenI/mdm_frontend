@@ -28,6 +28,9 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/policy/policy-stepper-form/policy-stepper-form.component').then(m => m.PolicyStepperFormComponent)
       },
       { path: 'policy/:policyId', redirectTo: 'policy/:policyId/view' },
+      { path: 'rollout', loadComponent: () => import('./pages/rollout/rollout.component').then(m => m.RolloutComponent) },
+      { path: 'exams', loadComponent: () => import('./pages/exams/exams.component').then(m => m.ExamsComponent) },
+      { path: 'violations', loadComponent: () => import('./pages/violations/violations.component').then(m => m.ViolationsComponent) },
       { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
       { path: 'staff-log', canActivate: [adminGuard], loadComponent: () => import('./pages/staff-log/staff-log.component').then(m => m.StaffLogComponent) },
       { path: 'enroll', canActivate: [adminGuard], loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },

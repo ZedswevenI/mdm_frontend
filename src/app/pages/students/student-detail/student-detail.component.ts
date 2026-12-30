@@ -42,14 +42,6 @@ export class StudentDetailComponent implements OnInit {
 
   get studentId(): string { return this.route.snapshot.paramMap.get('studentId') ?? ''; }
 
-  // Unassigned devices only for the assign dropdown
-  availableDevices = computed(() =>
-    this.allDevices().filter(d => {
-      // Device is not assigned to another student OR is the current student's device
-      return true; // backend will validate — show all and let user pick
-    })
-  );
-
   batchName = computed(() => {
     const s = this.student();
     if (!s) return '';

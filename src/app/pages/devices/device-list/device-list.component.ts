@@ -1,13 +1,11 @@
 import { Component, OnInit, OnDestroy, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { StudentService } from '../../../core/services/student.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
-import { AppCatalogService } from '../../../core/services/appCatelog.service';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { DeviceDeleteService } from '../../../core/services/device-delete.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { exportExcel } from '../../../shared/export-excel';
@@ -28,15 +26,11 @@ export class DeviceListComponent implements OnInit {
   public deviceStore = inject(DeviceStoreService);
   private studentSvc = inject(StudentService);
   private toast = inject(ToastService);
-  private catalog = inject(AppCatalogService);
-  private router = inject(Router);
-  private confirmSvc = inject(ConfirmService);
   private deleter = inject(DeviceDeleteService);
   isAdmin = inject(AuthService).isAdmin();
 
   deletingId = signal<string | null>(null);
 
-  mdmUpdateLoading = signal(false);
   readonly NO_VERSION = NO_VERSION;
 
   // devices = signal<Device[]>([]);
@@ -80,7 +74,7 @@ export class DeviceListComponent implements OnInit {
       const lock = d.lockStatus && d.lockStatus !== 'UNLOCKED' ? this.lockLabel(d.lockStatus) : 'unlocked';
       const text = [
         d.deviceName, d.deviceId, d.manufacturer, d.model, `${d.manufacturer ?? ''} ${d.model ?? ''}`,
-        d.androidVersion, d.mdmVersion, st?.name, st?.enrollmentNumber,
+        d.serialNumber, d.androidVersion, d.mdmVersion, st?.name, st?.enrollmentNumber,
         d.connected ? 'online' : 'offline', lock, d.isVerified ? 'verified' : 'not verified'
       ].filter(Boolean).join(' ').toLowerCase();
       const battery = d.batteryLevel !== null && d.batteryLevel !== undefined ? `${d.batteryLevel}%` : '';
@@ -204,34 +198,5 @@ export class DeviceListComponent implements OnInit {
     this.deletingId.set(device.deviceId);
     await this.deleter.delete(device, this.studentForDevice(device.deviceId)?.name);
     this.deletingId.set(null);
-  }
-
-  /** Tablets install the MDM app from the catalog, like every other app: checked once by the server, then by each tablet. */
-  updateMdmAppAll(): void {
-    this.mdmUpdateLoading.set(true);
-    this.catalog.list().subscribe({
-      next: async () => {
-        this.mdmUpdateLoading.set(false);
-        const app = this.catalog.apps().find((a) => a.packageName === 'com.z7i.mdm');
-        if (!app?.appUrl) {
-          this.toast.warning('Add the MDM app (com.z7i.mdm) with its APK address to the App Catalog first');
-          this.router.navigate(['/apps']);
-          return;
-        }
-        const confirmed = await this.confirmSvc.confirm({
-          title: 'Update MDM App',
-          message: `All tablets install the file at ${app.appUrl}. Tablets that are off do it when they are online again. Tablets in an exam wait until it is over.`,
-          confirmLabel: 'Update all',
-          type: 'warning'
-        }).toPromise();
-        if (!confirmed) return;
-        this.mdmUpdateLoading.set(true);
-        this.catalog.check(app.appId).subscribe({
-          next: () => { this.mdmUpdateLoading.set(false); this.toast.success('File checked. Tablets update by themselves now.'); },
-          error: (e) => { this.mdmUpdateLoading.set(false); this.toast.error(e.error?.message || 'The file could not be checked'); }
-        });
-      },
-      error: () => { this.mdmUpdateLoading.set(false); this.toast.error('Could not read the App Catalog'); }
-    });
   }
 }

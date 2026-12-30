@@ -3,7 +3,7 @@
     <h1>Dashboard</h1>
     <p>
       <i class="bi bi-arrow-clockwise spin-slow text-success me-1"></i>
-      Live overview — auto-refreshes every 15s
+      Online tablets update by themselves; the other numbers with “Refresh”
     </p>
   </div>
   <div class="page-actions">
@@ -55,7 +55,7 @@
     <div class="stat-value" style="color:var(--danger)">
       {{ systemStats()?.activity?.securityEvents ?? '—' }}
     </div>
-    <div class="stat-label">Security Events</div>
+    <div class="stat-label">Security Events (7 days)</div>
   </div>
 
   <div class="mdm-stat-card">

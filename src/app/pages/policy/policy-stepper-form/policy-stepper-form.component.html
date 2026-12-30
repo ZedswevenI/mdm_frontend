@@ -250,6 +250,33 @@
         <input id="volume" type="number" class="form-control form-control-sm" style="max-width: 140px;" min="0" max="100" [(ngModel)]="volumeLevel" placeholder="e.g. 50">
       </div>
 
+      <div class="hw-defaults-box mt-3">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="school-hours" aria-label="School hours" [(ngModel)]="hoursOn" (ngModelChange)="hoursChanged()">
+          <label class="form-check-label fw-semibold" for="school-hours">School hours</label>
+        </div>
+        <p class="text-muted mb-0" style="font-size: 13px;">Outside these hours students may also open the extra apps chosen here. Off: the same apps all day. Only for tablets with the new app.</p>
+        @if (hoursOn) {
+        @for (p of periods; track $index) {
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 school-period">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Days">
+            @for (d of dayNames; track d; let i = $index) { <button type="button" class="btn" [class]="p.days.includes(i + 1) ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="p.days.includes(i + 1)" (click)="toggleDay(p, i + 1)">{{ d }}</button> }
+          </div>
+          <input type="time" class="form-control form-control-sm" style="width: 120px;" aria-label="From" [(ngModel)]="p.start">
+          <span>to</span>
+          <input type="time" class="form-control form-control-sm" style="width: 120px;" aria-label="To" [(ngModel)]="p.end">
+          <button type="button" class="btn btn-outline-danger btn-sm" aria-label="Remove line" (click)="periods.splice($index, 1)"><i class="bi bi-trash"></i></button>
+        </div>
+        }
+        @if (!periods.length) { <p class="text-danger mt-2 mb-0" style="font-size: 13px;">No hours entered: the extra apps are open all day.</p> }
+        <button type="button" class="btn btn-outline-secondary btn-sm mt-2" (click)="addPeriod()">Add line</button>
+        <div class="mdm-section-label mt-3 mb-1">Extra apps after school</div>
+        @for (a of extraApps(); track a.packageName) {
+        <div class="form-check"><input class="form-check-input" type="checkbox" [id]="'extra-' + a.packageName" [checked]="afterHoursApps.includes(a.packageName)" (change)="toggleExtra(a.packageName)"><label class="form-check-label" [for]="'extra-' + a.packageName">{{ a.name }}</label></div>
+        } @empty { <p class="text-muted mb-0" style="font-size: 13px;">Every app of the catalog is already open all day.</p> }
+        }
+      </div>
+
       <div class="step-hint-box mt-3">
         <i class="bi bi-shield-lock"></i>
         <span>Always blocked for students: factory reset, safe mode, USB files and debugging, app stores, browsers, the notification panel and recent apps. Wi-Fi always stays on.</span>

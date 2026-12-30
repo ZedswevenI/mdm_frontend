@@ -1,0 +1,27 @@
+<div class="mdm-page-header">
+  <div class="page-title"><h1>Violations</h1><p>What students tried on their tablets</p></div>
+  <div class="page-actions"><button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="export()" [disabled]="!shown().length"><i class="bi bi-file-earmark-excel"></i> Excel</button></div>
+</div>
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+  <div><label class="form-label mb-1" for="v-class">Class</label><select id="v-class" class="form-select" [(ngModel)]="batchId" (ngModelChange)="load()"><option value="">All classes</option>@for (b of batches(); track b.batchId) { <option [value]="b.batchId">{{ b.batchName }}</option> }</select></div>
+  <div><label class="form-label mb-1" for="v-from">From</label><input id="v-from" type="date" class="form-control" [(ngModel)]="from" (change)="load()"></div>
+  <div><label class="form-label mb-1" for="v-to">To</label><input id="v-to" type="date" class="form-control" [(ngModel)]="to" (change)="load()"></div>
+  <div class="flex-grow-1" style="max-width: 320px;"><label class="form-label mb-1" for="v-search">Search</label><input id="v-search" class="form-control" placeholder="Student or app…" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
+</div>
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+@else if (loading()) { <div class="mdm-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Counting…</div> }
+@else if (!shown().length) { <div class="mdm-empty-state"><div class="empty-icon"><i class="bi bi-emoji-smile"></i></div><h3>No violations</h3><p>Nothing was reported for this selection.</p></div> }
+@else {
+<p class="text-muted">Students: {{ students() }} · Attempts: {{ attempts() }}</p>
+<div class="mdm-table-container"><div class="overflow-x-auto"><table class="mdm-table">
+  <thead><tr><th>Student</th><th>Class</th><th>What</th><th>App</th><th>Times</th><th>Last time</th></tr></thead>
+  <tbody>
+    @for (r of shown(); track $index) {
+    <tr>
+      <td><a class="td-primary" [routerLink]="['/students', r.studentId]">{{ r.name }}</a><div class="text-muted" style="font-size: 0.8125rem;">{{ r.enrollmentNumber }}</div></td>
+      <td>{{ r.className }}</td><td>{{ type(r.type) }}</td><td style="overflow-wrap: anywhere;">{{ r.app || '—' }}</td><td>{{ r.count }}</td><td class="text-nowrap">{{ r.last | date:'MMM d, h:mm a' }}</td>
+    </tr>
+    }
+  </tbody>
+</table></div></div>
+}

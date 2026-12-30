@@ -208,6 +208,16 @@ export class DeviceDetailComponent implements OnInit {
     if (sure) this.send('CLEAR_APP_DATA', { packageName: app.packageName });
   }
 
+  messageText = '';
+  sendMessage(): void {
+    const text = this.messageText.trim();
+    if (!text) return;
+    this.commandSvc.sendCommand(this.deviceId, { type: 'MESSAGE', payload: { text } }).subscribe({
+      next: (res) => { this.messageText = ''; this.sentMessage('Message', res.data?.waitsMinutes); this.loadHistory(); },
+      error: (e) => this.toast.error(e.error?.message || 'The message could not be sent'),
+    });
+  }
+
   // ── Commands ───────────────────────────────────────────────────────────────
   send(type: string, payload: Record<string, unknown> = {}): void {
     this.commandSvc.sendCommand(this.deviceId, { type, payload }).subscribe({

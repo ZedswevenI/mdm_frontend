@@ -14,9 +14,10 @@ const ACTIONS: Record<string, string> = {
   APP_ADDED: 'Added an app', APP_CHANGED: 'Changed an app', APP_REMOVED: 'Removed an app', APP_DATA_REFRESHED: 'Refreshed app data', APP_OPTIONS_CHANGED: 'Changed app options',
   APP_CHECKED: 'Checked an app file', WALLPAPER_UPLOADED: 'Uploaded a wallpaper', WALLPAPER_DELETED: 'Deleted a wallpaper', ENROLMENT_CODE_CREATED: 'Created an enrolment code',
   ENROLMENT_CODES_WITHDRAWN: 'Withdrew all enrolment codes', STAFF_CODE_CREATED: 'Created a staff code', EXAM_CREATED: 'Created an exam', EXAM_CANCELLED: 'Cancelled an exam',
+  CLASS_ACTION: 'Did something for a whole class',
 };
 const LABELS: Record<string, string> = {
-  deviceId: 'Tablet', studentId: 'Student', policyId: 'Policy', userId: 'User', batchId: 'Class', type: 'Command', purpose: 'For', reason: 'Reason', name: 'Name', title: 'Title',
+  deviceId: 'Tablet', studentId: 'Student', policyId: 'Policy', userId: 'User', batchId: 'Class', type: 'Command', action: 'Action', purpose: 'For', reason: 'Reason', name: 'Name', title: 'Title',
   full_name: 'Name', email: 'Email', role: 'Role', isActive: 'Active', tabAccessEnabled: 'Access', appName: 'App', packageName: 'App', batches: 'Classes', maxUses: 'Tablets', hours: 'Hours',
   allTablets: 'All tablets', clearOnUpdate: 'Clean after update', examApp: 'Exam app', filename: 'File',
 };

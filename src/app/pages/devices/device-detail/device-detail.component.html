@@ -417,6 +417,14 @@
       </div>
 
       <div class="mdm-card mt-3">
+        <div class="info-section-head"><i class="bi bi-chat-left-text-fill"></i><h3>Message to the student</h3></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <input type="text" class="form-control form-control-sm" style="max-width: 420px;" maxlength="300" placeholder="Shown on the tablet until the student presses OK" aria-label="Message" [(ngModel)]="messageText" (keyup.enter)="sendMessage()">
+          <button class="btn btn-primary btn-sm" (click)="sendMessage()" [disabled]="!messageText.trim()">Send message</button>
+        </div>
+      </div>
+
+      <div class="mdm-card mt-3">
         <div class="info-section-head"><i class="bi bi-eraser-fill"></i><h3>Clear app data</h3></div>
         <div class="d-flex gap-2 flex-wrap">
           <select class="form-select form-select-sm" style="max-width: 280px;" aria-label="App" [(ngModel)]="clearPackage">

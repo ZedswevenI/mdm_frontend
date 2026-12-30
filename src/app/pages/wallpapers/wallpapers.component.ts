@@ -119,7 +119,7 @@ export class WallpapersComponent implements OnInit {
   async deleteWallpaper(w: WallpaperItem): Promise<void> {
     const confirmed = await this.confirmSvc.confirm({
       title:        'Delete Wallpaper',
-      message:      `Delete "${w.filename}"? Any policy using this wallpaper will lose its reference.`,
+      message:      `Delete "${w.filename}"?`,
       confirmLabel: 'Delete',
       type:         'danger'
     }).toPromise();
@@ -133,7 +133,7 @@ export class WallpapersComponent implements OnInit {
         else this.toast.error('Delete failed');
         this.deleting.set(null);
       },
-      error: () => { this.toast.error('Delete failed'); this.deleting.set(null); }
+      error: (e) => { this.toast.error(e.error?.message || 'Delete failed'); this.deleting.set(null); }
     });
   }
 

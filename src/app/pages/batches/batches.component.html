@@ -195,6 +195,20 @@
   </div>
   }
 
+  @if (isAdmin && assignedCount(activeBatch()!.batchId)) {
+  <div class="px-3 py-3 border-bottom">
+    <div class="d-flex gap-2 flex-wrap mb-2">
+      <button class="btn btn-outline-danger btn-sm" (click)="act('LOCK')" [disabled]="sending()"><i class="bi bi-lock-fill"></i> Lock class</button>
+      <button class="btn btn-outline-success btn-sm" (click)="act('UNLOCK')" [disabled]="sending()"><i class="bi bi-unlock-fill"></i> Unlock class</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="act('LOCK_SCREEN')" [disabled]="sending()"><i class="bi bi-moon-fill"></i> Screens off</button>
+    </div>
+    <div class="d-flex gap-2">
+      <input class="form-control form-control-sm" maxlength="300" placeholder="Message to the class" aria-label="Message to the class" [(ngModel)]="classMessage">
+      <button class="btn btn-primary btn-sm text-nowrap" (click)="act('MESSAGE')" [disabled]="sending() || !classMessage.trim()">Send</button>
+    </div>
+  </div>
+  }
+
   <!-- Quick stats strip -->
   <div class="panel-stats-strip">
     <div class="panel-stat">

@@ -107,25 +107,6 @@
       <button class="btn btn-outline-danger btn-sm mt-3" (click)="withdrawCodes()">Withdraw all codes</button>
     </div>
 
-    <!-- Payload Preview -->
-    @if (qrData()) {
-    <div class="mdm-card">
-      <div class="mdm-section-label mb-3">Payload Preview</div>
-
-      <!-- Cert checksum row -->
-      <div class="payload-row">
-        <span class="payload-key">Cert Checksum</span>
-        <span class="payload-val">{{ qrData()!.certChecksum }}</span>
-      </div>
-
-      @for (entry of payloadEntries(); track entry.key) {
-      <div class="payload-row">
-        <span class="payload-key">{{ entry.key }}</span>
-        <span class="payload-val">{{ entry.value }}</span>
-      </div>
-      }
-    </div>
-    }
 
   </div>
 </div>

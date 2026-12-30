@@ -145,6 +145,9 @@ export class AppShellComponent {
       items: [
         { path: '/dashboard', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
         { path: '/devices', icon: 'bi-phone-fill', label: 'Devices', badgeKey: 'online' },
+        { path: '/rollout', icon: 'bi-clipboard-check', label: 'Rollout' },
+        { path: '/exams', icon: 'bi-pencil-square', label: 'Exams' },
+        { path: '/violations', icon: 'bi-exclamation-octagon', label: 'Violations' },
         { path: '/analytics', icon: 'bi-activity', label: 'Analytics', badgeKey: 'security' }
       ]
     },

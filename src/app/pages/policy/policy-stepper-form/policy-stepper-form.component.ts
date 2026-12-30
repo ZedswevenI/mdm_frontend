@@ -9,6 +9,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PolicyGroup, Batch, PolicyCommand, ApiResponse } from '../../../core/models';
 import { WallpaperService } from '../../../core/services/wallpaper.service';
+interface SchoolPeriod { days: number[]; start: string; end: string; }
 interface WallpaperItem {
   filename: string;
   wallpaperUrl: string;
@@ -49,6 +50,12 @@ export class PolicyStepperFormComponent implements OnInit {
   volumeLevel: number | null = null;
   selectedAllowlistApps: { packageName: string; appUrl: string }[] = [];
   selectedWallpaperUrl = '';
+  // School hours: outside them the students may open extra apps
+  readonly dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  hoursOn = false;
+  periods: SchoolPeriod[] = [];
+  afterHoursApps: string[] = [];
+  private timeZone = 'Asia/Kolkata';
   readonly catalogApps = computed(() => this.catalogSvc.apps());
   private wallpaperSvc = inject(WallpaperService);
 
@@ -128,9 +135,44 @@ export class PolicyStepperFormComponent implements OnInit {
     this.volumeButtonsEnabled = isOn('ENABLE_VOLUME_BUTTONS', 'DISABLE_VOLUME_BUTTONS', true);
     this.volumeLevel = (last('SET_VOLUME')?.['level'] as number) ?? null;
     this.selectedWallpaperUrl = (last('SET_WALLPAPER')?.['url'] as string) ?? '';
+    const hours = last('SET_SCHEDULE') as { timeZone: string; periods: SchoolPeriod[]; afterHoursApps: (string | { packageName: string })[] } | undefined;
+    this.hoursOn = !!hours;
+    this.timeZone = hours?.timeZone ?? 'Asia/Kolkata';
+    this.periods = (hours?.periods ?? []).map((p) => ({ days: [...p.days], start: p.start, end: p.end }));
+    this.afterHoursApps = (hours?.afterHoursApps ?? []).map((a) => (typeof a === 'string' ? a : a.packageName));
     const allowlist = last('SET_APP_ALLOWLIST');
     const apps = (allowlist?.['apps'] ?? allowlist?.['packages'] ?? []) as (string | { packageName: string; appUrl?: string })[];
     this.selectedAllowlistApps = apps.map((a) => (typeof a === 'string' ? { packageName: a, appUrl: '' } : { packageName: a.packageName, appUrl: a.appUrl ?? '' }));
+  }
+
+  hoursChanged(): void {
+    if (this.hoursOn && !this.periods.length) this.addPeriod();
+  }
+
+  addPeriod(): void {
+    this.periods.push({ days: [1, 2, 3, 4, 5, 6], start: '08:00', end: '17:00' });
+  }
+
+  toggleDay(p: SchoolPeriod, day: number): void {
+    p.days = p.days.includes(day) ? p.days.filter((d) => d !== day) : [...p.days, day].sort();
+  }
+
+  /** Apps that are not already open all day, and those chosen before that left the catalog. */
+  extraApps(): { packageName: string; name: string }[] {
+    const names = new Set([...this.catalogApps().map((a) => a.packageName).filter((p) => p !== 'com.z7i.mdm' && !this.isAllowlisted(p)), ...this.afterHoursApps]);
+    return [...names].map((packageName) => ({ packageName, name: this.appName(packageName) }));
+  }
+
+  toggleExtra(packageName: string): void {
+    this.afterHoursApps = this.afterHoursApps.includes(packageName) ? this.afterHoursApps.filter((p) => p !== packageName) : [...this.afterHoursApps, packageName];
+  }
+
+  /** What is wrong with the school hours, or nothing. */
+  hoursProblem(): string {
+    if (!this.hoursOn) return '';
+    if (this.periods.some((p) => !p.days.length)) return 'School hours: choose at least one day in every line';
+    if (this.periods.some((p) => !p.start || !p.end || p.start === p.end)) return 'School hours: enter a start and a different end in every line';
+    return '';
   }
 
   goToStep(num: number): void {
@@ -219,6 +261,7 @@ export class PolicyStepperFormComponent implements OnInit {
     if (this.volumeLevel != null && String(this.volumeLevel).trim() !== '') cmds.push({ type: 'SET_VOLUME', payload: { level: Math.min(100, Math.max(0, Math.round(Number(this.volumeLevel)))) } });
     // Also when empty, or older tablets would keep the last list
     cmds.push({ type: 'SET_APP_ALLOWLIST', payload: { apps: [...this.selectedAllowlistApps] } });
+    if (this.hoursOn) cmds.push({ type: 'SET_SCHEDULE', payload: { timeZone: this.timeZone, periods: this.periods, afterHoursApps: this.afterHoursApps } });
     if (this.selectedWallpaperUrl.trim()) cmds.push({ type: 'SET_WALLPAPER', payload: { url: this.selectedWallpaperUrl.trim() } });
     return cmds;
   }
@@ -226,6 +269,12 @@ export class PolicyStepperFormComponent implements OnInit {
   save(): void {
     if (!this.name.trim()) {
       this.toast.error('Policy name is required');
+      return;
+    }
+    const problem = this.hoursProblem();
+    if (problem) {
+      this.activeStep.set(3);
+      this.toast.error(problem);
       return;
     }
     const commands = this.buildCommands();
@@ -256,7 +305,8 @@ export class PolicyStepperFormComponent implements OnInit {
       { label: 'Screenshots', on: this.screenshotsAllowed, icon: 'bi-camera' },
       { label: 'Camera', on: this.cameraAllowed, icon: 'bi-camera-video' },
       { label: 'Bluetooth', on: this.bluetoothAllowed, icon: 'bi-bluetooth' },
-      { label: 'Volume keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' }
+      { label: 'Volume keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' },
+      { label: 'School hours', on: this.hoursOn, icon: 'bi-clock' }
     ];
   }
 

@@ -1,0 +1,58 @@
+<div class="mdm-page-header">
+  <div class="page-title"><h1>Rollout</h1><p>Which tablets have the new app, and which need somebody</p></div>
+  <div class="page-actions"><button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()" [disabled]="loading()"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+@if (!data() && loading()) { <div class="mdm-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading…</div> }
+@if (data(); as d) {
+<div class="mdm-stat-grid mb-4">
+  <div class="mdm-stat-card"><div class="stat-value" style="color: var(--success)">{{ d.totals.newApp }}</div><div class="stat-label">New app ({{ percent(d.totals.newApp, d.totals.tablets) }}%)</div></div>
+  <div class="mdm-stat-card"><div class="stat-value" style="color: var(--warning)">{{ d.totals.oldApp }}</div><div class="stat-label">Old app</div></div>
+  <div class="mdm-stat-card"><div class="stat-value">{{ d.totals.studentsWithout }}</div><div class="stat-label">Students without a tablet</div></div>
+  <div class="mdm-stat-card"><div class="stat-value" style="color: var(--danger)">{{ d.totals.attention }}</div><div class="stat-label">Need attention</div></div>
+</div>
+
+<div class="mdm-section-label mb-2">Classes</div>
+<div class="mdm-table-container mb-4"><div class="overflow-x-auto"><table class="mdm-table" id="classes">
+  <thead><tr><th>Class</th><th>Students</th><th style="min-width: 180px;">New app</th><th>Old app</th><th>No tablet</th><th>Online</th><th>Problems</th></tr></thead>
+  <tbody>
+    @for (c of d.classes; track c.batchId) {
+    <tr>
+      <td class="td-primary">{{ c.className }}</td><td>{{ c.students }}</td>
+      <td><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 8px;"><div class="progress-bar bg-success" [style.width.%]="percent(c.newApp, c.students)"></div></div><span class="text-nowrap">{{ c.newApp }} ({{ percent(c.newApp, c.students) }}%)</span></div></td>
+      <td>{{ c.oldApp }}</td><td>{{ c.none }}</td><td>{{ c.online }}</td>
+      <td>@if (c.problems) { <span class="mdm-badge status-danger">{{ c.problems }}</span> } @else { <span class="text-muted">0</span> }</td>
+    </tr>
+    }
+  </tbody>
+</table></div></div>
+
+<div class="d-flex flex-wrap gap-2 align-items-end mb-2">
+  <div class="mdm-section-label me-auto">Needs attention ({{ attention().length }})</div>
+  <select class="form-select form-select-sm" style="max-width: 230px;" aria-label="Problem" [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+    <option value="">All problems</option>
+    @for (k of kinds; track k[0]) { <option [value]="k[0]">{{ k[1] }} ({{ count(k[0]) }})</option> }
+  </select>
+  <input class="form-control form-control-sm" style="max-width: 230px;" placeholder="Student, serial number, class…" aria-label="Search" [ngModel]="search()" (ngModelChange)="search.set($event)">
+  <button class="btn btn-outline-secondary btn-sm" (click)="export()" [disabled]="!attention().length"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+</div>
+@if (!attention().length) {
+<div class="mdm-empty-state"><div class="empty-icon"><i class="bi bi-check2-circle"></i></div><h3>Nothing to do</h3><p>No tablet needs attention.</p></div>
+} @else {
+<div class="mdm-table-container"><div class="overflow-x-auto"><table class="mdm-table" id="attention">
+  <thead><tr><th>Tablet</th><th>Student</th><th>Class</th><th>Problem</th><th></th></tr></thead>
+  <tbody>
+    @for (a of attention(); track a.deviceId) {
+    <tr>
+      <td><div class="td-primary">{{ a.tablet }}</div><div class="text-muted" style="font-size: 0.8125rem;">{{ a.model }} · {{ a.online ? 'online' : 'offline' }}</div></td>
+      <td>{{ a.student || '—' }}<div class="text-muted" style="font-size: 0.8125rem;">{{ a.enrollmentNumber }}</div></td>
+      <td>{{ a.className || '—' }}</td>
+      <td>@for (p of a.problems; track p.kind) { <div>{{ p.text }}</div> }</td>
+      <td><a class="btn btn-outline-secondary btn-sm" [routerLink]="['/devices', a.deviceId]">Open</a></td>
+    </tr>
+    }
+  </tbody>
+</table></div></div>
+}
+}

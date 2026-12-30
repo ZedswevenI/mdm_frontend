@@ -80,32 +80,6 @@
   flex-shrink: 0;
 }
 
-// ── Payload table ─────────────────────────────────────────────────────────────
-.payload-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.payload-key {
-  color: var(--text-muted);
-  word-break: break-all;
-  font-weight: 500;
-}
-
-.payload-val {
-  color: var(--text-primary);
-  word-break: break-all;
-  font-family: 'IBM Plex Mono', monospace;
-}
-
 .setup-code {
   margin: 16px 0 4px;
   font-family: 'IBM Plex Mono', monospace;

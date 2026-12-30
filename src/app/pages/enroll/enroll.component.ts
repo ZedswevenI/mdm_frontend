@@ -7,11 +7,6 @@ import { StaffService } from '../../core/services/staff.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 
-interface QrData {
-  certChecksum: string;
-  payload: Record<string, unknown>;
-}
-
 @Component({
   selector: 'app-enroll',
   standalone: true,
@@ -33,7 +28,6 @@ export class EnrollComponent implements OnInit {
   codeBusy  = signal(false);
 
   qrUrl     = signal<string | null>(null);
-  qrData    = signal<QrData | null>(null);
   qrLoading = signal(false);
   qrError   = signal<string | null>(null);
 
@@ -43,7 +37,6 @@ export class EnrollComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadQr();
-    this.loadQrData();
   }
 
   createCode(): void {
@@ -89,19 +82,4 @@ export class EnrollComponent implements OnInit {
     });
   }
 
-  loadQrData(): void {
-    this.http.get<{ success: boolean; data: QrData }>(`${this.base}/api/mob/enroll/qr-data`).subscribe({
-      next: res => { if (res.success) this.qrData.set(res.data); },
-      error: () => {}
-    });
-  }
-
-  payloadEntries(): { key: string; value: string }[] {
-    const d = this.qrData();
-    if (!d) return [];
-    return Object.entries(d.payload).map(([key, value]) => ({
-      key:   key.replace('android.app.extra.', ''),
-      value: String(value)
-    }));
-  }
 }

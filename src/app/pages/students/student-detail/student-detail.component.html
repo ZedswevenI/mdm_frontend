@@ -266,18 +266,15 @@
       }
     </div>
 
-    <!-- Assign Device Card -->
-    <div class="device-side" [hidden]="!isAdmin">
+    <!-- Only without a tablet. To change it, the present one is unassigned first -->
+    <div class="device-side" [hidden]="!isAdmin || !!device()">
       <div class="mdm-card">
         <div class="info-card-head">
           <i class="bi bi-link-45deg"></i>
-          <h3>{{ device() ? 'Reassign Device' : 'Assign Device' }}</h3>
+          <h3>Assign Device</h3>
         </div>
         <p class="text-muted mb-3" style="font-size:0.875rem;">
-          {{ device()
-          ? 'Select a different device to reassign to this student.'
-          : 'Link a registered device to this student to apply their policy.'
-          }}
+          Students normally do this themselves, by typing their enrolment number on the tablet.
         </p>
 
         <label class="form-label">Select Device</label>
@@ -285,7 +282,7 @@
           <option value="">— Choose a device —</option>
           @for (d of allDevices(); track d.deviceId) {
           <option [value]="d.deviceId">
-            {{ d.deviceName }} ({{ d.model }}) {{ d.connected ? '🟢' : '⚫' }}
+            {{ d.deviceName }}{{ d.serialNumber ? ' · ' + d.serialNumber : '' }} {{ d.connected ? '🟢' : '⚫' }}
           </option>
           }
         </select>
@@ -296,13 +293,13 @@
           <span class="spinner-border spinner-border-sm"></span> Assigning…
           } @else {
           <i class="bi bi-link-45deg"></i>
-          {{ device() ? 'Reassign Device' : 'Assign Device' }}
+          Assign Device
           }
         </button>
 
         @if (allDevices().length === 0) {
         <p class="text-muted mt-2 mb-0" style="font-size:0.8125rem;">
-          No devices registered yet. Enroll a device first.
+          No tablets have been set up yet.
         </p>
         }
       </div>
