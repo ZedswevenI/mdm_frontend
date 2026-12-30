@@ -1,96 +1,27 @@
 <div class="mdm-page-header">
   <div class="page-title">
     <h1>Enroll Device</h1>
-    <p>Scan the QR code on a tablet that was just reset, or type a setup code</p>
+    <p>Set up tablets with a computer and a cable, or with a QR code</p>
   </div>
 </div>
 
 <div class="enroll-layout">
-
-  <!-- ── QR Card ──────────────────────────────────────────────────────────── -->
-  <div class="mdm-card qr-card">
-    <div class="mdm-section-label mb-3">Provisioning QR Code</div>
-
-    <!-- QR Box -->
-    <div class="qr-box">
-      @if (qrLoading()) {
-      <div class="d-flex flex-column align-items-center gap-2">
-        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-        <span class="text-muted" style="font-size: 12px;">Generating QR…</span>
-      </div>
-      } @else if (qrError()) {
-      <div class="d-flex flex-column align-items-center gap-2 text-center px-3">
-        <i class="bi bi-exclamation-circle text-danger" style="font-size: 28px;"></i>
-        <p class="text-muted mb-0" style="font-size: 12px;">{{ qrError() }}</p>
-      </div>
-      } @else if (qrUrl()) {
-      <div class="qr-img-wrap">
-        <img [src]="qrUrl()" alt="Enrollment QR Code">
-      </div>
-      }
-    </div>
-
-    <p class="text-muted text-center mt-2 mb-0" style="font-size: 12px;">Works for 50 tablets within 2 hours. Opening this page again makes a new code and ends the old one.</p>
-
-    <!-- Actions -->
-    <div class="d-flex gap-2 mt-3">
-      <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="loadQr()"
-        [disabled]="qrLoading()">
-        @if (qrLoading()) {
-        <span class="spinner-border spinner-border-sm"></span>
-        } @else {
-        <i class="bi bi-arrow-clockwise"></i>
-        }
-        Reload
-      </button>
-
-      @if (qrUrl()) {
-      <a class="btn btn-primary btn-sm d-flex align-items-center gap-1" [href]="qrUrl()" download="enroll-qr.png">
-        <i class="bi bi-download"></i> Download
-      </a>
-      }
-    </div>
-  </div>
-
-  <!-- ── Right Side ────────────────────────────────────────────────────────── -->
   <div class="enroll-right">
-
-    <!-- Instructions -->
+    <!-- By cable -->
     <div class="mdm-card">
-      <div class="mdm-section-label mb-3">How to Enroll</div>
+      <div class="mdm-section-label mb-3">With a cable (recommended)</div>
       <ol class="enroll-steps">
-        <li>
-          <span class="step-num">1</span>
-          <span>Factory reset the Android device.</span>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <span>On the <strong>Welcome</strong> screen, tap <strong>6 times rapidly</strong> to open the QR
-            scanner.</span>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <span>Connect to WiFi when prompted.</span>
-        </li>
-        <li>
-          <span class="step-num">4</span>
-          <span>Scan the QR code shown here using the device camera.</span>
-        </li>
-        <li>
-          <span class="step-num">5</span>
-          <span>The MDM agent will be downloaded and installed automatically.</span>
-        </li>
-        <li>
-          <span class="step-num">6</span>
-          <span>Once provisioned, the device appears in the <strong>Devices</strong> list.</span>
-        </li>
+        <li><span class="step-num">1</span><span>Factory reset the tablet. If the old MDM is on it: first <strong>Remove MDM</strong> on its page under Devices.</span></li>
+        <li><span class="step-num">2</span><span>Go through the setup with Wi-Fi. <strong>Skip</strong> the Google and the Samsung account.</span></li>
+        <li><span class="step-num">3</span><span>Settings &gt; Security and privacy &gt; <strong>Auto Blocker</strong>: off.</span></li>
+        <li><span class="step-num">4</span><span>Settings &gt; About tablet &gt; Software information: tap <strong>Build number</strong> 7 times.</span></li>
+        <li><span class="step-num">5</span><span>Settings &gt; Developer options &gt; <strong>USB debugging</strong>: on.</span></li>
+        <li><span class="step-num">6</span><span>Create a setup code below. Start <strong>SETUP TABLETS</strong> on the computer and type the code.</span></li>
+        <li><span class="step-num">7</span><span>Connect the tablet and tap <strong>Allow</strong> on it. Wait for the green DONE.</span></li>
+        <li><span class="step-num">8</span><span>The student types the enrolment number on the tablet.</span></li>
       </ol>
-    </div>
 
-    <!-- Setup code -->
-    <div class="mdm-card">
-      <div class="mdm-section-label mb-3">Setup Code</div>
-      <p class="text-muted" style="font-size: 13px;">For tablets where the MDM app is already installed and asks for an enrolment code.</p>
+      <div class="mdm-section-label mt-4 mb-2">Setup code</div>
       <div class="row g-2 align-items-end">
         <div class="col-md-5"><label class="form-label" for="code-label">Note (optional)</label>
           <input id="code-label" type="text" class="form-control form-control-sm" maxlength="100" [(ngModel)]="codeLabel" placeholder="e.g. Class 11 A"></div>
@@ -106,7 +37,38 @@
       }
       <button class="btn btn-outline-danger btn-sm mt-3" (click)="withdrawCodes()">Withdraw all codes</button>
     </div>
+  </div>
 
-
+  <!-- By QR code -->
+  <div class="mdm-card qr-card">
+    <div class="mdm-section-label mb-3">With a QR code</div>
+    <div class="qr-box">
+      @if (qrLoading()) {
+      <div class="d-flex flex-column align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span class="text-muted" style="font-size: 12px;">Creating…</span>
+      </div>
+      } @else if (qrError()) {
+      <div class="d-flex flex-column align-items-center gap-2 text-center px-3">
+        <i class="bi bi-exclamation-circle text-danger" style="font-size: 28px;"></i>
+        <p class="text-muted mb-0" style="font-size: 12px;">{{ qrError() }}</p>
+      </div>
+      } @else if (qrUrl()) {
+      <div class="qr-img-wrap"><img [src]="qrUrl()" alt="Enrollment QR Code"></div>
+      } @else {
+      <button class="btn btn-primary btn-sm" (click)="loadQr()">Create QR code</button>
+      }
+    </div>
+    @if (qrUrl() && !qrLoading()) {
+    <p class="text-muted text-center mt-2 mb-0" style="font-size: 12px;">For 50 tablets, until {{ qrUntil() | date:'h:mm a' }}</p>
+    <button class="btn btn-outline-secondary btn-sm mt-2" (click)="loadQr()">New code (ends this one)</button>
+    }
+    <ol class="enroll-steps mt-3">
+        <li><span class="step-num">1</span><span>Factory reset the tablet.</span></li>
+        <li><span class="step-num">2</span><span>Tap the <strong>Welcome</strong> screen 6 times quickly.</span></li>
+        <li><span class="step-num">3</span><span>Connect to Wi-Fi and scan the code.</span></li>
+        <li><span class="step-num">4</span><span>The student types the enrolment number.</span></li>
+    </ol>
+    <p class="text-muted mb-0" style="font-size: 12px;">Google blocks this way on newer tablets until it has approved our app (“Blocked by Play Protect”). Use the cable then.</p>
   </div>
 </div>

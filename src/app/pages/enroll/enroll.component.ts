@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +14,7 @@ import { ConfirmService } from '../../core/services/confirm.service';
   templateUrl: './enroll.component.html',
   styleUrl: './enroll.component.scss'
 })
-export class EnrollComponent implements OnInit {
+export class EnrollComponent implements OnDestroy {
   private settings = inject(SettingsService);
   private http = inject(HttpClient);
   private staff = inject(StaffService);
@@ -30,13 +30,14 @@ export class EnrollComponent implements OnInit {
   qrUrl     = signal<string | null>(null);
   qrLoading = signal(false);
   qrError   = signal<string | null>(null);
+  qrUntil   = signal<Date | null>(null);
 
   private get base() {
     return this.settings.baseUrl();
   }
 
-  ngOnInit(): void {
-    this.loadQr();
+  ngOnDestroy(): void {
+    if (this.qrUrl()) URL.revokeObjectURL(this.qrUrl()!);
   }
 
   createCode(): void {
@@ -57,11 +58,12 @@ export class EnrollComponent implements OnInit {
     }).toPromise();
     if (!sure) return;
     this.staff.withdrawSetupCodes().subscribe({
-      next: res => { this.code.set(null); this.toast.success(`${res.data?.revoked ?? 0} code(s) withdrawn`); this.loadQr(); },
+      next: res => { this.code.set(null); this.qrUrl.set(null); this.qrUntil.set(null); this.toast.success(`${res.data?.revoked ?? 0} code(s) withdrawn`); },
       error: (e: HttpErrorResponse) => this.toast.error(e.error?.message || 'Failed')
     });
   }
 
+  /** Only when asked: every new QR code ends the last one, which may be in use on another table. */
   loadQr(): void {
     this.qrLoading.set(true);
     this.qrError.set(null);
@@ -70,6 +72,7 @@ export class EnrollComponent implements OnInit {
       next: blob => {
         if (this.qrUrl()) URL.revokeObjectURL(this.qrUrl()!);
         this.qrUrl.set(URL.createObjectURL(blob));
+        this.qrUntil.set(new Date(Date.now() + 2 * 3600000));
         this.qrLoading.set(false);
       },
       error: (err: HttpErrorResponse) => {
