@@ -6,6 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Observable } from 'rxjs';
+import { ApiResponse } from '../../core/models';
 import { SettingsService } from '../../core/services/settings.service';
 import { AuthService } from '../../core/services/auth.service';
 import { environment } from '../../../environments/environment';
@@ -30,12 +32,41 @@ export class SettingsComponent implements OnInit {
   savingPassword = signal(false);
   passwordError = signal('');
 
+  /** Null until the server has answered. */
+  codesOn = signal<boolean | null>(null);
+  setup = signal<{ secret: string; qr: string } | null>(null);
+  spareCodes = signal<string[]>([]);
+  codesPassword = '';
+  phoneCode = '';
+  codesBusy = signal(false);
+  codesError = signal('');
+
   baseUrl = '';
   defaultUrl = environment.apiBaseUrl;
   testing = signal(false);
   testResult = signal<{ ok: boolean; message: string } | null>(null);
 
-  ngOnInit(): void { this.baseUrl = this.settings.baseUrl(); }
+  ngOnInit(): void {
+    this.baseUrl = this.settings.baseUrl();
+    this.auth.profile().subscribe({ next: (r) => this.codesOn.set(!!r.data?.mfaEnabledAt), error: () => this.codesOn.set(false) });
+  }
+
+  setupCodes(): void { this.codes(this.auth.setupCodes(this.codesPassword), (d) => this.setup.set(d)); }
+
+  enableCodes(): void { this.codes(this.auth.enableCodes(this.phoneCode), (d) => { this.setup.set(null); this.codesOn.set(true); this.spareCodes.set(d.recoveryCodes); }); }
+
+  disableCodes(): void { this.codes(this.auth.disableCodes(this.codesPassword, this.phoneCode), () => this.codesOn.set(false)); }
+
+  codesNoted(): void { this.spareCodes.set([]); }
+
+  private codes<T>(request: Observable<ApiResponse<T>>, done: (data: T) => void): void {
+    this.codesBusy.set(true);
+    this.codesError.set('');
+    request.subscribe({
+      next: (r) => { this.codesBusy.set(false); this.codesPassword = this.phoneCode = ''; done(r.data as T); },
+      error: (e) => { this.codesBusy.set(false); this.codesPassword = this.phoneCode = ''; this.codesError.set(e.error?.message || 'That did not work. Try again.'); },
+    });
+  }
 
   save(): void {
     this.settings.saveUrl(this.baseUrl.trim());

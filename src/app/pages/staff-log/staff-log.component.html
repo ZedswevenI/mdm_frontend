@@ -1,0 +1,60 @@
+<div class="mdm-page-header">
+  <div class="page-title">
+    <h1>Staff Log</h1>
+    <p>Who did what in this dashboard. Entries cannot be changed or deleted here.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load(page())"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-end">
+  <div><label class="form-label mb-1" for="log-user">Person</label>
+    <select id="log-user" class="form-select" [(ngModel)]="userId" (ngModelChange)="load()">
+      <option value="">Everybody</option>
+      @for (u of users(); track u.userId) { <option [value]="u.userId">{{ u.full_name }}</option> }
+    </select></div>
+  <div><label class="form-label mb-1" for="log-action">Action</label>
+    <select id="log-action" class="form-select" [(ngModel)]="action" (ngModelChange)="load()">
+      <option value="">All actions</option>
+      @for (a of actions; track a[0]) { <option [value]="a[0]">{{ a[1] }}</option> }
+    </select></div>
+  <div><label class="form-label mb-1" for="log-result">Result</label>
+    <select id="log-result" class="form-select" [(ngModel)]="result" (ngModelChange)="load()">
+      <option value="">All</option><option value="done">Done</option><option value="refused">Refused</option><option value="failed">Failed</option>
+    </select></div>
+  <div><label class="form-label mb-1" for="log-from">From</label><input id="log-from" type="date" class="form-control" [(ngModel)]="from" (change)="load()"></div>
+  <div><label class="form-label mb-1" for="log-to">To</label><input id="log-to" type="date" class="form-control" [(ngModel)]="to" (change)="load()"></div>
+</div>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+} @else if (loading() && !entries().length) {
+<div class="mdm-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading…</div>
+} @else if (!entries().length) {
+<div class="mdm-empty-state"><div class="empty-icon"><i class="bi bi-journal-text"></i></div><h3>No entries</h3><p>Nothing was recorded for this selection.</p></div>
+} @else {
+<div class="mdm-table-container">
+  <div class="overflow-x-auto">
+    <table class="mdm-table">
+      <thead><tr><th>Time</th><th>Person</th><th>Action</th><th>Details</th><th>Result</th></tr></thead>
+      <tbody>
+        @for (e of entries(); track $index) {
+        <tr>
+          <td class="text-nowrap">{{ e.at | date:'MMM d, y, h:mm a' }}</td>
+          <td><div class="td-primary">{{ e.name }}</div><div class="text-muted" style="font-size: 0.8125rem;">{{ e.ip }}</div></td>
+          <td>{{ title(e.action) }}</td>
+          <td class="text-muted" style="font-size: 0.875rem; overflow-wrap: anywhere;">{{ details(e) }}</td>
+          <td><span class="mdm-badge" [class]="e.result === 'done' ? 'status-success' : 'status-danger'">{{ e.result === 'done' ? 'Done' : e.result === 'refused' ? 'Refused' : 'Failed' }}</span></td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="d-flex align-items-center justify-content-end gap-3 mt-3">
+  <span class="text-muted">Page {{ page() }} of {{ pages() }} · {{ total() }} entries</span>
+  <button class="btn btn-outline-secondary btn-sm" [disabled]="page() <= 1 || loading()" (click)="load(page() - 1)">Newer</button>
+  <button class="btn btn-outline-secondary btn-sm" [disabled]="page() >= pages() || loading()" (click)="load(page() + 1)">Older</button>
+</div>
+}

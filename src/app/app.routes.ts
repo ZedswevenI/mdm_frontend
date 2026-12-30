@@ -29,6 +29,7 @@ export const routes: Routes = [
       },
       { path: 'policy/:policyId', redirectTo: 'policy/:policyId/view' },
       { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
+      { path: 'staff-log', canActivate: [adminGuard], loadComponent: () => import('./pages/staff-log/staff-log.component').then(m => m.StaffLogComponent) },
       { path: 'enroll', canActivate: [adminGuard], loadComponent: () => import('./pages/enroll/enroll.component').then(m => m.EnrollComponent) },
       { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent) },
       { path: 'apps', loadComponent: () => import('./pages/apps/apps.component').then(m => m.AppsComponent) },

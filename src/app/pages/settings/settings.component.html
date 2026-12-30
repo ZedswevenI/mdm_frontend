@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
     <h1>Settings</h1>
-    <p>Your password and the server connection</p>
+    <p>Your password, login codes and the server connection</p>
   </div>
 </div>
 
@@ -32,6 +32,46 @@
           [disabled]="savingPassword() || !currentPassword || !newPassword">Change password</button>
       </div>
     </form>
+  </div>
+
+  <!-- Login codes -->
+  <div class="card" id="login-codes">
+    <div class="section-title" style="margin-bottom:8px">Login Codes</div>
+    @if (spareCodes().length) {
+    <p><strong>Login codes are on.</strong> Write these spare codes on paper and keep them safe. Each one works once, for the day you do not have your phone. They are not shown again.</p>
+    <div class="spare-codes mono">@for (c of spareCodes(); track c) { <span>{{ c }}</span> }</div>
+    <div class="btn-row" style="margin-top:16px"><button mat-flat-button color="primary" (click)="codesNoted()">I have written them down</button></div>
+    } @else if (codesOn() === null) {
+    <p>Loading…</p>
+    } @else if (codesOn()) {
+    <p>On. You sign in with your password and a code from your phone. To use a new phone, switch the codes off and on again.</p>
+    <form class="field-stack" (ngSubmit)="disableCodes()">
+      <mat-form-field appearance="outline"><mat-label>Your password</mat-label>
+        <input matInput type="password" name="codesPassword" autocomplete="current-password" [(ngModel)]="codesPassword"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Code from your phone, or a spare code</mat-label>
+        <input matInput name="phoneCode" autocomplete="one-time-code" maxlength="20" [(ngModel)]="phoneCode"></mat-form-field>
+      @if (codesError()) { <div class="test-fail" role="alert">{{ codesError() }}</div> }
+      <div class="btn-row"><button mat-stroked-button type="submit" [disabled]="codesBusy() || !codesPassword || !phoneCode">Switch login codes off</button></div>
+    </form>
+    } @else if (setup()) {
+    <p>1. On your phone, open an authenticator app, for example Google Authenticator. 2. Scan this picture. 3. Enter the 6 digits it shows.</p>
+    <img [src]="setup()!.qr" width="220" height="220" alt="QR code for your authenticator app">
+    <p class="config-label">Cannot scan? Enter this key in the app: <span class="mono">{{ setup()!.secret }}</span></p>
+    <form class="field-stack" (ngSubmit)="enableCodes()">
+      <mat-form-field appearance="outline"><mat-label>Code from your phone</mat-label>
+        <input matInput name="phoneCode" autocomplete="one-time-code" maxlength="7" [(ngModel)]="phoneCode"></mat-form-field>
+      @if (codesError()) { <div class="test-fail" role="alert">{{ codesError() }}</div> }
+      <div class="btn-row"><button mat-flat-button color="primary" type="submit" [disabled]="codesBusy() || !phoneCode">Switch login codes on</button></div>
+    </form>
+    } @else {
+    <p>Off. With login codes nobody can use your account with the password alone. Administrators have to switch them on before they can work in the live dashboard.</p>
+    <form class="field-stack" (ngSubmit)="setupCodes()">
+      <mat-form-field appearance="outline"><mat-label>Your password</mat-label>
+        <input matInput type="password" name="codesPassword" autocomplete="current-password" [(ngModel)]="codesPassword"></mat-form-field>
+      @if (codesError()) { <div class="test-fail" role="alert">{{ codesError() }}</div> }
+      <div class="btn-row"><button mat-flat-button color="primary" type="submit" [disabled]="codesBusy() || !codesPassword">Set up login codes</button></div>
+    </form>
+    }
   </div>
 
   <!-- Connection: development builds only -->

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
+import { AuthService } from '../../core/services/auth.service';
 import { MdmUser } from '../../core/models';
 
 /** A different first password for every user. Letters and digits that are easy to confuse are left out. */
@@ -24,6 +25,7 @@ export class UsersComponent implements OnInit {
   private userSvc    = inject(UserService);
   private toast      = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
+  readonly ownId     = inject(AuthService).currentUser()?.userId;
 
   users      = signal<MdmUser[]>([]);
   loading    = signal(true);
@@ -180,6 +182,20 @@ export class UsersComponent implements OnInit {
         },
       });
     }
+  }
+
+  async resetLoginCodes(user: MdmUser): Promise<void> {
+    const confirmed = await this.confirmSvc.confirm({
+      title:        'Reset login codes',
+      message:      `Only do this if you are sure that ${user.full_name} is asking for it, for example in person. Until a new phone is set up, the password alone is enough to sign in.`,
+      confirmLabel: 'Reset codes',
+      type:         'warning',
+    }).toPromise();
+    if (!confirmed) return;
+    this.userSvc.resetLoginCodes(user.userId).subscribe({
+      next: () => { this.toast.success('Login codes reset'); this.load(); },
+      error: (e) => this.toast.error(e.error?.message || 'Could not reset the login codes'),
+    });
   }
 
   // ── Toggle active ─────────────────────────────────────────────────────────

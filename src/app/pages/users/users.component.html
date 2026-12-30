@@ -92,7 +92,7 @@
           <th>Phone</th>
           <th>Created</th>
           <th>Status</th>
-          <th style="width: 130px;"></th>
+          <th style="width: 260px;"></th>
         </tr>
       </thead>
       <tbody>
@@ -123,6 +123,9 @@
             <span class="mdm-badge" [class]="user.isActive ? 'status-success' : 'status-muted'">
               {{ user.isActive ? 'Active' : 'Inactive' }}
             </span>
+            @if (user.mfaEnabledAt) {
+            <span class="mdm-badge status-info ms-1" title="Signs in with a code from the phone"><i class="bi bi-phone-fill"></i> Codes on</span>
+            }
           </td>
           <td>
             <div class="d-flex gap-1 justify-content-end">
@@ -130,6 +133,11 @@
                 title="Edit user">
                 <i class="bi bi-pencil"></i> Edit
               </button>
+              @if (user.mfaEnabledAt && user.userId !== ownId) {
+              <button class="btn btn-outline-secondary btn-sm text-nowrap" (click)="resetLoginCodes(user)" title="Lost phone: reset login codes">
+                <i class="bi bi-phone"></i> Reset codes
+              </button>
+              }
               <button class="btn btn-sm d-flex align-items-center gap-1"
                 [class]="user.isActive ? 'btn-outline-danger' : 'btn-outline-success'" (click)="toggleUser(user)">
                 <i class="bi" [class]="user.isActive ? 'bi-slash-circle' : 'bi-check-circle'"></i>

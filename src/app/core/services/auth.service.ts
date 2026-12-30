@@ -35,7 +35,7 @@ export class AuthService {
   login(payload: LoginRequest): Observable<ApiResponse<LoginResponse>> {
     return this.api.post<ApiResponse<LoginResponse>>('/api/web/auth/login', payload).pipe(
       tap((res) => {
-        if (res.success && res.data) {
+        if (res.success && res.data?.accessToken) {
           const { accessToken, admin } = res.data;
           localStorage.setItem('mdm_token', accessToken);
           localStorage.setItem('mdm_user', JSON.stringify(admin));
@@ -66,15 +66,34 @@ export class AuthService {
 
   changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<{ accessToken: string }>> {
     return this.api.post<ApiResponse<{ accessToken: string }>>('/api/web/auth/change-password', { currentPassword, newPassword }).pipe(
-      tap((res) => {
-        // Older tokens stop working, so continue with the new one
-        if (!res.success || !res.data) return;
-        localStorage.setItem('mdm_token', res.data.accessToken);
-        this.token.set(res.data.accessToken);
-        this.deviceStore.destroy();
-        this.deviceStore.init(res.data.accessToken);
-      })
+      tap((res) => this.continueWith(res))
     );
+  }
+
+  // ── Login codes from the phone ──────────────────────────────────────────────
+  setupCodes(password: string): Observable<ApiResponse<{ secret: string; qr: string }>> {
+    return this.api.post('/api/web/auth/mfa/setup', { password });
+  }
+
+  enableCodes(code: string): Observable<ApiResponse<{ recoveryCodes: string[]; accessToken: string }>> {
+    return this.api.post<ApiResponse<{ recoveryCodes: string[]; accessToken: string }>>('/api/web/auth/mfa/enable', { code }).pipe(tap((res) => this.continueWith(res)));
+  }
+
+  disableCodes(password: string, code: string): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/auth/mfa/disable', { password, code });
+  }
+
+  profile(): Observable<ApiResponse<{ mfaEnabledAt?: string | null }>> {
+    return this.api.post('/api/web/auth/profile');
+  }
+
+  /** Older tokens stop working, so continue with the new one. */
+  private continueWith(res: ApiResponse<{ accessToken: string }>): void {
+    if (!res.success || !res.data) return;
+    localStorage.setItem('mdm_token', res.data.accessToken);
+    this.token.set(res.data.accessToken);
+    this.deviceStore.destroy();
+    this.deviceStore.init(res.data.accessToken);
   }
 
   hasRole(...roles: string[]): boolean {

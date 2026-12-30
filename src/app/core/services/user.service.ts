@@ -23,6 +23,11 @@ export class UserService {
     return this.api.post('/api/web/users/update', body);
   }
 
+  /** For somebody who has lost the phone with the login codes. */
+  resetLoginCodes(userId: string): Observable<ApiResponse<unknown>> {
+    return this.api.post('/api/web/users/reset-mfa', { userId });
+  }
+
   toggleUser(userId: string, isActive: boolean): Observable<ApiResponse<unknown>> {
     return this.api.post('/api/web/users/toggle', { userId, isActive });
   }

@@ -162,6 +162,7 @@ export class AppShellComponent {
         { path: '/apps', icon: 'bi-grid-3x3-gap-fill', label: 'App Catalog' },
         { path: '/wallpapers', icon: 'bi-images', label: 'Wallpapers' },
         { path: '/users', icon: 'bi-person-badge-fill', label: 'Users', adminOnly: true },
+        { path: '/staff-log', icon: 'bi-journal-text', label: 'Staff Log', adminOnly: true },
         { path: '/enroll', icon: 'bi-qr-code-scan', label: 'Enroll', adminOnly: true }
       ]
     }

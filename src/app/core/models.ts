@@ -7,7 +7,7 @@ export interface ApiResponse<T = unknown> {
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
-export interface LoginRequest  { email: string; password: string; }
+export interface LoginRequest  { email: string; password: string; code?: string; }
 export interface AuthUser {
   adminId?: string;
   userId?:  string;
@@ -15,7 +15,8 @@ export interface AuthUser {
   email:     string;
   role:      'super_admin' | 'admin' | 'operator';
 }
-export interface LoginResponse { accessToken: string; admin: AuthUser; }
+/** With codeNeeded nothing else is set: the password was right, and the code from the phone is asked for next. */
+export interface LoginResponse { accessToken: string; admin: AuthUser; codeNeeded?: boolean; codeSetupNeeded?: boolean; }
 
 // ── Device ────────────────────────────────────────────────────────────────────
 export interface DeviceLocation {
@@ -157,6 +158,7 @@ export interface MdmUser {
   phone:     string;
   role:      'admin' | 'operator';
   isActive:  boolean;
+  mfaEnabledAt?: string | null;
   createdAt: string;
 }
 export interface UserListData { total: number; users: MdmUser[]; }
