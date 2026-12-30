@@ -25,47 +25,46 @@
 </div>
 
 <div class="stats-grid mb-4">
-  <div class="mdm-stat-card">
+  <a class="mdm-stat-card text-decoration-none" routerLink="/students">
     <div class="stat-icon total"><i class="bi bi-mortarboard-fill"></i></div>
     <div class="stat-value" style="color:var(--accent)">{{ totalStudents() }}</div>
-    <div class="stat-label">Total Students</div>
-  </div>
-  <div class="mdm-stat-card">
-    <div class="stat-icon total"><i class="bi bi-phone-fill"></i></div>
-    <div class="stat-value">{{ totalDevices() }}</div>
-    <div class="stat-label">Total Devices</div>
-  </div>
-  <div class="mdm-stat-card">
+    <div class="stat-label">Students</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/students">
+    <div class="stat-icon online"><i class="bi bi-person-check-fill"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ assignedStudents() }}</div>
+    <div class="stat-label">With a tablet</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/students">
+    <div class="stat-icon offline"><i class="bi bi-person-dash-fill"></i></div>
+    <div class="stat-value" style="color:var(--warning)">{{ totalStudents() - assignedStudents() }}</div>
+    <div class="stat-label">Without a tablet</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/rollout">
+    <div class="stat-icon online"><i class="bi bi-stars"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ newApp() }}</div>
+    <div class="stat-label">New app ({{ percent(newApp(), totalDevices()) }}% of {{ totalDevices() }} tablets)</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/devices">
     <div class="stat-icon online"><i class="bi bi-wifi"></i></div>
     <div class="stat-value" style="color:var(--success)">{{ onlineCount() }}</div>
-    <div class="stat-label">Online Now</div>
-  </div>
-  <div class="mdm-stat-card">
+    <div class="stat-label">Tablets online</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/devices">
     <div class="stat-icon offline"><i class="bi bi-wifi-off"></i></div>
     <div class="stat-value" style="color:var(--danger)">{{ offlineCount() }}</div>
-    <div class="stat-label">Offline</div>
-  </div>
-  <div class="mdm-stat-card">
-    <div class="stat-icon online"><i class="bi bi-link-45deg"></i></div>
-    <div class="stat-value" style="color:var(--success)">{{ assignedStudents() }}</div>
-    <div class="stat-label">Device Assigned</div>
-  </div>
-  <div class="mdm-stat-card">
+    <div class="stat-label">Tablets offline</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/violations">
     <div class="stat-icon offline"><i class="bi bi-shield-exclamation"></i></div>
-    <div class="stat-value" style="color:var(--danger)">
-      {{ systemStats()?.activity?.securityEvents ?? '—' }}
-    </div>
-    <div class="stat-label">Security Events (7 days)</div>
-  </div>
-
-  <div class="mdm-stat-card">
+    <div class="stat-value" style="color:var(--danger)">{{ systemStats()?.activity?.securityEvents ?? '—' }}</div>
+    <div class="stat-label">Violations (7 days)</div>
+  </a>
+  <a class="mdm-stat-card text-decoration-none" routerLink="/policy">
     <div class="stat-icon battery"><i class="bi bi-clock-history"></i></div>
-    <div class="stat-value" style="color:var(--warning)">
-      {{ systemStats()?.policies?.pendingOnDevices ?? '—' }}
-    </div>
-    <div class="stat-label">Pending Policies</div>
-  </div>
-
+    <div class="stat-value" style="color:var(--warning)">{{ systemStats()?.policies?.pendingOnDevices ?? '—' }}</div>
+    <div class="stat-label">Tablets waiting for a policy</div>
+  </a>
 </div>
 
 @if (lowBatteryDevices().length > 0 || lockedDevices().length > 0) {
@@ -110,7 +109,7 @@
     </div>
     } @else {
     <div class="device-grid">
-      @for (device of devices(); track device.deviceId) {
+      @for (device of cards(); track device.deviceId) {
       <a class="device-card" [routerLink]="['/devices', device.deviceId]">
         <div class="dc-top">
           <div class="dc-name">{{ device.deviceName }}</div>
@@ -155,6 +154,7 @@
       </a>
       }
     </div>
+    <app-pager [page]="page()" [size]="size" [total]="devices().length" (pageChange)="goTo($event)" />
     }
   </div>
   <div class="col-actions">

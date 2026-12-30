@@ -1,6 +1,8 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
@@ -18,7 +20,7 @@ const STATES: Record<ExamState, [string, string]> = {
 };
 
 /** For the supervisor during an exam: who is writing, who left, whose battery is low. */
-@Component({ selector: 'app-exams', standalone: true, imports: [DatePipe, FormsModule, RouterLink], templateUrl: './exams.component.html' })
+@Component({ selector: 'app-exams', standalone: true, imports: [DatePipe, FormsModule, RouterLink, PagerComponent], templateUrl: './exams.component.html' })
 export class ExamsComponent implements OnInit {
   private svc = inject(OverviewService);
   private batchSvc = inject(BatchService);
@@ -42,6 +44,7 @@ export class ExamsComponent implements OnInit {
     const order: ExamState[] = ['left', 'writing', 'ready', 'not started', 'finished', 'old app', 'no tablet'];
     return (this.data()?.rows ?? []).filter((r) => !this.state() || r.state === this.state()).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state) || a.name.localeCompare(b.name));
   });
+  pager = paged(() => this.rows(), 50);
 
   ngOnInit(): void {
     this.batchSvc.listBatches().subscribe({ next: (r) => this.batches.set(r.data?.batches ?? []) });

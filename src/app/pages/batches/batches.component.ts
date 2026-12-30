@@ -2,6 +2,8 @@ import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { BatchService } from '../../core/services/batch.service';
 import { StudentService } from '../../core/services/student.service';
 import { PolicyService } from '../../core/services/policy.service';
@@ -15,7 +17,7 @@ import { Batch, Student, PolicyGroup, Device } from '../../core/models';
 @Component({
   selector: 'app-batches',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, PagerComponent],
   templateUrl: './batches.component.html',
   styleUrl: './batches.component.scss',
 })
@@ -98,6 +100,7 @@ export class BatchesComponent implements OnInit {
       return matchSearch && matchStatus;
     });
   });
+  pager = paged(() => this.filteredBatches(), 24);
 
   // ── Panel students ────────────────────────────────────────────────────────
   panelStudents = computed(() => {
@@ -114,6 +117,7 @@ export class BatchesComponent implements OnInit {
       st.enrollmentNumber.toLowerCase().includes(s)
     );
   });
+  panelPager = paged(() => this.panelFilteredStudents(), 25);
 
   panelPolicy = computed(() => {
     const b = this.activeBatch();
@@ -179,6 +183,7 @@ export class BatchesComponent implements OnInit {
   // ── Panel open/close ──────────────────────────────────────────────────────
   openPanel(batch: Batch): void {
     this.activeBatch.set(batch);
+    this.panelPager.goTo(1);
     this.panelSearch.set('');
     this.panelOpen.set(true);
   }
@@ -196,8 +201,15 @@ export class BatchesComponent implements OnInit {
   }
 
   // ── Per-batch helpers ─────────────────────────────────────────────────────
+  private byBatch = computed(() => {
+    const map = new Map<string, Student[]>();
+    for (const s of this.students()) map.set(s.batchId, [...(map.get(s.batchId) ?? []), s]);
+    return map;
+  });
+  private deviceById = computed(() => new Map(this.devices().map(d => [d.deviceId, d])));
+
   studentsInBatch(batchId: string): Student[] {
-    return this.students().filter(s => s.batchId === batchId);
+    return this.byBatch().get(batchId) ?? [];
   }
 
   policyForBatch(batchId: string): PolicyGroup | null {
@@ -208,7 +220,7 @@ export class BatchesComponent implements OnInit {
 
   deviceForStudent(student: Student): Device | null {
     if (!student.deviceId) return null;
-    return this.devices().find(d => d.deviceId === student.deviceId) ?? null;
+    return this.deviceById().get(student.deviceId) ?? null;
   }
 
   assignedCount(batchId: string): number {
@@ -218,7 +230,7 @@ export class BatchesComponent implements OnInit {
   onlineCount(batchId: string): number {
     return this.studentsInBatch(batchId).filter(s => {
       if (!s.deviceId) return false;
-      return this.devices().find(d => d.deviceId === s.deviceId)?.connected ?? false;
+      return this.deviceById().get(s.deviceId)?.connected ?? false;
     }).length;
   }
 

@@ -641,7 +641,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (log of history(); track log.commandId) {
+            @for (log of historyPager.rows(); track log.commandId) {
             <tr class="history-row" (click)="toggleRow(log.commandId)" [class.expanded]="isExpanded(log.commandId)">
               <td>
                 <div class="td-primary td-mono">{{ log.type }}</div>
@@ -663,6 +663,7 @@
           </tbody>
         </table>
       </div>
+      <app-pager [page]="historyPager.page()" [size]="historyPager.size" [total]="historyPager.total()" (pageChange)="historyPager.goTo($event)" />
     </div>
     }
   </div>

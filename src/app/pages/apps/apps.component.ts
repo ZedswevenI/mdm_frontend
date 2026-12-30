@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { AppCatalogService, CatalogApp } from '../../core/services/appCatelog.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -11,7 +13,7 @@ import { Batch } from '../../core/models';
 @Component({
   selector: 'app-apps',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PagerComponent],
   templateUrl: './apps.component.html',
   styleUrl: './apps.component.scss',
 })
@@ -47,6 +49,7 @@ export class AppsComponent implements OnInit {
       a.packageName.toLowerCase().includes(s)
     );
   });
+  pager = paged(() => this.filtered());
 
   ngOnInit(): void { this.load(); }
 

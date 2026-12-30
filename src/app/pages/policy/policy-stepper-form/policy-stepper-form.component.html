@@ -259,7 +259,7 @@
         @if (hoursOn) {
         @for (p of periods; track $index) {
         <div class="d-flex flex-wrap align-items-center gap-2 mt-3 school-period">
-          <div class="btn-group btn-group-sm" role="group" aria-label="Days">
+          <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Days">
             @for (d of dayNames; track d; let i = $index) { <button type="button" class="btn" [class]="p.days.includes(i + 1) ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="p.days.includes(i + 1)" (click)="toggleDay(p, i + 1)">{{ d }}</button> }
           </div>
           <input type="time" class="form-control form-control-sm" style="width: 120px;" aria-label="From" [(ngModel)]="p.start">

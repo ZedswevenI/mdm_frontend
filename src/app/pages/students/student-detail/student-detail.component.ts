@@ -7,6 +7,7 @@ import { DeviceService } from '../../../core/services/device.service';
 import { BatchService } from '../../../core/services/batch.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { Student, Device, Batch } from '../../../core/models';
 
@@ -35,6 +36,7 @@ export class StudentDetailComponent implements OnInit {
   loading        = signal(true);
   assigning      = signal(false);
   unassigning    = signal(false);
+  private deviceStore = inject(DeviceStoreService);
   tabAccessSaving = signal(false);
 
   activeTab      = signal<'info' | 'device'>('info');
@@ -71,7 +73,7 @@ export class StudentDetailComponent implements OnInit {
 
   loadDevices(): void {
     this.deviceSvc.getDevices().subscribe({
-      next: (res) => { if (res.success && res.data) this.allDevices.set(res.data.devices); },
+      next: (res) => { if (res.success && res.data) this.allDevices.set(res.data.devices.filter((d) => !d.student && (d.connected || Date.now() - new Date(d.lastSeen).getTime() < 7 * 86400000)).sort((a, b) => Number(b.connected) - Number(a.connected))); },
     });
   }
 
@@ -129,6 +131,7 @@ export class StudentDetailComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.toast.success('Device assigned successfully');
+          this.deviceStore.loadDevices(true);
           this.selectedDevice.set('');
           this.load();
         } else {
@@ -163,6 +166,7 @@ export class StudentDetailComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.toast.success('Device unassigned successfully');
+          this.deviceStore.loadDevices(true);
           this.device.set(null);
           this.student.update(st => st ? { ...st, deviceId: null, deviceAssignedAt: null } : st);
         } else {

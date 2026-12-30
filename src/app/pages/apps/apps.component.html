@@ -101,7 +101,7 @@
             <i class="bi bi-search text-muted"></i>
         </span>
         <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by app name or package…"
-            [ngModel]="search()" (ngModelChange)="search.set($event)">
+            [ngModel]="search()" (ngModelChange)="search.set($event); pager.goTo(1)">
     </div>
 </div>
 
@@ -144,9 +144,9 @@
                 </tr>
             </thead>
             <tbody>
-                @for (app of filtered(); track app.appId; let i = $index) {
+                @for (app of pager.rows(); track app.appId; let i = $index) {
                 <tr>
-                    <td class="text-muted text-xs">{{ i + 1 }}</td>
+                    <td class="text-muted text-xs">{{ (pager.page() - 1) * pager.size + i + 1 }}</td>
                     <td class="td-primary">
                         <div class="d-flex align-items-center gap-2">
                             <div class="app-icon"><i class="bi bi-android2"></i></div>
@@ -199,4 +199,5 @@
         </table>
     </div>
 </div>
+<app-pager [page]="pager.page()" [size]="pager.size" [total]="pager.total()" (pageChange)="pager.goTo($event)" />
 }

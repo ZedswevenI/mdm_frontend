@@ -11,7 +11,7 @@
 </div>
 
 <!-- Stat Cards -->
-<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
+<div class="mdm-stat-grid mb-4">
   <div class="mdm-stat-card">
     <div class="stat-icon total"><i class="bi bi-collection-fill"></i></div>
     <div class="stat-value">{{ totalBatches() }}</div>
@@ -42,7 +42,7 @@
         <i class="bi bi-search text-muted"></i>
       </span>
       <input type="text" class="form-control border-start-0 ps-0" placeholder="Search batches…"
-        [ngModel]="batchSearch()" (ngModelChange)="batchSearch.set($event)">
+        [ngModel]="batchSearch()" (ngModelChange)="batchSearch.set($event); pager.goTo(1)">
     </div>
   </div>
   <div class="filter-select">
@@ -70,7 +70,7 @@
 
 <!-- Batch Grid -->
 <div class="batch-grid">
-  @for (batch of filteredBatches(); track batch.batchId) {
+  @for (batch of pager.rows(); track batch.batchId) {
   <div class="batch-card mdm-card" [class.is-active]="isActive(batch.batchId)" (click)="openPanel(batch)">
 
     <!-- Top row -->
@@ -138,6 +138,7 @@
   </div>
   }
 </div>
+<app-pager [page]="pager.page()" [size]="pager.size" [total]="pager.total()" (pageChange)="pager.goTo($event)" />
 
 }
 
@@ -239,7 +240,7 @@
         <i class="bi bi-search text-muted"></i>
       </span>
       <input type="text" class="form-control border-start-0 ps-0" placeholder="Search students in this batch…"
-        [ngModel]="panelSearch()" (ngModelChange)="panelSearch.set($event)">
+        [ngModel]="panelSearch()" (ngModelChange)="panelSearch.set($event); panelPager.goTo(1)">
       @if (panelSearch()) {
       <button class="input-group-text bg-transparent border-start-0 cursor-pointer" (click)="panelSearch.set('')">
         <i class="bi bi-x text-muted"></i>
@@ -263,7 +264,7 @@
     </div>
     } @else {
 
-    @for (s of panelFilteredStudents(); track s.studentId) {
+    @for (s of panelPager.rows(); track s.studentId) {
     <a [routerLink]="['/students', s.studentId]" class="panel-student-row" [class.row-inactive]="!s.isActive"
       (click)="closePanel()">
 
@@ -306,6 +307,7 @@
       <i class="bi bi-chevron-right panel-row-arrow"></i>
     </a>
     }
+    <div class="p-3"><app-pager [page]="panelPager.page()" [size]="panelPager.size" [total]="panelPager.total()" (pageChange)="panelPager.goTo($event)" /></div>
 
     }
   </div>

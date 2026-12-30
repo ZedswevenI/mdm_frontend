@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal, inject, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject, computed, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { Student, Device } from '../../../core/models';
 import { DeviceStoreService } from '../../../core/services/device-store.service';
 import { DeviceDeleteService } from '../../../core/services/device-delete.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PagerComponent } from '../../../shared/components/pager.component';
 import { exportExcel } from '../../../shared/export-excel';
 
 const NO_VERSION = '__none__';
@@ -15,7 +16,7 @@ const NO_VERSION = '__none__';
 @Component({
   selector: 'app-device-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, PagerComponent],
   templateUrl: './device-list.component.html',
   styleUrl: './device-list.component.scss'
 })
@@ -67,9 +68,13 @@ export class DeviceListComponent implements OnInit {
   });
 
   // One lowercase string per device covering every searchable column (dates excluded).
+  /** Old entries only when somebody asks for them. */
+  group = signal<'current' | 'old'>('current');
+  private shown = computed(() => this.group() === 'old' ? this.deviceStore.old() : this.deviceStore.current());
+
   private searchIndex = computed(() => {
     const students = this.studentByDevice();
-    return this.deviceStore.devices().map((d) => {
+    return this.shown().map((d) => {
       const st = students.get(d.deviceId);
       const lock = d.lockStatus && d.lockStatus !== 'UNLOCKED' ? this.lockLabel(d.lockStatus) : 'unlocked';
       const text = [
@@ -104,7 +109,7 @@ export class DeviceListComponent implements OnInit {
   verifyFilter = signal<'all' | 'verified' | 'unverified'>('all');
   onlineStat = this.deviceStore.onlineCount;
   offlineStat = this.deviceStore.offlineCount;
-  lockedStat = computed(() => this.deviceStore.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED').length);
+  lockedStat = computed(() => this.deviceStore.current().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED').length);
 
   mdmVersions = computed(() => {
     const versions = new Set(
@@ -115,9 +120,21 @@ export class DeviceListComponent implements OnInit {
     return Array.from(versions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   });
 
-  verifiedStat = computed(() => this.deviceStore.devices().filter((d) => d.isVerified).length);
+  readonly size = 25;
+  private wantedPage = signal(1);
+  page = computed(() => Math.min(this.wantedPage(), Math.max(1, Math.ceil(this.filtered().length / this.size))));
+  rows = computed(() => this.filtered().slice((this.page() - 1) * this.size, this.page() * this.size));
+  private firstPage = effect(() => {
+    [this.search(), this.statusFilter(), this.lockFilter(), this.mdmVersionFilter(), this.verifyFilter(), this.group()];
+    untracked(() => this.wantedPage.set(1));
+  });
+  goTo(page: number): void { this.wantedPage.set(page); }
+
+  verifiedStat = computed(() => this.deviceStore.current().filter((d) => d.isVerified).length);
 
   ngOnInit(): void {
+    // Who has which tablet may have changed since the login
+    if (!this.loading()) this.deviceStore.loadDevices(true);
     this.loadStudents();
   }
 

@@ -1,6 +1,8 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -17,7 +19,7 @@ const newPassword = (): string => {
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PagerComponent],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
 })
@@ -66,6 +68,7 @@ export class UsersComponent implements OnInit {
       return matchSearch && matchRole && matchStatus;
     });
   });
+  pager = paged(() => this.filtered());
 
   get isEdit(): boolean { return !!this.editingUser(); }
 

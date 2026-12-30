@@ -2,6 +2,8 @@ import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../../shared/components/pager.component';
+import { paged } from '../../../shared/paged';
 import { DeviceService } from '../../../core/services/device.service';
 import { CommandService } from '../../../core/services/command.service';
 import { StudentService } from '../../../core/services/student.service';
@@ -30,7 +32,7 @@ const ACTIVITY_LOG_TYPES = [
 @Component({
   selector: 'app-device-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, PagerComponent],
   templateUrl: './device-detail.component.html',
   styleUrl: './device-detail.component.scss',
 })
@@ -59,6 +61,7 @@ export class DeviceDetailComponent implements OnInit {
   student         = signal<Student | null>(null);
   devicePolicy    = signal<DevicePolicy | null>(null);
   history         = signal<CommandLog[]>([]);
+  historyPager = paged(() => this.history());
   activityLogs    = signal<ActivityLog[]>([]);
 
   loading         = signal(true);

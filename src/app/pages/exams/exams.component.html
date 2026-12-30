@@ -5,7 +5,7 @@
 
 <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
   <div><label class="form-label mb-1" for="exam-class">Class</label>
-    <select id="exam-class" class="form-select" [(ngModel)]="batchId" (ngModelChange)="load()"><option value="">All classes</option>@for (b of batches(); track b.batchId) { <option [value]="b.batchId">{{ b.batchName }}</option> }</select></div>
+    <select id="exam-class" class="form-select" [(ngModel)]="batchId" (ngModelChange)="pager.goTo(1); load()"><option value="">All classes</option>@for (b of batches(); track b.batchId) { <option [value]="b.batchId">{{ b.batchName }}</option> }</select></div>
   @if (isAdmin && batchId) {
   <div class="flex-grow-1" style="max-width: 460px;"><label class="form-label mb-1" for="exam-message">Message to this class</label>
     <div class="d-flex gap-2"><input id="exam-message" class="form-control" maxlength="300" placeholder="e.g. 10 minutes left" [(ngModel)]="message"><button class="btn btn-primary" (click)="sendMessage()" [disabled]="sending() || !message.trim()">Send</button></div></div>
@@ -15,16 +15,16 @@
 @if (error()) { <div class="alert alert-warning">{{ error() }}</div> }
 @if (data(); as d) {
 <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter">
-  <button class="btn btn-sm" [class]="state() === '' ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set('')">All {{ d.rows.length }}</button>
-  @for (s of states; track s[0]) { @if (d.counts[s[0]]) { <button class="btn btn-sm" [class]="state() === s[0] ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set(s[0])">{{ s[1][0] }} {{ d.counts[s[0]] }}</button> } }
+  <button class="btn btn-sm" [class]="state() === '' ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set(''); pager.goTo(1)">All {{ d.rows.length }}</button>
+  @for (s of states; track s[0]) { @if (d.counts[s[0]]) { <button class="btn btn-sm" [class]="state() === s[0] ? 'btn-primary' : 'btn-outline-secondary'" (click)="state.set(s[0]); pager.goTo(1)">{{ s[1][0] }} {{ d.counts[s[0]] }}</button> } }
 </div>
 @if (!rows().length) {
 <div class="mdm-empty-state"><div class="empty-icon"><i class="bi bi-pencil-square"></i></div><h3>No students</h3><p>Nobody matches this selection.</p></div>
 } @else {
-<div class="mdm-table-container"><div class="overflow-x-auto"><table class="mdm-table">
+<div class="mdm-table-container"><div class="overflow-x-auto"><table class="mdm-table" style="min-width: 760px;">
   <thead><tr><th>Student</th><th>State</th><th>Exam</th><th>Left the exam</th><th>Tablet</th><th></th></tr></thead>
   <tbody>
-    @for (r of rows(); track r.studentId) {
+    @for (r of pager.rows(); track r.studentId) {
     <tr>
       <td><div class="td-primary">{{ r.name }}</div><div class="text-muted" style="font-size: 0.8125rem;">{{ r.enrollmentNumber }} · {{ r.className }}</div></td>
       <td><span class="mdm-badge" [class]="look(r.state)">{{ label(r.state) }}</span>@if (r.endedBy === 'staff') { <div class="text-muted" style="font-size: 0.8125rem;">ended by staff</div> }</td>
@@ -36,5 +36,6 @@
     }
   </tbody>
 </table></div></div>
+<app-pager [page]="pager.page()" [size]="pager.size" [total]="pager.total()" (pageChange)="pager.goTo($event)" />
 }
 } @else if (!error()) { <div class="mdm-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading…</div> }

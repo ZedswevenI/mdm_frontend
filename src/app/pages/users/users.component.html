@@ -14,7 +14,7 @@
 </div>
 
 <!-- Stat Cards -->
-<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(4, 1fr);">
+<div class="mdm-stat-grid mb-4">
   <div class="mdm-stat-card">
     <div class="stat-icon total"><i class="bi bi-people-fill"></i></div>
     <div class="stat-value">{{ users().length }}</div>
@@ -45,7 +45,7 @@
         <i class="bi bi-search text-muted"></i>
       </span>
       <input type="text" class="form-control border-start-0 ps-0" placeholder="Search by name, email or phone…"
-        [ngModel]="search()" (ngModelChange)="search.set($event)">
+        [ngModel]="search()" (ngModelChange)="search.set($event); pager.goTo(1)">
     </div>
   </div>
   <div class="filter-select">
@@ -96,7 +96,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (user of filtered(); track user.userId) {
+        @for (user of pager.rows(); track user.userId) {
         <tr [class.row-inactive]="!user.isActive">
           <td>
             <div class="d-flex align-items-center gap-3">
@@ -151,6 +151,7 @@
     </table>
   </div>
 </div>
+<app-pager [page]="pager.page()" [size]="pager.size" [total]="pager.total()" (pageChange)="pager.goTo($event)" />
 }
 
 <!-- ── Modal ──────────────────────────────────────────────────────────────── -->

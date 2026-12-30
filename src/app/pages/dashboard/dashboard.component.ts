@@ -11,12 +11,13 @@ import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { Device, Student, ActivityLog, DeviceListData } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
+import { PagerComponent } from '../../shared/components/pager.component';
 import { DeviceStoreService } from '../../core/services/device-store.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PagerComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -54,21 +55,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private analyticsSvc = inject(AnalyticsService);
   private toast = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
-  devices = this.deviceStore.devices;
+  devices = this.deviceStore.current;
+  /** Online ones first, a few at a time. */
+  readonly size = 12;
+  private wantedPage = signal(1);
+  page = computed(() => Math.min(this.wantedPage(), Math.max(1, Math.ceil(this.devices().length / this.size))));
+  cards = computed(() => [...this.devices()].sort((a, b) => Number(b.connected) - Number(a.connected)).slice((this.page() - 1) * this.size, this.page() * this.size));
+  goTo(page: number): void { this.wantedPage.set(page); }
   totalDevices = this.deviceStore.totalCount;
   onlineCount = this.deviceStore.onlineCount;
   offlineCount = this.deviceStore.offlineCount;
   loading = this.deviceStore.loading;
-  students = signal<Student[]>([]);
+  private allStudents = signal<Student[]>([]);
+  /** Students who left do not count. */
+  students = computed(() => this.allStudents().filter((s) => s.isActive));
+  newApp = computed(() => this.devices().filter((d) => d.keyThumbprint).length);
+  percent(part: number, whole: number): number { return whole ? Math.round((part / whole) * 100) : 0; }
   systemStats = signal<SystemAnalyticsData | null>(null);
   recentLogs = signal<ActivityLog[]>([]);
   statsLoading = signal(true);
   broadcasting = signal(false);
   broadcastingAction = signal('');
-  lowBatteryDevices = computed(() => this.devices().filter((d) => d.batteryLevel !== null && d.batteryLevel! < 20));
+  // What a tablet that is off reported days ago says nothing
+  lowBatteryDevices = computed(() => this.devices().filter((d) => d.connected && d.batteryLevel !== null && d.batteryLevel! < 20));
   lockedDevices = computed(() => this.devices().filter((d) => d.lockStatus && d.lockStatus !== 'UNLOCKED'));
   totalStudents = computed(() => this.students().length);
-  assignedStudents = computed(() => this.students().filter((s) => s.deviceId).length);
+  assignedStudents = computed(() => { const known = new Set(this.deviceStore.devices().map((d) => d.deviceId)); return this.students().filter((s) => s.deviceId && known.has(s.deviceId)).length; });
   tabEnabledCount = computed(() => this.students().filter((s) => s.tabAccessEnabled).length);
 
   studentForDevice(deviceId: string): Student | null {
@@ -87,7 +99,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loadStudents(): void {
     this.studentSvc.listStudents({ limit: 5000 }).subscribe({
       next: (res) => {
-        if (res.success && res.data) this.students.set(res.data.students);
+        if (res.success && res.data) this.allStudents.set(res.data.students);
       }
     });
   }
@@ -113,6 +125,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   refresh(): void {
     this.deviceStore.loadDevices();
+    this.loadStudents();
     this.loadSystemStats();
     this.loadRecentLogs();
   }
@@ -234,6 +247,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   deviceName(deviceId: string): string {
-    return this.devices().find((d) => d.deviceId === deviceId)?.deviceName ?? deviceId;
+    return this.deviceStore.devices().find((d) => d.deviceId === deviceId)?.deviceName ?? deviceId;
   }
 }

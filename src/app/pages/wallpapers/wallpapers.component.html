@@ -106,7 +106,7 @@
             <i class="bi bi-search text-muted"></i>
         </span>
         <input type="text" class="form-control border-start-0 ps-0" placeholder="Search wallpapers…"
-            [ngModel]="search()" (ngModelChange)="search.set($event)">
+            [ngModel]="search()" (ngModelChange)="search.set($event); pager.goTo(1)">
     </div>
 </div>
 }
@@ -134,12 +134,12 @@
 <div class="mdm-section-label">Uploaded Wallpapers ({{ filtered().length }})</div>
 
 <div class="wallpaper-grid">
-    @for (w of filtered(); track w.filename) {
+    @for (w of pager.rows(); track w.filename) {
     <div class="wallpaper-card">
 
         <!-- Thumbnail -->
         <div class="wallpaper-thumb-wrap" (click)="openPreview(w)">
-            <img [src]="w.wallpaperUrl" [alt]="w.filename" class="wallpaper-thumb">
+            <img [src]="w.wallpaperUrl" [alt]="w.filename" class="wallpaper-thumb" loading="lazy">
             <div class="wallpaper-hover-overlay">
                 <i class="bi bi-zoom-in"></i>
                 <span>Preview</span>
@@ -173,6 +173,7 @@
     </div>
     }
 </div>
+<app-pager [page]="pager.page()" [size]="pager.size" [total]="pager.total()" (pageChange)="pager.goTo($event)" />
 }
 
 <!-- Preview Modal -->

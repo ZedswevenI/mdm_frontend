@@ -1,5 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { RouterLink } from '@angular/router';
 import { Overview, OverviewService, TroubleKind } from '../../core/services/overview.service';
 import { exportExcel } from '../../shared/export-excel';
@@ -7,7 +9,7 @@ import { exportExcel } from '../../shared/export-excel';
 const KINDS: [TroubleKind, string][] = [['rule', 'Rule not active'], ['cable', 'Not set up by cable'], ['install', 'App not installed'], ['offline', 'Offline for days'], ['battery', 'Battery low'], ['nobody', 'Nobody has it']];
 
 /** How far the change to the new app is, and which tablets need somebody. */
-@Component({ selector: 'app-rollout', standalone: true, imports: [FormsModule, RouterLink], templateUrl: './rollout.component.html' })
+@Component({ selector: 'app-rollout', standalone: true, imports: [FormsModule, RouterLink, PagerComponent], templateUrl: './rollout.component.html' })
 export class RolloutComponent implements OnInit {
   private svc = inject(OverviewService);
   readonly kinds = KINDS;
@@ -24,6 +26,7 @@ export class RolloutComponent implements OnInit {
       return (!this.kind() || a.problems.some((p) => p.kind === this.kind())) && words.every((w) => text.includes(w));
     });
   });
+  pager = paged(() => this.attention(), 25);
 
   ngOnInit(): void { this.load(); }
 

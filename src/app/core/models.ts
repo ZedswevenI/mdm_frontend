@@ -49,6 +49,10 @@ export interface Device {
   lockedBy?:      string | null;
   isVerified?:    boolean;
   verifiedAt?:    string | null;
+  /** Only tablets with the new app have one. */
+  keyThumbprint?: string | null;
+  /** null: nobody has it. Only in the list of all tablets. */
+  student?:       Pick<Student, 'studentId' | 'name' | 'enrollmentNumber' | 'tabAccessEnabled'> | null;
 }
 export interface DeviceListData { total: number; connected: number; devices: Device[]; }
 

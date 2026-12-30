@@ -20,8 +20,11 @@ export class DeviceStoreService {
 
   // ── Computed stats ────────────────────────────────────────────────────────
   readonly onlineCount  = computed(() => this._devices().filter(d => d.connected).length);
-  readonly offlineCount = computed(() => this._devices().filter(d => !d.connected).length);
-  readonly totalCount   = computed(() => this._devices().length);
+  /** Tablets that somebody has or that are online. The others are mostly old entries of tablets that were set up again. */
+  readonly current      = computed(() => this._devices().filter(d => d.connected || d.student !== null));
+  readonly old          = computed(() => this._devices().filter(d => !d.connected && d.student === null));
+  readonly offlineCount = computed(() => this.current().filter(d => !d.connected).length);
+  readonly totalCount   = computed(() => this.current().length);
 
   private events?: Subscription;
 

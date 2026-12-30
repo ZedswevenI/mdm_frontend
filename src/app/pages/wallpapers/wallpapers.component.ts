@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal, computed, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PagerComponent } from '../../shared/components/pager.component';
+import { paged } from '../../shared/paged';
 import { WallpaperService, WallpaperItem } from '../../core/services/wallpaper.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -12,7 +14,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'app-wallpapers',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PagerComponent],
   templateUrl: './wallpapers.component.html',
   styleUrl: './wallpapers.component.scss',
 })
@@ -44,6 +46,7 @@ export class WallpapersComponent implements OnInit {
     if (!s) return this.wallpapers();
     return this.wallpapers().filter(w => w.filename.toLowerCase().includes(s));
   });
+  pager = paged(() => this.filtered(), 12);
 
   ngOnInit(): void { this.load(); }
 

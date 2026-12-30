@@ -1,7 +1,7 @@
 <div class="mdm-page-header">
   <div class="page-title">
     <h1>Devices</h1>
-    <p>{{ filtered().length }} of {{deviceStore.devices().length }} device(s)</p>
+    <p>{{ filtered().length }} of {{ group() === 'old' ? deviceStore.old().length : deviceStore.totalCount() }} device(s)</p>
   </div>
   <div class="page-actions">
     <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
@@ -18,10 +18,10 @@
 </div>
 
 <!-- Stat Row -->
-<div class="mdm-stat-grid mb-4" style="grid-template-columns: repeat(5, 1fr);">
+<div class="mdm-stat-grid mb-4">
   <div class="mdm-stat-card">
     <div class="stat-icon total"><i class="bi bi-phone"></i></div>
-    <div class="stat-value">{{ deviceStore.devices().length }}</div>
+    <div class="stat-value">{{ deviceStore.totalCount() }}</div>
     <div class="stat-label">Total Devices</div>
   </div>
   <div class="mdm-stat-card">
@@ -58,6 +58,12 @@
     </div>
   </div>
   <div class="filter-select">
+    <select class="form-select" aria-label="Which tablets" [ngModel]="group()" (ngModelChange)="group.set($event)">
+      <option value="current">Tablets in use</option>
+      <option value="old">Old entries ({{ deviceStore.old().length }})</option>
+    </select>
+  </div>
+  <div class="filter-select">
     <select class="form-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
       <option value="all">All Status</option>
       <option value="online">Online</option>
@@ -88,9 +94,11 @@
     </select>
   </div>
   <div class="filter-count text-muted align-self-center">
-    Showing <strong>{{ filtered().length }}</strong> of {{ deviceStore.devices().length }}
+    Showing <strong>{{ filtered().length }}</strong> of {{ group() === 'old' ? deviceStore.old().length : deviceStore.totalCount() }}
   </div>
 </div>
+
+@if (group() === 'old') { <p class="text-muted">No student and offline. Mostly tablets that were set up again and have a new entry, or that were taken back.</p> }
 
 <!-- States -->
 @if (loading()) {
@@ -125,9 +133,9 @@
         </tr>
       </thead>
       <tbody>
-        @for (device of filtered(); track device.deviceId; let i = $index) {
+        @for (device of rows(); track device.deviceId; let i = $index) {
         <tr>
-          <td>{{ i + 1 }}</td>
+          <td>{{ (page() - 1) * size + i + 1 }}</td>
           <td>
             <div class="td-primary">{{ device.deviceName }}</div>
             <div class="td-mono text-muted" style="font-size: 0.75rem;">
@@ -208,4 +216,5 @@
     </table>
   </div>
 </div>
+<app-pager [page]="page()" [size]="size" [total]="filtered().length" (pageChange)="goTo($event)" />
 }
