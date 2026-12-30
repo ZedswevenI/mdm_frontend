@@ -11,7 +11,7 @@ import { exportExcel } from '../../shared/export-excel';
 
 const TYPES: Record<string, string> = {
   POLICY_VIOLATION: 'Opened a forbidden app', APP_BLOCKED: 'Tried a blocked app', UNKNOWN_APP_INSTALL_ATTEMPT: 'Tried to install an app', MDM_TAMPER_ATTEMPT: 'Tried to remove the MDM', ADMIN_RIGHTS_REVOKE_ATTEMPT: 'Tried to take away the MDM’s rights',
-  RECOVERY_CODE_REFUSED: 'Guessed a staff code', STUDENT_PIN_BLOCKED: 'Wrong PIN too often',
+  RECOVERY_CODE_REFUSED: 'Guessed a staff code', STUDENT_PIN_BLOCKED: 'Wrong PIN too often', CALL_REJECTED: 'Somebody called the tablet',
 };
 const day = (offset: number) => { const d = new Date(Date.now() - offset * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
