@@ -42,7 +42,6 @@ export class PolicyStepperFormComponent implements OnInit {
   selectedBatches: string[] = [];
   // Student tablets are locked unless someone deliberately opens them
   kioskLauncherEnabled = true;
-  screenshotsAllowed = false;
   cameraAllowed = true;
   bluetoothAllowed = true;
   studentPin = true;
@@ -128,7 +127,6 @@ export class PolicyStepperFormComponent implements OnInit {
     };
     const last = (type: string) => commands.filter((c) => c.type === type).at(-1)?.payload;
     this.kioskLauncherEnabled = isOn('ENABLE_MDM_LAUNCHER', 'DISABLE_MDM_LAUNCHER', true);
-    this.screenshotsAllowed = isOn('ALLOW_SCREEN_CAPTURE', 'BLOCK_SCREEN_CAPTURE', true);
     this.cameraAllowed = isOn('ALLOW_CAMERA', 'BLOCK_CAMERA', true);
     this.bluetoothAllowed = isOn('ALLOW_BLUETOOTH', 'BLOCK_BLUETOOTH', true);
     this.studentPin = isOn('ENABLE_STUDENT_PIN', 'DISABLE_STUDENT_PIN', true);
@@ -248,11 +246,10 @@ export class PolicyStepperFormComponent implements OnInit {
 
   private buildCommands(): PolicyCommand[] {
     // Always blocked for students. The current tablet app does it by itself; older versions need to be told
-    const fixed = ['ENABLE_WIFI', 'BLOCK_USB_DEBUGGING', 'BLOCK_FACTORY_RESET', 'BLOCK_SAFE_BOOT', 'BLOCK_APP_STORES', 'DISABLE_STATUS_BAR', 'DISABLE_RECENT_APPS'];
+    const fixed = ['ENABLE_WIFI', 'BLOCK_USB_DEBUGGING', 'BLOCK_FACTORY_RESET', 'BLOCK_SAFE_BOOT', 'BLOCK_APP_STORES', 'BLOCK_SCREEN_CAPTURE', 'DISABLE_STATUS_BAR', 'DISABLE_RECENT_APPS'];
     const cmds: PolicyCommand[] = [
       ...fixed,
       this.volumeButtonsEnabled ? 'ENABLE_VOLUME_BUTTONS' : 'DISABLE_VOLUME_BUTTONS',
-      this.screenshotsAllowed ? 'ALLOW_SCREEN_CAPTURE' : 'BLOCK_SCREEN_CAPTURE',
       this.cameraAllowed ? 'ALLOW_CAMERA' : 'BLOCK_CAMERA',
       this.bluetoothAllowed ? 'ALLOW_BLUETOOTH' : 'BLOCK_BLUETOOTH',
       this.studentPin ? 'ENABLE_STUDENT_PIN' : 'DISABLE_STUDENT_PIN',
@@ -302,7 +299,6 @@ export class PolicyStepperFormComponent implements OnInit {
     return [
       { label: 'Kiosk lock', on: this.kioskLauncherEnabled, icon: 'bi-tv' },
       { label: 'Student PIN', on: this.studentPin, icon: 'bi-key' },
-      { label: 'Screenshots', on: this.screenshotsAllowed, icon: 'bi-camera' },
       { label: 'Camera', on: this.cameraAllowed, icon: 'bi-camera-video' },
       { label: 'Bluetooth', on: this.bluetoothAllowed, icon: 'bi-bluetooth' },
       { label: 'Volume keys', on: this.volumeButtonsEnabled, icon: 'bi-volume-up' },

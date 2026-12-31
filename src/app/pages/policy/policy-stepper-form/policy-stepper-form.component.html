@@ -195,18 +195,6 @@
             </div>
           </div>
         </div>
-        <div class="toggle-row" [class.row-on]="screenshotsAllowed">
-          <div class="toggle-icon"><i class="bi bi-camera"></i></div>
-          <div class="toggle-info">
-            <div class="toggle-name">Allow screenshots</div>
-            <div class="toggle-desc">Off: students cannot take a picture or video of the screen.</div>
-          </div>
-          <div class="toggle-control">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="screenshotsAllowed" aria-label="Allow screenshots">
-            </div>
-          </div>
-        </div>
         <div class="toggle-row" [class.row-on]="cameraAllowed">
           <div class="toggle-icon"><i class="bi bi-camera-video"></i></div>
           <div class="toggle-info">
@@ -279,7 +267,7 @@
 
       <div class="step-hint-box mt-3">
         <i class="bi bi-shield-lock"></i>
-        <span>Always blocked for students: factory reset, safe mode, USB files and debugging, app stores, browsers, the notification panel and recent apps. Wi-Fi always stays on.</span>
+        <span>Always blocked for students: screenshots, calls and SMS, factory reset, safe mode, USB files and debugging, app stores, browsers, the notification panel and recent apps. Wi-Fi always stays on.</span>
       </div>
     </div>
     }
