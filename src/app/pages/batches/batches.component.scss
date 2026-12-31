@@ -533,3 +533,89 @@
     display: none;
   }
 }
+
+.panel-remap-btn {
+  padding: 3px 7px;
+  font-size: 12px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+// ── Remap Modal ───────────────────────────────────────────────────────────────
+.remap-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1060;
+  padding: 16px;
+}
+
+.remap-modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 14px);
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.remap-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+}
+
+.remap-modal-body {
+  padding: 18px 20px;
+}
+
+.remap-current-batch {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.remap-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-dim);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+
+  i {
+    color: var(--accent);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+}
+
+.remap-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-raised);
+}

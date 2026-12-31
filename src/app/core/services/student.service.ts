@@ -30,4 +30,8 @@ export class StudentService {
   toggleTabAccess(studentId: string, tabAccessEnabled: boolean): Observable<ApiResponse<unknown>> {
     return this.api.post('/api/web/students/toggle-access', { studentId, tabAccessEnabled });
   }
+
+  remapBatch(studentId: string, batchId: string): Observable<ApiResponse<{ studentId: string; previousBatchId: string; batchId: string; batchName: string }>> {
+    return this.api.post('/api/web/students/remap-batch', { studentId, batchId });
+  }
 }

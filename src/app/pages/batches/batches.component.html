@@ -265,8 +265,7 @@
     } @else {
 
     @for (s of panelPager.rows(); track s.studentId) {
-    <a [routerLink]="['/students', s.studentId]" class="panel-student-row" [class.row-inactive]="!s.isActive"
-      (click)="closePanel()">
+    <div class="panel-student-row" [class.row-inactive]="!s.isActive" (click)="openStudent(s.studentId)">
 
       <!-- Avatar -->
       <div class="panel-student-avatar" [style.background]="avatarColor(s.name)">
@@ -304,8 +303,15 @@
         </span>
       </div>
 
+      @if (isAdmin) {
+      <button type="button" class="btn btn-outline-primary btn-sm panel-remap-btn" title="Remap to another batch"
+        (click)="openRemapModal(s, $event)">
+        <i class="bi bi-arrow-left-right"></i>
+      </button>
+      }
+
       <i class="bi bi-chevron-right panel-row-arrow"></i>
-    </a>
+    </div>
     }
     <div class="p-3"><app-pager [page]="panelPager.page()" [size]="panelPager.size" [total]="panelPager.total()" (pageChange)="panelPager.goTo($event)" /></div>
 
@@ -314,3 +320,73 @@
 
   }
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- REMAP STUDENT MODAL                                                     -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+@if (remapStudent(); as st) {
+<div class="remap-backdrop" (click)="closeRemapModal()">
+  <div class="remap-modal" role="dialog" aria-modal="true" aria-labelledby="remap-title"
+    (click)="$event.stopPropagation()">
+    <div class="remap-modal-header">
+      <div>
+        <h3 id="remap-title" class="mb-0">Remap Student Batch</h3>
+        <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+          Move {{ st.name }} (<span class="td-mono">{{ st.enrollmentNumber }}</span>)
+        </p>
+      </div>
+      <button type="button" class="panel-close-btn" (click)="closeRemapModal()" [disabled]="remapping()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="remap-modal-body">
+      <div class="mb-3">
+        <label class="form-label text-muted" style="font-size: 0.8125rem;">Current Batch</label>
+        <div class="remap-current-batch">{{ activeBatch()?.batchName }}</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="remap-target-batch" class="form-label" style="font-size: 0.8125rem; font-weight: 600;">Target Batch</label>
+        @if (remapTargetBatches().length === 0) {
+        <div class="text-muted" style="font-size: 0.875rem;">No other active batches available.</div>
+        } @else {
+        <select id="remap-target-batch" class="form-select" [ngModel]="remapTargetBatchId()"
+          (ngModelChange)="remapTargetBatchId.set($event)" [disabled]="remapping()">
+          <option value="" disabled>Select a batch…</option>
+          @for (b of remapTargetBatches(); track b.batchId) {
+          <option [value]="b.batchId">{{ b.batchName }}</option>
+          }
+        </select>
+        }
+      </div>
+
+      <div class="remap-note">
+        <i class="bi bi-info-circle"></i>
+        <span>
+          A student can belong to only one batch at a single time. Remapping moves the student out of
+          <strong>{{ activeBatch()?.batchName }}</strong> into the selected batch.
+          @if (st.deviceId) {
+          Their assigned tablet's policy and batch config will also be updated.
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="remap-modal-footer">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeRemapModal()" [disabled]="remapping()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="confirmRemap()"
+        [disabled]="remapping() || !remapTargetBatchId()">
+        @if (remapping()) {
+        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+        Remapping…
+        } @else {
+        Confirm Remap
+        }
+      </button>
+    </div>
+  </div>
+</div>
+}

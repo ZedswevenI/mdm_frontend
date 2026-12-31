@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PagerComponent } from '../../shared/components/pager.component';
 import { paged } from '../../shared/paged';
@@ -29,6 +29,7 @@ export class BatchesComponent implements OnInit {
   private overview   = inject(OverviewService);
   private confirm    = inject(ConfirmService);
   private toast      = inject(ToastService);
+  private router     = inject(Router);
   readonly isAdmin   = inject(AuthService).isAdmin();
 
   // ── Something for the whole class ─────────────────────────────────────────
@@ -81,6 +82,15 @@ export class BatchesComponent implements OnInit {
   activeBatch   = signal<Batch | null>(null);
   panelSearch   = signal('');
   panelOpen     = signal(false);
+
+  // ── Remap student modal ───────────────────────────────────────────────────
+  remapStudent       = signal<Student | null>(null);
+  remapTargetBatchId = signal('');
+  remapping          = signal(false);
+  remapTargetBatches = computed(() => {
+    const currentId = this.activeBatch()?.batchId;
+    return this.batches().filter(b => b.isActive && b.batchId !== currentId);
+  });
 
   // ── Global stats ──────────────────────────────────────────────────────────
   totalBatches       = computed(() => this.batches().length);
@@ -198,6 +208,51 @@ export class BatchesComponent implements OnInit {
 
   isActive(batchId: string): boolean {
     return this.activeBatch()?.batchId === batchId && this.panelOpen();
+  }
+
+  openStudent(studentId: string): void {
+    this.closePanel();
+    this.router.navigate(['/students', studentId]);
+  }
+
+  openRemapModal(student: Student, event: Event): void {
+    event.stopPropagation();
+    this.remapStudent.set(student);
+    this.remapTargetBatchId.set('');
+  }
+
+  closeRemapModal(): void {
+    if (this.remapping()) return;
+    this.remapStudent.set(null);
+    this.remapTargetBatchId.set('');
+  }
+
+  confirmRemap(): void {
+    const student = this.remapStudent();
+    const targetBatchId = this.remapTargetBatchId();
+    if (!student || !targetBatchId || this.remapping()) return;
+
+    this.remapping.set(true);
+    this.studentSvc.remapBatch(student.studentId, targetBatchId).subscribe({
+      next: (res) => {
+        this.remapping.set(false);
+        if (res.success) {
+          this.students.update(list =>
+            list.map(s => s.studentId === student.studentId ? { ...s, batchId: targetBatchId } : s)
+          );
+          const targetName = res.data?.batchName || this.batches().find(b => b.batchId === targetBatchId)?.batchName || 'new batch';
+          this.toast.success(`${student.name} remapped to ${targetName}`);
+          this.remapStudent.set(null);
+          this.remapTargetBatchId.set('');
+        } else {
+          this.toast.error(res.message || 'Failed to remap student');
+        }
+      },
+      error: (e) => {
+        this.remapping.set(false);
+        this.toast.error(e.error?.message || 'Failed to remap student');
+      },
+    });
   }
 
   // ── Per-batch helpers ─────────────────────────────────────────────────────
